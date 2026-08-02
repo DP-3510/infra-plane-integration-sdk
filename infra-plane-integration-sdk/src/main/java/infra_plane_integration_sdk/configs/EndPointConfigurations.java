@@ -1,0 +1,106 @@
+package infra_plane_integration_sdk.configs;
+// java
+// mvn
+// own
+
+public class EndPointConfigurations {
+    public final String INFRASTRUCTURE_ROOT_END_POINT;
+    // configs
+    public final String CONFIGS_ROOT_END_POINT;
+
+    public final String FETCH_OWNED_CONFIG_BY_ID_END_POINT;
+    public final String FETCH_OWNED_CONFIGS_LIST_END_POINT;
+    // reports
+    public final String SERVICE_REPORTS_ROOT_END_POINT;
+
+    public final String SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT;
+    public final String SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT;
+    // tokens
+    public final String TOKENS_ROOT_END_POINT;
+
+    public final String APPROVE_ACCESS_TO_END_POINT_END_POINT;
+    // universal 
+    public final String UNIVERSAL_ROOT_END_POINT;
+    
+    public final String UNIVERSAL_EXIST_DATA_BY_ID_END_POINT;
+    public final String UNIVERSAL_FETCH_DATA_BY_ID_END_POINT;
+    public final String UNIVERSAL_FETCH_ALL_DATA_END_POINT;
+
+    public final String UNIVERSAL_PLACE_DATA_END_POINT;
+    public final String UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT;
+
+    public final String UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT;
+
+    public final boolean ARE_SET;
+
+    public EndPointConfigurations() {
+        this.INFRASTRUCTURE_ROOT_END_POINT = "/not-set";
+        // configs
+        this.CONFIGS_ROOT_END_POINT = "/not-set";
+
+        this.FETCH_OWNED_CONFIG_BY_ID_END_POINT = "/not-set";
+        this.FETCH_OWNED_CONFIGS_LIST_END_POINT = "/not-set";
+        // service reports
+        this.SERVICE_REPORTS_ROOT_END_POINT = "/not-set";
+        
+        this.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT = "/not-set";
+        this.SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT = "/not-set";
+        // tokens
+        this.TOKENS_ROOT_END_POINT = "/not-set";
+
+        this.APPROVE_ACCESS_TO_END_POINT_END_POINT = "/not-set";
+        // universal
+        this.UNIVERSAL_ROOT_END_POINT = "/not-set";
+        
+        this.UNIVERSAL_EXIST_DATA_BY_ID_END_POINT = "/not-set";
+
+        this.UNIVERSAL_FETCH_DATA_BY_ID_END_POINT = "/not-set";
+        this.UNIVERSAL_FETCH_ALL_DATA_END_POINT = "/not-set";
+
+        this.UNIVERSAL_PLACE_DATA_END_POINT = "/not-set";
+        this.UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT = "/not-set";
+
+        this.UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT = "/not-set";
+
+        this.ARE_SET = false;
+    }
+
+    public EndPointConfigurations(String INFRASTRUCTURE_ROOT_END_POINT, 
+        String CONFIGS_ROOT_END_POINT, String FETCH_OWNED_CONFIG_BY_ID_END_POINT, String FETCH_OWNED_CONFIGS_LIST_END_POINT,
+        String SERVICE_REPORTS_ROOT_END_POINT, String SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT, String SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT,
+        String TOKENS_ROOT_END_POINT, String APPROVE_ACCESS_TO_END_POINT_END_POINT,
+        String UNIVERSAL_ROOT_END_POINT, String UNIVERSAL_EXIST_DATA_BY_ID_END_POINT, String UNIVERSAL_FETCH_DATA_BY_ID_END_POINT,
+        String UNIVERSAL_FETCH_ALL_DATA_END_POINT, String UNIVERSAL_PLACE_DATA_END_POINT, String UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT,
+        String UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT
+    ) {
+        this.INFRASTRUCTURE_ROOT_END_POINT = INFRASTRUCTURE_ROOT_END_POINT;
+        // configs
+        this.CONFIGS_ROOT_END_POINT = CONFIGS_ROOT_END_POINT;
+
+        this.FETCH_OWNED_CONFIG_BY_ID_END_POINT = FETCH_OWNED_CONFIG_BY_ID_END_POINT;
+        this.FETCH_OWNED_CONFIGS_LIST_END_POINT = FETCH_OWNED_CONFIGS_LIST_END_POINT;
+        // service reports
+        this.SERVICE_REPORTS_ROOT_END_POINT = SERVICE_REPORTS_ROOT_END_POINT;
+        
+        this.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT = SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT;
+        this.SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT = SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT;
+        // tokens
+        this.TOKENS_ROOT_END_POINT = TOKENS_ROOT_END_POINT;
+
+        this.APPROVE_ACCESS_TO_END_POINT_END_POINT = APPROVE_ACCESS_TO_END_POINT_END_POINT;
+        // universal
+        this.UNIVERSAL_ROOT_END_POINT = UNIVERSAL_ROOT_END_POINT;
+        
+        this.UNIVERSAL_EXIST_DATA_BY_ID_END_POINT = UNIVERSAL_EXIST_DATA_BY_ID_END_POINT;
+
+        this.UNIVERSAL_FETCH_DATA_BY_ID_END_POINT = UNIVERSAL_FETCH_DATA_BY_ID_END_POINT;
+        this.UNIVERSAL_FETCH_ALL_DATA_END_POINT = UNIVERSAL_FETCH_ALL_DATA_END_POINT;
+
+        this.UNIVERSAL_PLACE_DATA_END_POINT = UNIVERSAL_PLACE_DATA_END_POINT;
+        this.UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT = UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT;
+
+        this.UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT = UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT;
+
+        this.ARE_SET = true;
+    }
+}
