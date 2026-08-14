@@ -3,10 +3,8 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
                              http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Inherit dependency and plugin management -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -18,70 +16,19 @@
     <artifactId>infra-plane-integration-sdk</artifactId>
     <version>1.2.1-SNAPSHOT</version>
     <packaging>jar</packaging>
-
+    <name>infra-plane-integration-sdk</name>
 
     <properties>
-        <java.version>21</java.version>
-
-        <tomcat.version>10.1.44</tomcat.version>
-        <logback.version>1.5.19</logback.version>
-        <jackson.version>2.17.4</jackson.version>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-
     <dependencies>
-
-        <!-- Own framework -->
         <dependency>
             <groupId>own-frameworks</groupId>
             <artifactId>core</artifactId>
             <version>1.2.1-SNAPSHOT</version>
         </dependency>
-
-
-        <!-- Spring Web -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-
-
-        <!-- Spring Data MongoDB -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-mongodb</artifactId>
-        </dependency>
-
     </dependencies>
-
-
-    <build>
-        <plugins>
-
-            <!-- Check for dependency updates -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>versions-maven-plugin</artifactId>
-                <version>2.16.2</version>
-            </plugin>
-
-
-            <!-- OWASP vulnerability scanner -->
-            <!-- Run manually: mvn dependency-check:check -->
-            <plugin>
-                <groupId>org.owasp</groupId>
-                <artifactId>dependency-check-maven</artifactId>
-                <version>9.0.9</version>
-
-                <configuration>
-                    <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
-                    <failBuildOnCVSS>7</failBuildOnCVSS>
-                </configuration>
-
-            </plugin>
-
-        </plugins>
-    </build>
-
 
 </project>
