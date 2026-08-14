@@ -14,8 +14,10 @@ public class L1CommandSetter {
     public void processing() {
         Terminal terminal = ModuleManager.getTerminal();
         
-        if (terminal == null)
+        if (terminal == null) {
             ProcessingResult.error(LogStatus.ERROR, "Terminal module is null.");
+            return;
+        }            
 
         // help command
         terminal.replaceCommand("$ help", new L1HelpCommand());
