@@ -4,6 +4,8 @@ package infra_plane_integration_sdk.setters;
 // core
 import core.main.ModuleManager;
 import core.terminal.Terminal;
+import core.tools.debugging.ProcessingResult;
+import core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import infra_plane_integration_sdk.commands.status.*;
 import infra_plane_integration_sdk.commands.main.L1HelpCommand;
@@ -11,6 +13,10 @@ import infra_plane_integration_sdk.commands.main.L1HelpCommand;
 public class L1CommandSetter {
     public void processing() {
         Terminal terminal = ModuleManager.getTerminal();
+        
+        if (terminal == null)
+            ProcessingResult.error(LogStatus.ERROR, "Terminal module is null.");
+
         // help command
         terminal.replaceCommand("$ help", new L1HelpCommand());
         // all status
