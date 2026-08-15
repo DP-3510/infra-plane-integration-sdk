@@ -24,9 +24,7 @@ public class L1CommandSetter {
         // all status
         terminal.replaceCommand("$ all-stats", new L1AllCommandStatus());        
         // infrastructure
-        terminal.placeCommand("$ infrastructure-stats", new EndPointStatusCommand());
-        terminal.placeCommand("$ infr-stats", new EndPointStatusCommand());
-        // end points
-        terminal.placeCommand("$ endpoints-stats", new InfrastructureStatusCommand());
+        terminal.placeCommand("$ infrastructure-stats", new InfrastructureStatusCommand());
+        terminal.placeCommand("$ infr-stats", new InfrastructureStatusCommand());
     }
 }

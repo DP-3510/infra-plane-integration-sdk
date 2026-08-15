@@ -11,6 +11,5 @@ public class L1AllCommandStatus implements LxCommandInt {
         new AllStatusCommand().processing();
 
         new InfrastructureStatusCommand().processing();
-        new EndPointStatusCommand().processing();
     }
 }

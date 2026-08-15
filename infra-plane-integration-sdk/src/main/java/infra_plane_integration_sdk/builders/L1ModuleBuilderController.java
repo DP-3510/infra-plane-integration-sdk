@@ -18,13 +18,6 @@ public class L1ModuleBuilderController {
 
         if (infrastructureConfigurationsBuildResult.getSuccess())
             ModuleManager.addAdditionalConfigurations("infrastructure-configurations", infrastructureConfigurationsBuildResult.getData());
-
-        // end point
-        EndPointConfigurationsBuilder endPointConfigurationsBuilder = new EndPointConfigurationsBuilder();
-        ProcessingResult<EndPointConfigurations> endPointConfigurationsBuildResult = endPointConfigurationsBuilder.processing();
-
-        if (endPointConfigurationsBuildResult.getSuccess())
-            ModuleManager.addAdditionalConfigurations("endpoint-configurations", endPointConfigurationsBuildResult.getData());
     }
 
 }

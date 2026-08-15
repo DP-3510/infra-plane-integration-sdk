@@ -1,106 +1,76 @@
 package infra_plane_integration_sdk.configs;
-// java
-// mvn
-// own
 
 public class EndPointConfigurations {
-    public final String INFRASTRUCTURE_ROOT_END_POINT;
-    // configs
-    public final String CONFIGS_ROOT_END_POINT;
 
-    public final String FETCH_OWNED_CONFIG_BY_ID_END_POINT;
-    public final String FETCH_OWNED_CONFIGS_LIST_END_POINT;
-    // reports
-    public final String SERVICE_REPORTS_ROOT_END_POINT;
+    // END POINTS
+    public static final String ROOT_END_POINT = "/bridge-db";
 
-    public final String SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT;
-    public final String SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT;
-    // tokens
-    public final String TOKENS_ROOT_END_POINT;
+        // SERVICES
+    public static final String SERVICES_ROOT_END_POINT = "/services";
+    //public static final String SERVICES_STATUS_ENDPOINT = "/status";
+                // READ
+    public static final String SERVICES_EXIST_BY_ID_END_POINT = "/exist-by-id";
+    public static final String SERVICES_FETCH_BY_ID_END_POINT = "/fetch-by-id";
+    public static final String SERVICES_FETCH_ALL_END_POINT = "/fetch-all";
+                // WRITE
+    public static final String SERVICES_PLACE_END_POINT = "/place";
+    public static final String SERVICES_REPLACE_BY_ID_END_POINT = "/replace-by-id";
+                // DELETE
+    public static final String SERVICES_REMOVE_BY_ID_END_POINT = "/remove-by-id";
 
-    public final String APPROVE_ACCESS_TO_END_POINT_END_POINT;
-    // universal 
-    public final String UNIVERSAL_ROOT_END_POINT;
-    
-    public final String UNIVERSAL_EXIST_DATA_BY_ID_END_POINT;
-    public final String UNIVERSAL_FETCH_DATA_BY_ID_END_POINT;
-    public final String UNIVERSAL_FETCH_ALL_DATA_END_POINT;
+        // CONFIGS
+    public static final String CONFIGS_ROOT_END_POINT = "/configs";
+    //public static final String CONFIGS_ENDPOINT_STATUS = "/status";
+                // READ
+    public static final String CONFIGS_EXIST_BY_ID_END_POINT = "/exist-by-id";
+    public static final String CONFIGS_FETCH_BY_ID_END_POINT = "/fetch-by-id";
+    public static final String CONFIGS_FETCH_ALL_END_POINT = "/fetch-all";
+    public static final String CONFIGS_FETCH_OWNED_BY_ID_END_POINT = "/fetch-owned-by-id";
+    public static final String CONFIGS_FETCH_OWNED_END_POINT = "/fetch-owned-list";
+                // WRITE
+    public static final String CONFIGS_PLACE_END_POINT = "/place";
+    public static final String CONFIGS_REPLACE_BY_ID_END_POINT = "/replace-by-id";
+            // DELETE
+    public static final String CONFIGS_REMOVE_BY_ID_END_POINT = "/remove-by-id";
 
-    public final String UNIVERSAL_PLACE_DATA_END_POINT;
-    public final String UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT;
-
-    public final String UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT;
-
-    public final boolean ARE_SET;
-
-    public EndPointConfigurations() {
-        this.INFRASTRUCTURE_ROOT_END_POINT = "/not-set";
-        // configs
-        this.CONFIGS_ROOT_END_POINT = "/not-set";
-
-        this.FETCH_OWNED_CONFIG_BY_ID_END_POINT = "/not-set";
-        this.FETCH_OWNED_CONFIGS_LIST_END_POINT = "/not-set";
-        // service reports
-        this.SERVICE_REPORTS_ROOT_END_POINT = "/not-set";
+        // TOKENS
+    public static final String TOKENS_ROOT_ENDPOINT = "/tokens";
+    //public static final String TOKENS_ENDPOINT_STATUS = "/status";
+                // READ
+    public static final String TOKENS_EXIST_BY_ID_END_POINT = "/exist-by-id";
+    public static final String TOKENS_FETCH_BY_ID_END_POINT = "/fetch-by-id";
+    public static final String TOKENS_FETCH_ALL_END_POINT = "/fetch-all";
+    public static final String TOKENS_APPROVE_ACCESS_TO_END_POINT_END_POINT = "/approve-access-to-end-point";
+                // WRITE
+    public static final String TOKENS_PLACE_END_POINT = "/place";
+    public static final String TOKENS_REPLACE_BY_ID_END_POINT = "/replace-by-id";
+                // DELETE                
+    public static final String TOKENS_REMOVE_BY_ID_END_POINT = "/remove-by-id";
         
-        this.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT = "/not-set";
-        this.SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT = "/not-set";
-        // tokens
-        this.TOKENS_ROOT_END_POINT = "/not-set";
+        // SERVICE REPORTS
+    public static final String SERVICE_REPORTS_ROOT_END_POINT = "/service-reports";
+            // GET
+    public static final String SERVICE_REPORTS_EXIST_BY_ID_END_POINT = "/exist-by-id";
+    public static final String SERVICE_REPORTS_FETCH_BY_ID_END_POINT = "/fetch-by-id";
+    public static final String SERVICE_REPORTS_FETCH_ALL_END_POINT = "/fetch-all";
+    public static final String SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT = "/fetch-owned-by-id";
+            // WRITE
+    public static final String SERVICE_REPORTS_PLACE_END_POINT = "/place";
+    public static final String SERVICE_REPORTS_REPLACE_BY_ID_END_POINT = "/replace-by-id";
+    public static final String SERVICE_REPORTS_REPLACE_CONTENT_BY_ID_END_POINT = "/replace-content-by-id";
+            // DELETE
+    public static final String SERVICE_REPORTS_REMOVE_BY_ID_END_POINT = "/remove-by-id";
 
-        this.APPROVE_ACCESS_TO_END_POINT_END_POINT = "/not-set";
-        // universal
-        this.UNIVERSAL_ROOT_END_POINT = "/not-set";
-        
-        this.UNIVERSAL_EXIST_DATA_BY_ID_END_POINT = "/not-set";
-
-        this.UNIVERSAL_FETCH_DATA_BY_ID_END_POINT = "/not-set";
-        this.UNIVERSAL_FETCH_ALL_DATA_END_POINT = "/not-set";
-
-        this.UNIVERSAL_PLACE_DATA_END_POINT = "/not-set";
-        this.UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT = "/not-set";
-
-        this.UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT = "/not-set";
-
-        this.ARE_SET = false;
-    }
-
-    public EndPointConfigurations(String INFRASTRUCTURE_ROOT_END_POINT, 
-        String CONFIGS_ROOT_END_POINT, String FETCH_OWNED_CONFIG_BY_ID_END_POINT, String FETCH_OWNED_CONFIGS_LIST_END_POINT,
-        String SERVICE_REPORTS_ROOT_END_POINT, String SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT, String SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT,
-        String TOKENS_ROOT_END_POINT, String APPROVE_ACCESS_TO_END_POINT_END_POINT,
-        String UNIVERSAL_ROOT_END_POINT, String UNIVERSAL_EXIST_DATA_BY_ID_END_POINT, String UNIVERSAL_FETCH_DATA_BY_ID_END_POINT,
-        String UNIVERSAL_FETCH_ALL_DATA_END_POINT, String UNIVERSAL_PLACE_DATA_END_POINT, String UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT,
-        String UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT
-    ) {
-        this.INFRASTRUCTURE_ROOT_END_POINT = INFRASTRUCTURE_ROOT_END_POINT;
-        // configs
-        this.CONFIGS_ROOT_END_POINT = CONFIGS_ROOT_END_POINT;
-
-        this.FETCH_OWNED_CONFIG_BY_ID_END_POINT = FETCH_OWNED_CONFIG_BY_ID_END_POINT;
-        this.FETCH_OWNED_CONFIGS_LIST_END_POINT = FETCH_OWNED_CONFIGS_LIST_END_POINT;
-        // service reports
-        this.SERVICE_REPORTS_ROOT_END_POINT = SERVICE_REPORTS_ROOT_END_POINT;
-        
-        this.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT = SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT;
-        this.SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT = SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT;
-        // tokens
-        this.TOKENS_ROOT_END_POINT = TOKENS_ROOT_END_POINT;
-
-        this.APPROVE_ACCESS_TO_END_POINT_END_POINT = APPROVE_ACCESS_TO_END_POINT_END_POINT;
-        // universal
-        this.UNIVERSAL_ROOT_END_POINT = UNIVERSAL_ROOT_END_POINT;
-        
-        this.UNIVERSAL_EXIST_DATA_BY_ID_END_POINT = UNIVERSAL_EXIST_DATA_BY_ID_END_POINT;
-
-        this.UNIVERSAL_FETCH_DATA_BY_ID_END_POINT = UNIVERSAL_FETCH_DATA_BY_ID_END_POINT;
-        this.UNIVERSAL_FETCH_ALL_DATA_END_POINT = UNIVERSAL_FETCH_ALL_DATA_END_POINT;
-
-        this.UNIVERSAL_PLACE_DATA_END_POINT = UNIVERSAL_PLACE_DATA_END_POINT;
-        this.UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT = UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT;
-
-        this.UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT = UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT;
-
-        this.ARE_SET = true;
-    }
+        // UNIVERSAL 
+    public static final String UNIVERSAL_ROOT_ENDPOINT = "/universal";
+    //public static final String UNIVERSAL_ENDPOINT_STATUS = "/status";
+            // GET
+    public static final String UNIVERSAL_EXIST_BY_ID_END_POINT = "/exist-by-id";
+    public static final String UNIVERSAL_FETCH_BY_ID_END_POINT = "/fetch-by-id";
+    public static final String UNIVERSAL_FETCH_ALL_END_POINT = "/fetch-all";
+            // WRITE
+    public static final String UNIVERSAL_PLACE_END_POINT = "/place";
+    public static final String UNIVERSAL_REPLACE_BY_ID_END_POINT = "/replace-by-id";
+            // DELETE
+    public static final String UNIVERSAL_REMOVE_BY_ID_END_POINT = "/remove-by-id";
 }

@@ -1,4 +1,4 @@
-package infra_plane_integration_sdk.tools;
+package infra_plane_integration_sdk.tools.infra_plane_adapters;
 // java
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -18,15 +18,14 @@ import core.secrets.SecretManager;
 import infra_plane_integration_sdk.configs.EndPointConfigurations;
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
-public class UniversalHttpRequests {
+public class AnyDataAdapter {
 
     private HttpClient httpClient;
     private MainConfigurations mainConfigurations;
     private InfrastructureConfigurations infrastructureConfigurations;
-    private EndPointConfigurations endPointConfigurations;
     private SecretManager secretManager;
 
-    public void InfrastructureServerAddapter() {
+    public AnyDataAdapter() {
         ClientsConfigurations clientsConfigurations = ModuleManager.getClientsConfigurations();
         
         if (clientsConfigurations == null)
@@ -45,11 +44,10 @@ public class UniversalHttpRequests {
 
         this.mainConfigurations = ModuleManager.getMainConfigurations();
         this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalConfigurations("infrastructure-configurations");
-        this.endPointConfigurations = (EndPointConfigurations) ModuleManager.getAdditionalConfigurations("endpoint-configurations");
     }
 
     private ProcessingResult<Boolean> checkBeforeProcessing() {
-        if (infrastructureConfigurations == null || endPointConfigurations == null)
+        if (infrastructureConfigurations == null)
             return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause " +
             "infrastructure or end point configuration modules weren`t build yet.");
 
@@ -68,116 +66,6 @@ public class UniversalHttpRequests {
         return ProcessingResult.success(true);
     }
 
-    public ProcessingResult<HttpResponse<String>> fetchOwnedConfigById() {
-        ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
-        
-        if (!checkBeforeProcessingResult.getData())
-            return ProcessingResult.error(checkBeforeProcessingResult.getLogStatus(), checkBeforeProcessingResult.getLog());
-
-        if (!infrastructureConfigurations.HAS_REMOTE_CONFIG || infrastructureConfigurations.REMOTE_CONFIG_NAME == null)
-            return ProcessingResult.error(LogStatus.WARNING, "Can`t fetch remote service config, cause this application doesn`t have it");
-
-
-        String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.CONFIGS_ROOT_END_POINT +
-        endPointConfigurations.FETCH_OWNED_CONFIG_BY_ID_END_POINT;
-
-        try {
-            secretManager.use("AUTH_CLEAR_KEY", new SecretManager.SecretAction() {
-                @Override
-                public void execute(char[] authClearKey) {
-
-                }
-            });
-
-            HttpRequest request = HttpRequest.newBuilder()
-                .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_CONFIG_NAME))
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
-                .GET()
-            .build();
-        
-            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-        
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed make request to infrastructure server, status code [" + response.statusCode() + "].");
-        
-            return ProcessingResult.success(LogStatus.INFO, "Successfully made request to infrastructure server.", response);
-        }
-        catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while fetching remote service config by id", e);
-        }
-    }
-
-    public ProcessingResult<HttpResponse<String>> fetchOwnedServiceReportById() {
-        ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
-        
-        if (!checkBeforeProcessingResult.getData())
-            return ProcessingResult.error(checkBeforeProcessingResult.getLogStatus(), checkBeforeProcessingResult.getLog());
-
-        if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT || infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME == null)
-            return ProcessingResult.error(LogStatus.WARNING, "Can`t fetch remote service report, cause this application doesn`t have it");
-
-        String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.CONFIGS_ROOT_END_POINT +
-        endPointConfigurations.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT;
-
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME))
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
-                .GET()
-            .build();
-
-            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed make request to infrastructure server, status code [" + response.statusCode() + "].");
-        
-            return ProcessingResult.success(LogStatus.INFO, "Successfully made request to infrastructure server.", response);
-        }
-        catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while fetching remote service report by id", e);
-        }
-    }
-
-    public ProcessingResult<HttpResponse<String>> replaceOwnedServiceReportContentById(ObjectNode content) {
-        ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
-        
-        if (!checkBeforeProcessingResult.getData())
-            return ProcessingResult.error(checkBeforeProcessingResult.getLogStatus(), checkBeforeProcessingResult.getLog());
-
-        if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT || infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME == null)
-            return ProcessingResult.error(LogStatus.WARNING, "Can`t replace remote service report, cause this application doesn`t have it");
-
-        String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.CONFIGS_ROOT_END_POINT +
-        endPointConfigurations.SERVICE_REPORTS_REPLACE_OWNED_CONTENT_BY_ID_END_POINT;
-
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME))
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
-                .PUT(HttpRequest.BodyPublishers.ofString(content.toString()))
-            .build();
-
-            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed make request to infrastructure server, status code [" + response.statusCode() + "].");
-        
-            return ProcessingResult.success(LogStatus.INFO, "Successfully made request to infrastructure server.", response);
-        }
-        catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while replacing remote service report by id", e);
-        }
-    }
-
     public ProcessingResult<HttpResponse<String>> checkExistanceOfAnyDataById(String id, String dataBaseName, String collectionName) {
         ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
         
@@ -192,9 +80,9 @@ public class UniversalHttpRequests {
             return ProcessingResult.error(LogStatus.WARNING, "Varaible [collectionName] is null.");
 
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_EXIST_DATA_BY_ID_END_POINT +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+        EndPointConfigurations.UNIVERSAL_EXIST_BY_ID_END_POINT +
         "?id=" + id +
         "&dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
@@ -233,9 +121,9 @@ public class UniversalHttpRequests {
             return ProcessingResult.error(LogStatus.WARNING, "Varaible [collectionName] is null.");
 
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_FETCH_DATA_BY_ID_END_POINT +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+        EndPointConfigurations.UNIVERSAL_FETCH_BY_ID_END_POINT +
         "?id=" + id +
         "&dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
@@ -274,9 +162,9 @@ public class UniversalHttpRequests {
             return ProcessingResult.error(LogStatus.WARNING, "Varaible [collectionName] is null.");
 
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_PLACE_DATA_END_POINT +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+        EndPointConfigurations.UNIVERSAL_PLACE_END_POINT +
         "?dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
 
@@ -314,9 +202,9 @@ public class UniversalHttpRequests {
             return ProcessingResult.error(LogStatus.WARNING, "Varaible [collectionName] is null.");
 
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_REPLACE_DATA_BY_ID_END_POINT +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+        EndPointConfigurations.UNIVERSAL_REPLACE_BY_ID_END_POINT +
         "?dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
 
@@ -354,9 +242,9 @@ public class UniversalHttpRequests {
             return ProcessingResult.error(LogStatus.WARNING, "Varaible [collectionName] is null.");
 
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        endPointConfigurations.INFRASTRUCTURE_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_ROOT_END_POINT +
-        endPointConfigurations.UNIVERSAL_REMOVE_DATA_BY_ID_END_POINT +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+        EndPointConfigurations.UNIVERSAL_REMOVE_BY_ID_END_POINT +
         "?id=" + id +
         "&dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
