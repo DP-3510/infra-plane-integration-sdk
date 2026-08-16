@@ -4,7 +4,7 @@ package infra_plane_integration_sdk.loaders;
 // core
 // own
 import infra_plane_integration_sdk.loaders.remote.secrets.InfrastructureSecretsLoader;
-import infra_plane_integration_sdk.loaders.env.secrets.VaultSecretsLoader;
+import infra_plane_integration_sdk.loaders.env.secrets.VaultSecretsEnvLoader;
 
 public class L1DataLoadController {
     public void loadEnvSecrets() {
@@ -15,7 +15,7 @@ public class L1DataLoadController {
     
     public void loadRemoteSecrets() {
         // vault
-        VaultSecretsLoader vaultSecretsLoader = new VaultSecretsLoader();
+        VaultSecretsEnvLoader vaultSecretsLoader = new VaultSecretsEnvLoader();
         vaultSecretsLoader.processing();  
 
         // infrastructure

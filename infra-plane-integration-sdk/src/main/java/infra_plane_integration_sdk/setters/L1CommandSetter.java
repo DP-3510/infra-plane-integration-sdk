@@ -8,7 +8,8 @@ import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import infra_plane_integration_sdk.commands.status.*;
-import infra_plane_integration_sdk.commands.main.L1HelpCommand;
+import infra_plane_integration_sdk.commands.configurations_secrets_managment.*;
+import infra_plane_integration_sdk.commands.main.*;
 
 public class L1CommandSetter {
     public void processing() {
@@ -26,5 +27,7 @@ public class L1CommandSetter {
         // infrastructure
         terminal.placeCommand("$ infrastructure-stats", new InfrastructureStatusCommand());
         terminal.placeCommand("$ infr-stats", new InfrastructureStatusCommand());
+        // secrets
+        terminal.placeCommand("$ load-infr-secrets", new LoadInfrastructureSecretsCommand());
     }
 }

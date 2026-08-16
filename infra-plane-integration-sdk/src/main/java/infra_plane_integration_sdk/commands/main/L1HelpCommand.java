@@ -16,13 +16,13 @@ public class L1HelpCommand implements LxCommandInt {
         String rowTemplate = "Command: %-30s %s\n";
         StringBuilder sb = new StringBuilder();
         
-        sb.append("infra_plane_integration_sdk commands:\n");
+        sb.append("INFRA_PLANE_INTEGRATION_SDK commands:\n");
         
         sb.append(String.format(rowTemplate, "[$ infrastructure-stats]", "output infrastructure configurations."));
         sb.append(String.format(rowTemplate, "[$ infr-stats]", "output infrastructure configurations."));
         sb.append("\n");
         
-        sb.append(String.format(rowTemplate, "[$ endpoints-stats]", "output endpoints configurations."));
+        sb.append(String.format(rowTemplate, "[$ load-infr-secrets]", "loads infrastructure secrets from env or vault, depends on confiurations."));
         sb.append("\n");
 
         commandText = helpCommand.fetchCommandText() + "\n" + sb.toString();
