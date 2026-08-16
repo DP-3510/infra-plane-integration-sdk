@@ -41,15 +41,36 @@ public class InfrastructureConfigurationsBuilder {
         ProcessingResult<String> remoteServiceReportNameResult = 
             Parse.toString("REMOTE_SERVICE_REPORT_NAME", System.getenv("REMOTE_SERVICE_REPORT_NAME"));
         
-        if (isServiceResult.getSuccess() && isServerResult.getData() && infrastructureServerProtocolResult.getSuccess() && 
-            infrastructureServerHostResult.getSuccess() && infrastructureServerPortResult.getSuccess() && remoteConfigAutoLoadResult.getSuccess() && 
-            remoteConfigNameResult.getSuccess() && hasRemoteConfigResult.getSuccess() && hasRemoteServiceReportResult.getSuccess() && 
+        if (isServiceResult.getSuccess() && 
+            isServerResult.getSuccess() && 
+            
+            isConnectedToInfrastructureResult.getSuccess() && 
+            infrastructureServerProtocolResult.getSuccess() && 
+            infrastructureServerHostResult.getSuccess() && 
+            infrastructureServerPortResult.getSuccess() && 
+            
+            hasRemoteConfigResult.getSuccess() && 
+            remoteConfigNameResult.getSuccess() && 
+            remoteConfigAutoLoadResult.getSuccess() && 
+            
+            hasRemoteServiceReportResult.getSuccess() && 
             remoteServiceReportNameResult.getSuccess()
         ) {
-            return new InfrastructureConfigurations(isServiceResult.getData(), isServerResult.getData(), 
-                isConnectedToInfrastructureResult.getData(), infrastructureServerProtocolResult.getData(), infrastructureServerHostResult.getData(),
-                infrastructureServerPortResult.getData(), hasRemoteConfigResult.getData(), remoteConfigAutoLoadResult.getData(),
-            remoteConfigNameResult.getData(), hasRemoteConfigResult.getData(), remoteServiceReportNameResult.getData());
+            return new InfrastructureConfigurations(
+                isServiceResult.getData(), 
+                isServerResult.getData(), 
+                
+                isConnectedToInfrastructureResult.getData(), 
+                infrastructureServerProtocolResult.getData(), 
+                infrastructureServerHostResult.getData(),
+                infrastructureServerPortResult.getData(), 
+                
+                hasRemoteConfigResult.getData(),
+                remoteConfigNameResult.getData(),
+                remoteConfigAutoLoadResult.getData(),
+
+                hasRemoteConfigResult.getData(), 
+                remoteServiceReportNameResult.getData());
         }
         return null;
     }

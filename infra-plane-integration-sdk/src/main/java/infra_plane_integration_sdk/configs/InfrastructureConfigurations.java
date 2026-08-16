@@ -15,9 +15,9 @@ public class InfrastructureConfigurations {
     public final String INFRASTRUCTURE_SERVER_ADDR;
     
     public final boolean HAS_REMOTE_CONFIG;
-    public final boolean REMOTE_CONFIG_AUTO_LOAD;
     public final String REMOTE_CONFIG_NAME;
-    
+    public final boolean REMOTE_CONFIG_AUTO_LOAD;
+
     public final boolean HAS_REMOTE_SERVICE_REPORT;
     public final String REMOTE_SERVICE_REPORT_NAME;
 
@@ -47,10 +47,21 @@ public class InfrastructureConfigurations {
         this.ARE_SET = false;
     }
 
-    public InfrastructureConfigurations(boolean IS_SERVICE, boolean IS_SERVER, boolean IS_CONNECTED_TO_INFRASTRUCTURE,
-        String INFRASTRUCTURE_SERVER_PROTOCOL, String INFRASTRUCTURE_SERVER_HOST, int INFRASTRUCTURE_SERVER_PORT,
-        boolean HAS_REMOTE_CONFIG, boolean REMOTE_CONFIG_AUTO_LOAD, String REMOTE_CONFIG_NAME,
-        boolean HAS_REMOTE_SERVICE_REPORT, String REMOTE_SERVICE_REPORT_NAME
+    public InfrastructureConfigurations(
+        boolean IS_SERVICE, 
+        boolean IS_SERVER, 
+        
+        boolean IS_CONNECTED_TO_INFRASTRUCTURE,
+        String INFRASTRUCTURE_SERVER_PROTOCOL, 
+        String INFRASTRUCTURE_SERVER_HOST, 
+        int INFRASTRUCTURE_SERVER_PORT,
+        
+        boolean HAS_REMOTE_CONFIG, 
+        String REMOTE_CONFIG_NAME,
+        boolean REMOTE_CONFIG_AUTO_LOAD, 
+
+        boolean HAS_REMOTE_SERVICE_REPORT, 
+        String REMOTE_SERVICE_REPORT_NAME
     ) {
         this.IS_SERVICE = IS_SERVICE;
         this.IS_SERVER = IS_SERVER;
@@ -65,9 +76,9 @@ public class InfrastructureConfigurations {
         this.INFRASTRUCTURE_SERVER_HOST + ":" +
         this.INFRASTRUCTURE_SERVER_PORT;
         
-        this.HAS_REMOTE_CONFIG = HAS_REMOTE_CONFIG;
-        this.REMOTE_CONFIG_AUTO_LOAD = REMOTE_CONFIG_AUTO_LOAD;
+        this.HAS_REMOTE_CONFIG = HAS_REMOTE_CONFIG;        
         this.REMOTE_CONFIG_NAME = REMOTE_CONFIG_NAME;
+        this.REMOTE_CONFIG_AUTO_LOAD = REMOTE_CONFIG_AUTO_LOAD;
 
         this.HAS_REMOTE_SERVICE_REPORT = HAS_REMOTE_SERVICE_REPORT;
         this.REMOTE_SERVICE_REPORT_NAME = REMOTE_SERVICE_REPORT_NAME;
