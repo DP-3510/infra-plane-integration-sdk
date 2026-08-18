@@ -17,7 +17,7 @@ public class InfrastructureSecretsEnvLoader {
         SecretManager secretsManager = ModuleManager.getSecreManager();
         
         InfrastructureConfigurations infrastructureConfigurations = 
-        (InfrastructureConfigurations) ModuleManager.getAdditionalConfigurations("infrastructure-configurations");
+        (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
 
         if (infrastructureConfigurations == null) {
             ProcessingResult.error(LogStatus.WARNING, "Cannot load infrastructure secrets cause, infrastructure configurations module wasn`t build yet.");
@@ -40,7 +40,7 @@ public class InfrastructureSecretsEnvLoader {
 
             if (appAccessTokenResult.getSuccess())
                 secretsManager.put("APP_ACCESS_TOKEN", appAccessTokenResult.getData());
-        }                
+        }                    
     }
 
     public void processing() {

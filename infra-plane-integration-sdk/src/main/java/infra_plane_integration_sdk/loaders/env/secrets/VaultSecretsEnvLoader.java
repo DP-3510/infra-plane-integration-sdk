@@ -10,14 +10,13 @@ import core.main.ModuleManager;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
-
 public class VaultSecretsEnvLoader {
     
     private void tryToLoad() {
         SecretManager secretsManager = ModuleManager.getSecreManager();
- 
+        
         InfrastructureConfigurations infrastructureConfigurations = 
-        (InfrastructureConfigurations) ModuleManager.getAdditionalConfigurations("infrastructure-configs");
+        (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
 
         if (infrastructureConfigurations != null && infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {            
             ProcessingResult<char[]> vaultInfrSecretPathResult = Parse.toCharArray("INFR_VAULT_SECRET_PATH", System.getenv("INFR_VAULT_SECRET_PATH"));
@@ -25,9 +24,9 @@ public class VaultSecretsEnvLoader {
             
             if (vaultInfrSecretPathResult.getSuccess() && vaultInfrSecretTokenResult.getSuccess()) {
                 secretsManager.put("INFR_VAULT_SECRET_PATH", vaultInfrSecretPathResult.getData());
-                secretsManager.put("INFR_VAULT_SECRET_TOKEN", vaultInfrSecretTokenResult.getData());
+                secretsManager.put("INFR_VAULT_SECRET_TOKEN", vaultInfrSecretTokenResult.getData());                
             }                
-            else ProcessingResult.error(LogStatus.ERROR, "Failed load INFR_VAULT_SECRETS.");
+            else ProcessingResult.error(LogStatus.ERROR, "Failed load INFR_VAULT_SECRETS.");            
         }
     }
 

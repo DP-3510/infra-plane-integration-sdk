@@ -4,22 +4,19 @@ package infra_plane_integration_sdk.loaders;
 // core
 // own
 import infra_plane_integration_sdk.loaders.remote.secrets.InfrastructureSecretsLoader;
-import infra_plane_integration_sdk.loaders.env.secrets.VaultSecretsEnvLoader;
+import infra_plane_integration_sdk.loaders.env.secrets.*;
 
 public class L1DataLoadController {
     public void loadEnvSecrets() {
         // infrastructure
-        InfrastructureSecretsLoader infrastructureSecretsLoader = new InfrastructureSecretsLoader();
-        infrastructureSecretsLoader.processing();
+        new InfrastructureSecretsLoader().processing();
     }
     
     public void loadRemoteSecrets() {
         // vault
-        VaultSecretsEnvLoader vaultSecretsLoader = new VaultSecretsEnvLoader();
-        vaultSecretsLoader.processing();  
+        new VaultSecretsEnvLoader().processing();
 
         // infrastructure
-        InfrastructureSecretsLoader infrastructureSecretsLoader = new InfrastructureSecretsLoader();
-        infrastructureSecretsLoader.processing();
+        new InfrastructureSecretsLoader().processing();
     }
 }

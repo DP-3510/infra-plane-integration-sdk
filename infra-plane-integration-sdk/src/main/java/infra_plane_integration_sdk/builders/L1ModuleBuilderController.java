@@ -17,7 +17,7 @@ public class L1ModuleBuilderController {
         ProcessingResult<InfrastructureConfigurations> infrastructureConfigurationsBuildResult = infrastructureConfigurationsBuilder.processing();
 
         if (infrastructureConfigurationsBuildResult.getSuccess())
-            ModuleManager.addAdditionalConfigurations("infrastructure-configurations", infrastructureConfigurationsBuildResult.getData());
+            ModuleManager.addAdditionalModules("infrastructure-configurations", infrastructureConfigurationsBuildResult.getData());
     }
 
 }

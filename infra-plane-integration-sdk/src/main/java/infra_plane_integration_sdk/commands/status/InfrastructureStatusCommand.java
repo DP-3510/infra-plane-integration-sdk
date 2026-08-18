@@ -14,7 +14,7 @@ public class InfrastructureStatusCommand implements LxCommandInt {
         StringBuilder sb = new StringBuilder();
 
         InfrastructureConfigurations infrastructureConfigurations = 
-        (InfrastructureConfigurations) ModuleManager.getAdditionalConfigurations("infrastructure-configurations");
+        (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
 
         if (infrastructureConfigurations == null) {
             sb.append("Infrastructure configurations weren`t load yet.\n");

@@ -43,7 +43,7 @@ public class AnyDataAdapter {
         this.secretManager = ModuleManager.getSecreManager();
 
         this.mainConfigurations = ModuleManager.getMainConfigurations();
-        this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalConfigurations("infrastructure-configurations");
+        this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
     }
 
     private ProcessingResult<Boolean> checkBeforeProcessing() {

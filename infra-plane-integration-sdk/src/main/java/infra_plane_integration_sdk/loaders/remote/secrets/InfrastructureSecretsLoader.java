@@ -17,7 +17,6 @@ import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
 public class InfrastructureSecretsLoader {
     
-    private HttpResponse<String> response;
     private JsonNode dataNode;
 
     private HttpClient setClient() {
@@ -39,10 +38,6 @@ public class InfrastructureSecretsLoader {
     
     private ProcessingResult readResponse(JsonNode dataNode) {
         try {
-            if (response.statusCode() != 200) {                
-                return ProcessingResult.error(LogStatus.ERROR,"Failed retrive data from Vault.");
-            }
-
             if (dataNode.isMissingNode()) {                
                 return ProcessingResult.error(LogStatus.ERROR,"Vault response doesn't contain the [/data/data] node.");
             }
@@ -74,7 +69,7 @@ public class InfrastructureSecretsLoader {
     public void processing() {
         try {
             InfrastructureConfigurations infrastructureConfigurations = 
-            (InfrastructureConfigurations) ModuleManager.getAdditionalConfigurations("infrastructure-configurations");
+            (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
             
             VaultConfigurations vaultConfigurations = ModuleManager.getVaultConfigurations();
 
@@ -91,13 +86,16 @@ public class InfrastructureSecretsLoader {
                     VaultServerAddapter vaultServerAdapter = new VaultServerAddapter();
 
                     ProcessingResult<JsonNode> fetchSecretResult = 
-                    vaultServerAdapter.fetchSecrets(setClient(), secretManager, "INFR_VAULT_SECRET_PATH", "INFR_VAULT_SECRET_TOKEN");
+                    vaultServerAdapter.fetchSecrets(setClient(), secretManager, "INFR_VAULT_SECRET_PATH", "INFR_VAULT_SECRET_TOKEN");            
 
                     if (!fetchSecretResult.getSuccess())
                         return;
 
                     if (readResponse(fetchSecretResult.getData()).getSuccess()) 
                         putSecrets();                    
+                    
+                    secretManager.remove("INFR_VAULT_SECRET_PATH");
+                    secretManager.remove("INFR_VAULT_SECRET_TOKEN");
                 }
             }
         }
