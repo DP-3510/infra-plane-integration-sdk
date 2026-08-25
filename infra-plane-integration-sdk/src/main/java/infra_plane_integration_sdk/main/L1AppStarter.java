@@ -20,7 +20,7 @@ public class L1AppStarter implements LxAppStarterInt {
             CoreStarter coreStarter = new CoreStarter();
             coreStarter.processing();
 
-            result = ProcessingResult.success(LogStatus.INFO, "==================== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ====================>");
+            result = ProcessingResult.success(LogStatus.INFO, "<==================== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ====================>");
                 if (!ModuleManager.getDebuggingConfigurations().INFO_OUT_PUT) System.out.println(result.getLog());
 
             if (ModuleManager.getMainConfigurations().CORE_AUTO_START) {
