@@ -13,7 +13,7 @@ import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 public class VaultSecretsEnvLoader {
     
     private void tryToLoad() {
-        SecretManager secretsManager = ModuleManager.getSecreManager();
+        SecretManager secretsManager = ModuleManager.getSecretManager();
         
         InfrastructureConfigurations infrastructureConfigurations = 
         (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");

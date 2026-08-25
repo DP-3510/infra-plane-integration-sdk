@@ -40,7 +40,7 @@ public class OwnedEntitesAdapter {
             httpClient = ModuleManager.getTrustEveryOneHttpClient();
 
         this.httpClient = httpClient;
-        this.secretManager = ModuleManager.getSecreManager();
+        this.secretManager = ModuleManager.getSecretManager();
 
         this.mainConfigurations = ModuleManager.getMainConfigurations();
         this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");

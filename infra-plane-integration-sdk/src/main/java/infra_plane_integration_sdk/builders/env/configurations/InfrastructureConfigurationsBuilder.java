@@ -80,9 +80,9 @@ public class InfrastructureConfigurationsBuilder {
             InfrastructureConfigurations INFRASTRUCTURE_CONFIGURATIONS = tryToLoad();            
         
             if (INFRASTRUCTURE_CONFIGURATIONS == null)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed build INFRASTRUCTURE_CONFIGURATIONS module.");
+                return ProcessingResult.error(LogStatus.ERROR, "Failed built INFRASTRUCTURE_CONFIGURATIONS module.");
 
-            return ProcessingResult.success(LogStatus.INFO, "INFRASTRUCTURE_CONFIGURATIONS module was build successfully.", INFRASTRUCTURE_CONFIGURATIONS);
+            return ProcessingResult.success(LogStatus.INFO, "INFRASTRUCTURE_CONFIGURATIONS module was built successfully.", INFRASTRUCTURE_CONFIGURATIONS);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building INFRASTRUCTURE_CONFIGURATIONS module", e);

@@ -60,7 +60,7 @@ public class InfrastructureSecretsLoader {
     }
 
     private void putSecrets() {
-        SecretManager secretManager = ModuleManager.getSecreManager();
+        SecretManager secretManager = ModuleManager.getSecretManager();
 
         secretManager.put("APP_AUTH_CLEAR_KEY", requireText(dataNode, "APP_AUTH_CLEAR_KEY").toCharArray());
         secretManager.put("APP_ACCESS_TOKEN", requireText(dataNode, "APP_ACCESS_TOKEN").toCharArray());
@@ -80,7 +80,7 @@ public class InfrastructureSecretsLoader {
                     return;
                 }
 
-                SecretManager secretManager = ModuleManager.getSecreManager();
+                SecretManager secretManager = ModuleManager.getSecretManager();
 
                 if (secretManager.exist("INFR_VAULT_SECRET_PATH") && secretManager.exist("INFR_VAULT_SECRET_TOKEN")) {
                     VaultServerAddapter vaultServerAdapter = new VaultServerAddapter();
