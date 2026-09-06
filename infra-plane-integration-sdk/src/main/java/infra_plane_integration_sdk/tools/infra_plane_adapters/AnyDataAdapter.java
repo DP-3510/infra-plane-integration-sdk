@@ -78,7 +78,7 @@ public class AnyDataAdapter {
         if (collectionName == null || collectionName.isEmpty() || collectionName.isBlank())
             return ProcessingResult.error(LogStatus.ERROR, "Variable collectionName is null empty or blank.", false);
 
-        return ProcessingResult.success(LogStatus.INFO, "All checks passed successfully.");
+        return ProcessingResult.success(LogStatus.INFO, "All checks passed successfully.", true);
     }
 
     private ProcessingResult<HttpResponse<String>> checkResponse(String url, HttpResponse<String> response) {
@@ -117,8 +117,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .GET()
             .build();
 
@@ -146,8 +147,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
             .build();
             
@@ -178,8 +180,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .GET()
             .build();
 
@@ -207,8 +210,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build();
 
@@ -238,8 +242,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
             .build();
 
@@ -269,8 +274,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build();
 
@@ -300,8 +306,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .PUT(HttpRequest.BodyPublishers.ofString(body.toString()))
             .build();
 
@@ -329,8 +336,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build();
 
@@ -361,8 +369,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .DELETE()
             .build();
 
@@ -390,8 +399,9 @@ public class AnyDataAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
             .uri(new URI(currentUrl))
+            .header("Content-Type", "application/json")
             .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-            .header("Auth-Clear-Key", new String(secretManager.get("AUTH_CLEAR_KEY")))
+            .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build();
 
