@@ -59,7 +59,7 @@ public class OwnedEntitesAdapter {
             return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause " +
             "infrastructure server addr is not set.", false);
 
-        if (!secretManager.exist("APP_APP_AUTH_CLEAR_KEY") || !secretManager.exist("APP_ACCESS_TOKEN"))
+        if (!secretManager.exist("APP_AUTH_CLEAR_KEY") || !secretManager.exist("APP_ACCESS_TOKEN"))
             return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause" +
             "infrastructure secrets weren`t load yet.", false);
 
@@ -82,13 +82,6 @@ public class OwnedEntitesAdapter {
         EndPointConfigurations.CONFIGS_FETCH_OWNED_BY_ID_END_POINT;
 
         try {
-            secretManager.use("APP_AUTH_CLEAR_KEY", new SecretManager.SecretAction() {
-                @Override
-                public void execute(char[] authClearKey) {
-
-                }
-            });
-
             HttpRequest request = HttpRequest.newBuilder()
                 .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_CONFIG_NAME))
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
@@ -159,6 +152,7 @@ public class OwnedEntitesAdapter {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                 .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME))
+                .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
                 .PUT(HttpRequest.BodyPublishers.ofString(content.toString()))
