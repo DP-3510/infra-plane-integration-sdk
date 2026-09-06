@@ -48,19 +48,19 @@ public class AnyDataAdapter {
     private ProcessingResult<Boolean> checkModulesAvailability() {
         if (infrastructureConfigurations == null)
             return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause " +
-            "infrastructure or end point configuration modules weren`t build yet.");
+            "infrastructure or end point configuration modules weren`t build yet.", false);
 
         if (!infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE)
             return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause " + 
-            "this application is not signed as connected to infrastructure.");
+            "this application is not signed as connected to infrastructure.", false);
 
         if (infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR == null)
             return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause " +
-            "infrastructure server addr is not set.");
+            "infrastructure server addr is not set.", false);
 
         if (!secretManager.exist("AUTH_CLEAR_KEY") || !secretManager.exist("APP_ACCESS_TOKEN"))
             return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause" +
-            "infrastructure secrets weren`t load yet.");
+            "infrastructure secrets weren`t load yet.", false);
 
         return ProcessingResult.success(true);
     }
@@ -72,11 +72,11 @@ public class AnyDataAdapter {
     ) {
         
         if (argument == null || argument.isEmpty() || argument.isBlank())
-            return ProcessingResult.error(LogStatus.ERROR, "Variable argument is null, empty or blank.");
+            return ProcessingResult.error(LogStatus.ERROR, "Variable argument is null, empty or blank.", false);
         if (dataBaseName == null || dataBaseName.isEmpty() || dataBaseName.isBlank())
-            return ProcessingResult.error(LogStatus.ERROR, "Variable dataBaseName is null empty or blank.");
+            return ProcessingResult.error(LogStatus.ERROR, "Variable dataBaseName is null empty or blank.", false);
         if (collectionName == null || collectionName.isEmpty() || collectionName.isBlank())
-            return ProcessingResult.error(LogStatus.ERROR, "Variable collectionName is null empty or blank.");
+            return ProcessingResult.error(LogStatus.ERROR, "Variable collectionName is null empty or blank.", false);
 
         return ProcessingResult.success(LogStatus.INFO, "All checks passed successfully.");
     }
