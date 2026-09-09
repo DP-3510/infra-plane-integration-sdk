@@ -66,6 +66,23 @@ public class OwnedEntitesAdapter {
         return ProcessingResult.success(true);
     }
 
+    private ProcessingResult<HttpResponse<String>> checkResponse(String url, HttpResponse<String> response) {
+        if (url == null || url.isEmpty() || url.isBlank())
+            return ProcessingResult.error(LogStatus.INFO, "Variable url is null empty or blank.");
+        if (response == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Variable response is null.");
+
+        try {
+            if (response.statusCode() != 200)
+                return ProcessingResult.error(LogStatus.ERROR, "Http response from [" + url + "] status code [" + response.statusCode() + "]");
+
+            return ProcessingResult.success(LogStatus.INFO, "Successfully checked Http response from [" + url + "].", response);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while reading response from [" + url + "] ", e);
+        }
+    }
+
     public ProcessingResult<HttpResponse<String>> fetchOwnedConfigById() {
         ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
         
@@ -79,25 +96,22 @@ public class OwnedEntitesAdapter {
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.CONFIGS_ROOT_END_POINT +
-        EndPointConfigurations.CONFIGS_FETCH_OWNED_BY_ID_END_POINT;
+        EndPointConfigurations.CONFIGS_FETCH_OWNED_BY_ID_END_POINT  + 
+        "?id=" + infrastructureConfigurations.REMOTE_CONFIG_NAME;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_CONFIG_NAME))
+                .uri(new URI(currentUri))
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
                 .GET()
             .build();
         
-            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-        
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed make request to infrastructure server, status code [" + response.statusCode() + "].");
-        
-            return ProcessingResult.success(LogStatus.INFO, "Successfully made request to infrastructure server.", response);
+            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());        
+            return checkResponse(currentUri, response);
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while fetching remote service config by id", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
         }
     }
 
@@ -113,25 +127,22 @@ public class OwnedEntitesAdapter {
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.CONFIGS_ROOT_END_POINT +
-        EndPointConfigurations.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT;
+        EndPointConfigurations.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT + 
+        "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME))
+                .uri(new URI(currentUri))
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
                 .GET()
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed make request to infrastructure server, status code [" + response.statusCode() + "].");
-        
-            return ProcessingResult.success(LogStatus.INFO, "Successfully made request to infrastructure server.", response);
+            return checkResponse(currentUri, response);
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while fetching remote service report by id", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
         }
     }
 
@@ -147,26 +158,23 @@ public class OwnedEntitesAdapter {
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.CONFIGS_ROOT_END_POINT +
-        EndPointConfigurations.SERVICE_REPORTS_REPLACE_CONTENT_BY_ID_END_POINT;
+        EndPointConfigurations.SERVICE_REPORTS_REPLACE_CONTENT_BY_ID_END_POINT  + 
+        "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                .uri(new URI(currentUri + "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME))
+                .uri(new URI(currentUri))
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
                 .PUT(HttpRequest.BodyPublishers.ofString(content.toString()))
             .build();
 
-            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed make request to infrastructure server, status code [" + response.statusCode() + "].");
-        
-            return ProcessingResult.success(LogStatus.INFO, "Successfully made request to infrastructure server.", response);
+            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
+            return checkResponse(currentUri, response);
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while replacing remote service report by id", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
         }
     }
 }

@@ -1,14 +1,12 @@
 package infra_plane_integration_sdk.tools.infra_plane_adapters;
-import java.net.URI;
 // java
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
-
+import java.net.URI;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 // mvn
 // core
 import core.configs.MainConfigurations;
@@ -81,6 +79,8 @@ public class AdditionalAdapter {
             return ProcessingResult.error(LogStatus.ERROR, "Variable tokenId is null, empty or blank.", false);
         if (tokenOwner == null || tokenOwner.isEmpty() || tokenOwner.isBlank())
             return ProcessingResult.error(LogStatus.ERROR, "Variable tokenOwner is null, empty or blank.", false);
+        if (endPoint == null || endPoint.isEmpty() || endPoint.isBlank())
+            return ProcessingResult.error(LogStatus.ERROR, "Variable endPoint is null, empty or blank.", false);
 
         String currentUrl = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
@@ -111,7 +111,7 @@ public class AdditionalAdapter {
                 return ProcessingResult.success(LogStatus.INFO, "Successfully approved access to end point.", true);
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while approving access to end point", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "]", e);
         }
     }
 
