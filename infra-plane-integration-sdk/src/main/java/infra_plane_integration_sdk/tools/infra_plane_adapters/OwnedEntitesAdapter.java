@@ -126,7 +126,7 @@ public class OwnedEntitesAdapter {
 
         String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.CONFIGS_ROOT_END_POINT +
+        EndPointConfigurations.SERVICE_REPORTS_ROOT_END_POINT +
         EndPointConfigurations.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT + 
         "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME;
 
