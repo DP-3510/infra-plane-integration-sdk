@@ -7,6 +7,7 @@ import core.tools.debugging.ProcessingResult;
 // own
 import infra_plane_integration_sdk.configs.*;
 import infra_plane_integration_sdk.builders.env.configurations.*;
+import infra_plane_integration_sdk.tools.parsers.ResponseParser;
 
 public class L1ModuleBuilderController {
     
@@ -18,6 +19,10 @@ public class L1ModuleBuilderController {
 
         if (infrastructureConfigurationsBuildResult.getSuccess())
             ModuleManager.addAdditionalModules("infrastructure-configurations", infrastructureConfigurationsBuildResult.getData());
+        
+        // reponse parser
+        ModuleManager.addAdditionalModules("infra-plane-response-parser", new ResponseParser());
+
     }
 
 }

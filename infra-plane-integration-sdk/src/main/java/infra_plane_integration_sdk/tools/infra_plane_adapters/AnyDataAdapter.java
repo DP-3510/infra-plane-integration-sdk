@@ -6,6 +6,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.net.URI;
 // mvn
+import com.fasterxml.jackson.databind.JsonNode;
 // core
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
@@ -16,6 +17,7 @@ import core.secrets.SecretManager;
 // own
 import infra_plane_integration_sdk.configs.EndPointConfigurations;
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import infra_plane_integration_sdk.tools.parsers.ResponseParser;
 
 public class AnyDataAdapter {
 
@@ -23,6 +25,7 @@ public class AnyDataAdapter {
     private MainConfigurations mainConfigurations;
     private InfrastructureConfigurations infrastructureConfigurations;
     private SecretManager secretManager;
+    private ResponseParser responseParser;
 
     public AnyDataAdapter() {
         ClientsConfigurations clientsConfigurations = ModuleManager.getClientsConfigurations();
@@ -43,6 +46,7 @@ public class AnyDataAdapter {
 
         this.mainConfigurations = ModuleManager.getMainConfigurations();
         this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+        this.responseParser = (ResponseParser) ModuleManager.getAdditionalModules("infra-plane-response-parser");
     }
 
     private ProcessingResult<Boolean> checkModulesAvailability() {
@@ -81,24 +85,7 @@ public class AnyDataAdapter {
         return ProcessingResult.success(LogStatus.INFO, "All checks passed successfully.", true);
     }
 
-    private ProcessingResult<HttpResponse<String>> checkResponse(String url, HttpResponse<String> response) {
-        if (url == null || url.isEmpty() || url.isBlank())
-            return ProcessingResult.error(LogStatus.INFO, "Variable url is null empty or blank.");
-        if (response == null)
-            return ProcessingResult.error(LogStatus.ERROR, "Variable response is null.");
-
-        try {
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Http response from [" + url + "] status code [" + response.statusCode() + "]");
-
-            return ProcessingResult.success(LogStatus.INFO, "Successfully checked Http response from [" + url + "].", response);
-        }
-        catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while reading response from [" + url + "] ", e);
-        }
-    }
-
-    public ProcessingResult<HttpResponse<String>> checkExistanceById(
+    public ProcessingResult<JsonNode> checkExistanceById(
         String id,
         String dataBaseName,
         String collectionName
@@ -124,14 +111,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }            
     }
 
-    public ProcessingResult<HttpResponse<String>> checkExistanceManyById(
+    public ProcessingResult<JsonNode> checkExistanceManyById(
         String body,
         String dataBaseName,
         String collectionName
@@ -154,14 +141,14 @@ public class AnyDataAdapter {
             .build();
             
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }
     }
 
-    public ProcessingResult<HttpResponse<String>> fetchById(
+    public ProcessingResult<JsonNode> fetchById(
         String id, 
         String dataBaseName, 
         String collectionName
@@ -187,14 +174,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }            
     }
 
-    public ProcessingResult<HttpResponse<String>> fetchManyById(
+    public ProcessingResult<JsonNode> fetchManyById(
         String body,
         String dataBaseName,
         String collectionName
@@ -217,14 +204,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }
     }
 
-    public ProcessingResult<HttpResponse<String>> place(
+    public ProcessingResult<JsonNode> place(
         String body, 
         String dataBaseName, 
         String collectionName
@@ -249,14 +236,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }    
     }
 
-    public ProcessingResult<HttpResponse<String>> placeMany(
+    public ProcessingResult<JsonNode> placeMany(
         String body,
         String dataBaseName,
         String collectionName
@@ -281,14 +268,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }
     }
 
-    public ProcessingResult<HttpResponse<String>> replaceById(
+    public ProcessingResult<JsonNode> replaceById(
         String body, 
         String dataBaseName, 
         String collectionName
@@ -313,14 +300,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }    
     }
 
-    public ProcessingResult<HttpResponse<String>> replaceManyById(
+    public ProcessingResult<JsonNode> replaceManyById(
         String body,
         String dataBaseName,
         String collectionName
@@ -343,14 +330,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }
     }
 
-    public ProcessingResult<HttpResponse<String>> removeById(
+    public ProcessingResult<JsonNode> removeById(
         String id, 
         String dataBaseName, 
         String collectionName
@@ -376,14 +363,14 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);
         }    
     }
 
-    public ProcessingResult<HttpResponse<String>> removeManyById(
+    public ProcessingResult<JsonNode> removeManyById(
         String body,
         String dataBaseName,
         String collectionName
@@ -406,7 +393,7 @@ public class AnyDataAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
-            return checkResponse(currentUrl, response);
+            return responseParser.parse(currentUrl, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "], ", e);

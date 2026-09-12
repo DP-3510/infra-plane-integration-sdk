@@ -6,7 +6,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.net.URI;
 // mvn
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.JsonNode;
 // core
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
@@ -17,6 +17,7 @@ import core.secrets.SecretManager;
 // own
 import infra_plane_integration_sdk.configs.EndPointConfigurations;
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import infra_plane_integration_sdk.tools.parsers.ResponseParser;
 
 public class OwnedEntitesAdapter {
     
@@ -24,6 +25,7 @@ public class OwnedEntitesAdapter {
     private MainConfigurations mainConfigurations;
     private InfrastructureConfigurations infrastructureConfigurations;
     private SecretManager secretManager;
+    private ResponseParser reponseParser;
 
     public OwnedEntitesAdapter() {
         ClientsConfigurations clientsConfigurations = ModuleManager.getClientsConfigurations();
@@ -44,6 +46,7 @@ public class OwnedEntitesAdapter {
 
         this.mainConfigurations = ModuleManager.getMainConfigurations();
         this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+        this.reponseParser = (ResponseParser) ModuleManager.getAdditionalModules("infra-plane-reponse-parser");
     }
 
     private ProcessingResult<Boolean> checkBeforeProcessing() {
@@ -66,24 +69,7 @@ public class OwnedEntitesAdapter {
         return ProcessingResult.success(true);
     }
 
-    private ProcessingResult<HttpResponse<String>> checkResponse(String url, HttpResponse<String> response) {
-        if (url == null || url.isEmpty() || url.isBlank())
-            return ProcessingResult.error(LogStatus.INFO, "Variable url is null empty or blank.");
-        if (response == null)
-            return ProcessingResult.error(LogStatus.ERROR, "Variable response is null.");
-
-        try {
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Http response from [" + url + "] status code [" + response.statusCode() + "]");
-
-            return ProcessingResult.success(LogStatus.INFO, "Successfully checked Http response from [" + url + "].", response);
-        }
-        catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while reading response from [" + url + "] ", e);
-        }
-    }
-
-    public ProcessingResult<HttpResponse<String>> fetchOwnedConfigById() {
+    public ProcessingResult<JsonNode> fetchOwnedConfigById() {
         ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
         
         if (!checkBeforeProcessingResult.getData())
@@ -108,14 +94,14 @@ public class OwnedEntitesAdapter {
             .build();
         
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());        
-            return checkResponse(currentUri, response);
+            return reponseParser.parse(currentUri, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
         }
     }
 
-    public ProcessingResult<HttpResponse<String>> fetchOwnedServiceReportById() {
+    public ProcessingResult<JsonNode> fetchOwnedServiceReportById() {
         ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
         
         if (!checkBeforeProcessingResult.getData())
@@ -139,14 +125,16 @@ public class OwnedEntitesAdapter {
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
-            return checkResponse(currentUri, response);
+            return reponseParser.parse(currentUri, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
         }
     }
 
-    public ProcessingResult<HttpResponse<String>> replaceOwnedServiceReportContentById(ObjectNode content) {
+    public ProcessingResult<JsonNode> replaceOwnedServiceReportContentById(
+        String content
+    ) {
         ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
         
         if (!checkBeforeProcessingResult.getData())
@@ -167,11 +155,11 @@ public class OwnedEntitesAdapter {
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .PUT(HttpRequest.BodyPublishers.ofString(content.toString()))
+                .PUT(HttpRequest.BodyPublishers.ofString(content))
             .build();
 
             HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
-            return checkResponse(currentUri, response);
+            return reponseParser.parse(currentUri, response);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);

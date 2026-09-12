@@ -20,20 +20,18 @@ public class L1AppStarter implements LxAppStarterInt {
             CoreStarter coreStarter = new CoreStarter();
             coreStarter.processing();
 
-            result = ProcessingResult.success(LogStatus.INFO, "<==================== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ====================>");
+            result = ProcessingResult.success(LogStatus.INFO, "<=== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ===>");
                 if (!ModuleManager.getDebuggingConfigurations().INFO_OUT_PUT) System.out.println(result.getLog());
 
             if (ModuleManager.getMainConfigurations().CORE_AUTO_START) {
-                L1ModuleBuilderController l1ModuleBuilderController = new L1ModuleBuilderController();
-                L1DataLoadController l1DataLoadController = new L1DataLoadController();
-                L1CommandSetter l1CommandSetter = new L1CommandSetter();
+                new L1ModuleBuilderController().buildAdditionalConfigModules();
+                new L1CommandSetter().processing();
                 
-                l1ModuleBuilderController.buildAdditionalConfigModules();
+                L1DataLoadController l1DataLoadController = new L1DataLoadController();
                 l1DataLoadController.loadEnvSecrets();
                 l1DataLoadController.loadRemoteSecrets();
 
-                l1CommandSetter.processing();
-                ProcessingResult.success(LogStatus.WARNING, "<==================== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ====================>");
+                ProcessingResult.success(LogStatus.WARNING, "<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>");
             }
         }
         catch (Exception e) {
