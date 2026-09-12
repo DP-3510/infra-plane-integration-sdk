@@ -13,10 +13,6 @@ import core.tools.debugging.ProcessingResult.LogStatus;
 
 public class ResponseParser {
     
-    public ResponseParser() {
-        ModuleManager.addAdditionalModules("infra-plane-response-parser", this);
-    }
-
     private ProcessingResult validateInputArgs(
         String url,
         HttpResponse<String> response
@@ -36,11 +32,10 @@ public class ResponseParser {
         HttpResponse<String> response
     ) {
         ProcessingResult<Boolean> validateInputArgsResult = validateInputArgs(url, response);
-        if (!validateInputArgsResult.getData())
+        if (!validateInputArgsResult.getSuccess())
             return validateInputArgsResult;
             
         try {        
-
             if (response.body() == null)
                 return ProcessingResult.error(LogStatus.ERROR, "Response.body from [" + url + "], is null.");
 

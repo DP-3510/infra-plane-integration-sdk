@@ -22,7 +22,6 @@ public class L1ModuleBuilderController {
         
         // reponse parser
         ModuleManager.addAdditionalModules("infra-plane-response-parser", new ResponseParser());
-
     }
 
 }

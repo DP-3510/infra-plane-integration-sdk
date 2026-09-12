@@ -46,7 +46,7 @@ public class OwnedEntitesAdapter {
 
         this.mainConfigurations = ModuleManager.getMainConfigurations();
         this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
-        this.reponseParser = (ResponseParser) ModuleManager.getAdditionalModules("infra-plane-reponse-parser");
+        this.reponseParser = (ResponseParser) ModuleManager.getAdditionalModules("infra-plane-response-parser");
     }
 
     private ProcessingResult<Boolean> checkBeforeProcessing() {
