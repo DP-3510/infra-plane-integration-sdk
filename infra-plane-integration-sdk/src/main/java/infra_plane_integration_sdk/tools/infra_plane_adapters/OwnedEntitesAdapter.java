@@ -101,6 +101,40 @@ public class OwnedEntitesAdapter {
         }
     }
 
+    public ProcessingResult<JsonNode> fetchOwnedConfigById(
+        String configId
+    ) {
+        ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
+        
+        if (!checkBeforeProcessingResult.getData())
+            return ProcessingResult.error(checkBeforeProcessingResult.getLogStatus(), checkBeforeProcessingResult.getLog());
+
+        if (!infrastructureConfigurations.HAS_REMOTE_CONFIG || configId == null)
+            return ProcessingResult.error(LogStatus.WARNING, "Can`t fetch remote service config, cause this application doesn`t have it");
+
+
+        String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.CONFIGS_ROOT_END_POINT +
+        EndPointConfigurations.CONFIGS_FETCH_OWNED_BY_ID_END_POINT  + 
+        "?id=" + configId;
+
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(currentUri))
+                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
+                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
+                .GET()
+            .build();
+        
+            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());        
+            return reponseParser.parse(currentUri, response);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
+        }
+    }
+
     public ProcessingResult<JsonNode> fetchOwnedServiceReportById() {
         ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
         
@@ -115,6 +149,39 @@ public class OwnedEntitesAdapter {
         EndPointConfigurations.SERVICE_REPORTS_ROOT_END_POINT +
         EndPointConfigurations.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT + 
         "?id=" + infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME;
+
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(currentUri))
+                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
+                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
+                .GET()
+            .build();
+
+            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());            
+            return reponseParser.parse(currentUri, response);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
+        }
+    }
+
+    public ProcessingResult<JsonNode> fetchOwnedServiceReportById(
+        String serviceReportId
+    ) {
+        ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
+        
+        if (!checkBeforeProcessingResult.getData())
+            return ProcessingResult.error(checkBeforeProcessingResult.getLogStatus(), checkBeforeProcessingResult.getLog());
+
+        if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT || serviceReportId == null)
+            return ProcessingResult.error(LogStatus.WARNING, "Can`t fetch remote service report, cause this application doesn`t have it");
+
+        String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.SERVICE_REPORTS_ROOT_END_POINT +
+        EndPointConfigurations.SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT + 
+        "?id=" + serviceReportId;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -165,4 +232,40 @@ public class OwnedEntitesAdapter {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
         }
     }
+
+    public ProcessingResult<JsonNode> replaceOwnedServiceReportContentById(
+        String serviceReportId,
+        String content
+    ) {
+        ProcessingResult<Boolean> checkBeforeProcessingResult = checkBeforeProcessing();
+        
+        if (!checkBeforeProcessingResult.getData())
+            return ProcessingResult.error(checkBeforeProcessingResult.getLogStatus(), checkBeforeProcessingResult.getLog());
+
+        if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT || serviceReportId == null)
+            return ProcessingResult.error(LogStatus.WARNING, "Can`t replace remote service report, cause this application doesn`t have it");
+
+        String currentUri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
+        EndPointConfigurations.ROOT_END_POINT +
+        EndPointConfigurations.SERVICE_REPORTS_ROOT_END_POINT +
+        EndPointConfigurations.SERVICE_REPORTS_REPLACE_CONTENT_BY_ID_END_POINT  + 
+        "?id=" + serviceReportId;
+
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(currentUri))
+                .header("Content-Type", "application/json")
+                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
+                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
+                .PUT(HttpRequest.BodyPublishers.ofString(content))
+            .build();
+
+            HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
+            return reponseParser.parse(currentUri, response);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUri + "]", e);
+        }
+    }
+
 }
