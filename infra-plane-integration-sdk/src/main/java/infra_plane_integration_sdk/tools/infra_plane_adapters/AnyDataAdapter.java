@@ -192,7 +192,9 @@ public class AnyDataAdapter {
         String currentUrl = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_FETCH_MANY_BY_ID_END_POINT;
+        EndPointConfigurations.UNIVERSAL_FETCH_MANY_BY_ID_END_POINT + 
+        "&dataBaseName=" + dataBaseName +
+        "&collectionName=" + collectionName;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -318,7 +320,9 @@ public class AnyDataAdapter {
         String currentUrl = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT;
+        EndPointConfigurations.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT + 
+        "&dataBaseName=" + dataBaseName +
+        "&collectionName=" + collectionName;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -381,7 +385,9 @@ public class AnyDataAdapter {
         String currentUrl = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_REMOVE_MANY_BY_ID_END_POINT;
+        EndPointConfigurations.UNIVERSAL_REMOVE_MANY_BY_ID_END_POINT + 
+        "&dataBaseName=" + dataBaseName +
+        "&collectionName=" + collectionName;
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
