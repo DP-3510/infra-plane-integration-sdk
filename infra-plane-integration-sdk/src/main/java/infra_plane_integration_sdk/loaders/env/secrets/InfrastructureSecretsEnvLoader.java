@@ -20,12 +20,12 @@ public class InfrastructureSecretsEnvLoader {
         (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
 
         if (infrastructureConfigurations == null) {
-            ProcessingResult.error(LogStatus.WARNING, "Cannot load infrastructure secrets cause, infrastructure configurations module wasn`t build yet.");
+            ProcessingResult.error(LogStatus.SECURITY, "Cannot load infrastructure secrets cause, infrastructure configurations module wasn`t build yet.");
             return;
         }
 
         if (!infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {
-            ProcessingResult.error(LogStatus.WARNING, "Canot load infrastructure secrets cause, this application is not signed as connected to infrastrucutre.");
+            ProcessingResult.error(LogStatus.SECURITY, "Canot load infrastructure secrets cause, this application is not signed as connected to infrastrucutre.");
             return;
         }            
         

@@ -63,7 +63,7 @@ public class OwnedEntitesAdapter {
             "infrastructure server addr is not set.", false);
 
         if (!secretManager.exist("APP_AUTH_CLEAR_KEY") || !secretManager.exist("APP_ACCESS_TOKEN"))
-            return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause" +
+            return ProcessingResult.error(LogStatus.SECURITY, "Can`t make http requests to infrastructure server, cause" +
             "infrastructure secrets weren`t load yet.", false);
 
         return ProcessingResult.success(true);

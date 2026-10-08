@@ -61,7 +61,7 @@ public class AdditionalAdapter {
             "infrastructure server addr is not set.", false);
 
         if (!secretManager.exist("APP_AUTH_CLEAR_KEY") || !secretManager.exist("APP_ACCESS_TOKEN"))
-            return ProcessingResult.error(LogStatus.WARNING, "Can`t make http requests to infrastructure server, cause " +
+            return ProcessingResult.error(LogStatus.SECURITY, "Can`t make http requests to infrastructure server, cause " +
             "infrastructure secrets weren`t load yet.", false);
 
         return ProcessingResult.success(true);
@@ -76,11 +76,11 @@ public class AdditionalAdapter {
             return null; 
 
         if (tokenId == null || tokenId.isEmpty() || tokenId.isBlank())
-            return ProcessingResult.error(LogStatus.ERROR, "Variable tokenId is null, empty or blank.", false);
+            return ProcessingResult.error(LogStatus.SECURITY, "Variable tokenId is null, empty or blank.", false);
         if (tokenOwner == null || tokenOwner.isEmpty() || tokenOwner.isBlank())
-            return ProcessingResult.error(LogStatus.ERROR, "Variable tokenOwner is null, empty or blank.", false);
+            return ProcessingResult.error(LogStatus.SECURITY, "Variable tokenOwner is null, empty or blank.", false);
         if (endPoint == null || endPoint.isEmpty() || endPoint.isBlank())
-            return ProcessingResult.error(LogStatus.ERROR, "Variable endPoint is null, empty or blank.", false);
+            return ProcessingResult.error(LogStatus.SECURITY, "Variable endPoint is null, empty or blank.", false);
 
         String currentUrl = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
         EndPointConfigurations.ROOT_END_POINT +
@@ -106,9 +106,9 @@ public class AdditionalAdapter {
             boolean result = body.at("/data").asBoolean();
 
             if (result)
-                return ProcessingResult.success(LogStatus.INFO, "Failed approve access to end point.", false);
+                return ProcessingResult.success(LogStatus.SECURITY, "Failed approve access to end point.", false);
             else
-                return ProcessingResult.success(LogStatus.INFO, "Successfully approved access to end point.", true);
+                return ProcessingResult.success(LogStatus.SECURITY, "Successfully approved access to end point.", true);
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception on url [" + currentUrl + "]", e);

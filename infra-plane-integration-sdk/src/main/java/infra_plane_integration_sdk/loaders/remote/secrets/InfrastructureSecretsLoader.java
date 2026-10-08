@@ -1,7 +1,6 @@
 package infra_plane_integration_sdk.loaders.remote.secrets;
 // java
 import java.net.http.HttpClient;
-import java.net.http.HttpResponse;
 // mvn
 import com.fasterxml.jackson.databind.JsonNode;
 // core
@@ -39,11 +38,11 @@ public class InfrastructureSecretsLoader {
     private ProcessingResult readResponse(JsonNode dataNode) {
         try {
             if (dataNode.isMissingNode()) {                
-                return ProcessingResult.error(LogStatus.ERROR,"Vault response doesn't contain the [/data/data] node.");
+                return ProcessingResult.error(LogStatus.SECURITY,"Vault response doesn't contain the [/data/data] node.");
             }
 
             this.dataNode = dataNode;
-            return ProcessingResult.success(LogStatus.INFO, "Vault`s response contain data.");
+            return ProcessingResult.success(LogStatus.SECURITY, "Vault`s response contain data.");
         } 
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION,"Failed read response from Vault", e);
@@ -53,7 +52,7 @@ public class InfrastructureSecretsLoader {
     private String requireText(JsonNode node, String key) {
         JsonNode value = node.get(key);
         if (value == null || value.isNull()) {
-            ProcessingResult.error(LogStatus.ERROR,"Missing secret [" + key + "] in Vault response.");
+            ProcessingResult.error(LogStatus.SECURITY,"Missing secret [" + key + "] in Vault response.");
             return "";
         }
         return value.asText();
