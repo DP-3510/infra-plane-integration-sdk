@@ -391,6 +391,19 @@ public class InfraPlaneAdapter {
         return responseHandler.handle(responseResult.getData());
     }
 
+    public ProcessingResult<JsonNode> fetchOwnedReportById(
+    ) {
+        if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT] is false.");
+
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = 
+        ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedServiceReportById(infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+
+        return responseHandler.handle(responseResult.getData());
+    }
+
     public ProcessingResult<JsonNode> replaceOwnedReportContentById(
         String id,
         JsonNode content
