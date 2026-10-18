@@ -1,4 +1,4 @@
-package infra_plane_integration_sdk.tools.parsers;
+package infra_plane_integration_sdk.tools.response_handlers;
 // java
 import java.net.http.HttpResponse;
 // mvn
@@ -11,14 +11,14 @@ import core.main.ModuleManager;
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
 
-public class ResponseParser {
+public class ResponseHandler {
     
     private ProcessingResult validateInputArgs(
-        String url,
+        String uri,
         HttpResponse<String> response
     ) {
-        if (url == null || url.isEmpty() || url.isBlank()) {
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable [url] is null, empty or blank.");
+        if (uri == null || uri.isEmpty() || uri.isBlank()) {
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable [uri] is null, empty or blank.");
         }
         if (response == null) {
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable response is null.");
@@ -28,33 +28,33 @@ public class ResponseParser {
     }
 
     private ProcessingResult checkResponseStatus(
-        String url,
+        String uri,
         HttpResponse<String> response
     ) {
-        ProcessingResult<Boolean> validateInputArgsResult = validateInputArgs(url, response);
+        ProcessingResult<Boolean> validateInputArgsResult = validateInputArgs(uri, response);
         if (!validateInputArgsResult.getSuccess())
             return validateInputArgsResult;
             
-        try {        
+        try {
             if (response.body() == null)
-                return ProcessingResult.error(LogStatus.ERROR, "Response.body from [" + url + "], is null.");
+                return ProcessingResult.error(LogStatus.ERROR, "Response.body from [" + uri + "], is null.");
 
             if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Response status code from [" + url + "] is [" + response.statusCode() + "].");
+                return ProcessingResult.error(LogStatus.ERROR, "Response status code from [" + uri + "] is [" + response.statusCode() + "].");
 
-
-            return ProcessingResult.success(LogStatus.INFO, "Successfully checked response status from [" + url + "].");
+            return ProcessingResult.success(LogStatus.INFO, "Successfully checked response status from [" + uri + "].");
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while checking reponse status from [" + url + "]", e);            
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while checking reponse status from [" + uri + "]", e);            
         }
     }
 
-    public ProcessingResult<JsonNode> parse(
-        String url,
+    public ProcessingResult<JsonNode> handle(
         HttpResponse<String> response
     ) {
-        ProcessingResult checkResponseStatus = checkResponseStatus(url, response);
+        String uri = response.uri().toString();
+
+        ProcessingResult checkResponseStatus = checkResponseStatus(response.uri().toString(), response);
         if (!checkResponseStatus.getSuccess())
             return checkResponseStatus;
 
@@ -78,8 +78,7 @@ public class ResponseParser {
             return ProcessingResult.success(logStatus, message, data);
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while parsing reponse from [" + url + "]", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while parsing reponse from [" + response.uri().toString() + "]", e);
         }
-    }
-
+    }        
 }

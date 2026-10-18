@@ -1,0 +1,435 @@
+package infra_plane_integration_sdk.tools.infra_plane.main;
+// java
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+// mvn
+import com.fasterxml.jackson.databind.JsonNode;
+// core
+import core.main.ModuleManager;
+import core.secrets.SecretManager;
+import core.configs.MainConfigurations;
+import core.tools.debugging.ProcessingResult;
+import core.tools.debugging.ProcessingResult.LogStatus;
+// own
+import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import infra_plane_integration_sdk.tools.infra_plane.request_builders.*;
+import infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
+import infra_plane_integration_sdk.tools.infra_plane.http_requests.HttpRequestSender;
+import infra_plane_integration_sdk.tools.infra_plane.recovery.DocumentsRecover;
+
+public class InfraPlaneAdapter {
+    
+    private HttpClient client;
+    private SecretManager secretManager;
+    private HttpRequestSender requestSender;
+    private DocumentsRecover documentRecover; // TO FINISH
+    private ResponseHandler responseHandler;
+
+    private MainConfigurations mainConfigurations;
+    private InfrastructureConfigurations infrastructureConfigurations;
+
+    private AdditionlRequestsBuilder additionalRequestsBuilder;
+    private AnyDataRequestsBuilder anyDataRequestsBuilder;
+    private OwnedEntitesRequestsBuilder ownedEntitiesRequestsBuilderRequestsBuilder;
+
+    public InfraPlaneAdapter() {
+        setClient();
+        setConfigurations();
+        setBuilders();
+        setOther();
+    }
+
+    private void setClient() {
+        client = ModuleManager.getCustomHttpClient();
+        
+        if (client == null)
+            client = ModuleManager.getTrustEveryOneHttpClient();
+    }
+
+    private void setConfigurations() {
+        try {
+            infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+        }    
+        catch (Exception e) {
+            ProcessingResult.error(LogStatus.EXCEPTION, "Exception ", e);
+        }
+    }
+
+    private void setBuilders() {        
+        additionalRequestsBuilder = new AdditionlRequestsBuilder(mainConfigurations, infrastructureConfigurations, secretManager);
+        anyDataRequestsBuilder = new AnyDataRequestsBuilder(mainConfigurations, infrastructureConfigurations, secretManager);
+        ownedEntitiesRequestsBuilderRequestsBuilder = new OwnedEntitesRequestsBuilder(mainConfigurations, infrastructureConfigurations, secretManager);
+    }
+
+    private void setOther() {
+        mainConfigurations = ModuleManager.getMainConfigurations();
+        secretManager = ModuleManager.getSecretManager();
+        requestSender = new HttpRequestSender(client);
+        documentRecover = new DocumentsRecover();
+    }
+
+    private boolean checkBeforeProcessing() {
+        // modules
+        if (client == null) {
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [client] is null.");
+            return false;
+        }
+        if (requestSender == null) {
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [requestSender] is null.");
+            return false;
+        }
+        if (responseHandler == null) {
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [responseHandler] is null.");
+            return false;
+        }
+        if (mainConfigurations == null) {
+            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [mainConfigurations] is null.");
+            return false;
+        }
+        if (infrastructureConfigurations == null) {
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations] is null.");
+            return false;
+        }
+        if (!infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE] is false.");
+            return false;
+        }        
+        // creds
+        if (!secretManager.exist("APP_AUTH_CLEAR_KEY")) {
+            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_AUTH_CLEAR_KEY] is not present in security manager.");
+            return false;
+        }
+        if (!secretManager.exist("APP_ACCESS_TOKEN")) {
+            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_ACCESS_TOKEN] is not present in security manager.");
+            return false;
+        }        
+
+        return true;
+    }
+
+    public boolean validateInputArgs(
+        Object[] args
+    ) {
+        if (args == null) {
+            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args] is null.");
+            return false;
+        }
+        if (args.length == 0) {
+            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args.length] is eqaual to 0.");
+            return false;
+        }
+        
+        for (int i = 0; i < args.length; i++) {
+            Object arg = args[i];
+            if (arg == null) {
+                ProcessingResult.error(LogStatus.ERROR, "Argument [" + i + "], from variable [args] array is null.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // ANY DATA
+
+    public ProcessingResult<JsonNode> existDocById(
+        JsonNode id,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = id;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceById(id, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> existDocsById(
+        JsonNode ids,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = ids;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceById(ids, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> fetchDocById(
+        JsonNode id,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = id;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchById(id, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> fetchDocsById(
+        JsonNode ids,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = ids;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchManyById(ids, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> placeDoc(
+        JsonNode document,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = document;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.place(document, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> placeDocs(
+        JsonNode documents,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = documents;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.placeMany(documents, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> replaceDocById(
+        JsonNode document,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = document;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.replaceById(document, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> replaceDocsById(
+        JsonNode documents,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = documents;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.replaceManyById(documents, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> removeDocById(
+        JsonNode id,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = id;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.removeById(id, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> removeDocsById(
+        JsonNode ids,
+        String dataBaseName,
+        String collectionName
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = ids;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.removeManyById(ids, dataBaseName, collectionName);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    // OWNED ENTITIES
+    
+    public ProcessingResult<JsonNode> fetchOwnedConfigById(
+        String id
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = id;
+        
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedConfigById(id);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+
+        return responseHandler.handle(responseResult.getData());
+    }
+    
+    public ProcessingResult<JsonNode> fetchOwnedReportById(
+        String id
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = id;
+        
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedServiceReportById(id);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    public ProcessingResult<JsonNode> replaceOwnedReportContentById(
+        String id,
+        JsonNode content
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = id;
+        args[1] = content;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = ownedEntitiesRequestsBuilderRequestsBuilder.replaceOwnedServiceReportContentById(id, content);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+
+        return responseHandler.handle(responseResult.getData());
+    }
+
+    // ADDITIONAL
+
+    public ProcessingResult<Boolean> approveAccessToEndPoint(
+        String tokenId,
+        String tokenOwner,
+        String endPoint
+    ) {
+        // validation
+        Object[] args = new Object[3];
+        args[0] = tokenId;
+        args[1] = tokenOwner;
+        args[2] = endPoint;
+
+        if (!validateInputArgs(args))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+        
+        // processing
+        ProcessingResult<HttpRequest> requestBuilResult = additionalRequestsBuilder.approveAccessToEndPoint(tokenId, tokenOwner, endPoint);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuilResult.getData());
+        ProcessingResult<JsonNode> result = responseHandler.handle(responseResult.getData());
+
+        Boolean data = Boolean.valueOf(result.getData().toString());
+
+        if (data)
+            return ProcessingResult.success(LogStatus.SECURITY, "Successfully approved access to endpoint [" + endPoint + "],\n" +
+            "\t\t\t\t\t\ttokenId [" + tokenId + "],\n" +
+            "\t\t\t\t\t\ttokenOwner [" + tokenOwner + "],",
+            true);
+        else
+            return ProcessingResult.error(LogStatus.SECURITY, "Failed to approve access to endpoint [" + endPoint + "],\n" +
+            "\t\t\t\t\t\ttokenId [" + tokenId + "],\n" +
+            "\t\t\t\t\t\ttokenOwner [" + tokenOwner + "],",
+            true);
+    }
+}
