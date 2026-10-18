@@ -362,6 +362,18 @@ public class InfraPlaneAdapter {
         return responseHandler.handle(responseResult.getData());
     }
     
+    public ProcessingResult<JsonNode> fetchOwnedConfigById() {
+        if (!infrastructureConfigurations.HAS_REMOTE_CONFIG)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_CONFIG] is false.");
+
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = 
+        ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedConfigById(infrastructureConfigurations.REMOTE_CONFIG_NAME);
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+
+        return responseHandler.handle(responseResult.getData());
+    }
+
     public ProcessingResult<JsonNode> fetchOwnedReportById(
         String id
     ) {
