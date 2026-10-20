@@ -66,7 +66,9 @@ public class InfraPlaneAdapter {
     private void setOther() {
         mainConfigurations = ModuleManager.getMainConfigurations();
         secretManager = ModuleManager.getSecretManager();
+        
         requestSender = new HttpRequestSender(client);
+        responseHandler = new ResponseHandler();
         documentRecover = new DocumentsRecover();
     }
 
@@ -138,7 +140,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         args[1] = dataBaseName;
@@ -159,7 +161,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = ids;
         args[1] = dataBaseName;
@@ -180,7 +185,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         args[1] = dataBaseName;
@@ -201,7 +209,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = ids;
         args[1] = dataBaseName;
@@ -222,7 +233,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = document;
         args[1] = dataBaseName;
@@ -243,7 +257,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = documents;
         args[1] = dataBaseName;
@@ -264,7 +281,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = document;
         args[1] = dataBaseName;
@@ -285,7 +305,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = documents;
         args[1] = dataBaseName;
@@ -306,7 +329,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         args[1] = dataBaseName;
@@ -327,7 +353,10 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = ids;
         args[1] = dataBaseName;
@@ -348,7 +377,10 @@ public class InfraPlaneAdapter {
     public ProcessingResult<JsonNode> fetchOwnedConfigById(
         String id
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         
@@ -363,6 +395,9 @@ public class InfraPlaneAdapter {
     }
     
     public ProcessingResult<JsonNode> fetchOwnedConfigById() {
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
         if (!infrastructureConfigurations.HAS_REMOTE_CONFIG)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_CONFIG] is false.");
 
@@ -377,7 +412,10 @@ public class InfraPlaneAdapter {
     public ProcessingResult<JsonNode> fetchOwnedReportById(
         String id
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         
@@ -393,6 +431,9 @@ public class InfraPlaneAdapter {
 
     public ProcessingResult<JsonNode> fetchOwnedReportById(
     ) {
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
         if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT] is false.");
 
@@ -408,7 +449,10 @@ public class InfraPlaneAdapter {
         String id,
         JsonNode content
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         args[1] = content;
@@ -426,7 +470,10 @@ public class InfraPlaneAdapter {
     public ProcessingResult<JsonNode> replaceOwnedReportContentById(
         JsonNode content
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[1] = content;
 
@@ -450,7 +497,10 @@ public class InfraPlaneAdapter {
         String tokenOwner,
         String endPoint
     ) {
-        // validation
+        if (!checkBeforeProcessing())
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
         Object[] args = new Object[3];
         args[0] = tokenId;
         args[1] = tokenOwner;

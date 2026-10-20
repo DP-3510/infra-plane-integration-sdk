@@ -11,6 +11,7 @@ import core.main.ModuleManager;
 import infra_plane_integration_sdk.builders.L1ModuleBuilderController;
 import infra_plane_integration_sdk.loaders.L1DataLoadController;
 import infra_plane_integration_sdk.setters.L1CommandSetter;
+import infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
 
 public class L1AppStarter implements LxAppStarterInt {
     
@@ -25,6 +26,8 @@ public class L1AppStarter implements LxAppStarterInt {
                 new L1ModuleBuilderController().buildAdditionalConfigModules();
                 new L1CommandSetter().processing();
                 
+                ModuleManager.addAdditionalModules("infra-plane-adapter", new InfraPlaneAdapter());
+
                 L1DataLoadController l1DataLoadController = new L1DataLoadController();
                 l1DataLoadController.loadEnvSecrets();
                 l1DataLoadController.loadRemoteSecrets();
