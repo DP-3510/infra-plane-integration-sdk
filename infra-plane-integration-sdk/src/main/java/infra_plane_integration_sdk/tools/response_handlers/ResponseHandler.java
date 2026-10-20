@@ -13,27 +13,32 @@ import core.tools.debugging.ProcessingResult.LogStatus;
 
 public class ResponseHandler {
     
-    private ProcessingResult validateInputArgs(
+    private boolean validateInputArgs(
         String uri,
         HttpResponse<String> response
     ) {
         if (uri == null || uri.isEmpty() || uri.isBlank()) {
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable [uri] is null, empty or blank.");
+            ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable [uri] is null, empty or blank.");
+            return false;
         }
         if (response == null) {
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable response is null.");
+            ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable [response] is null.");
+            return false;
+        }
+        if (response.body() == null) {
+            ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable [response.body()] is null.");
+            return false;
         }
 
-        return ProcessingResult.success(LogStatus.INFO, "All input args were successfully validated.");
+        return true;
     }
 
     private ProcessingResult checkResponseStatus(
         String uri,
         HttpResponse<String> response
     ) {
-        ProcessingResult<Boolean> validateInputArgsResult = validateInputArgs(uri, response);
-        if (!validateInputArgsResult.getSuccess())
-            return validateInputArgsResult;
+        if (!validateInputArgs(uri, response))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot handle response, some of its values is null.");
             
         try {
             if (response.body() == null)

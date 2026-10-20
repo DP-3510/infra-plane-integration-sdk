@@ -50,7 +50,10 @@ public class InfraPlaneAdapter {
 
     private void setConfigurations() {
         try {
+            mainConfigurations = ModuleManager.getMainConfigurations();        
             infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+            
+            secretManager = ModuleManager.getSecretManager();
         }    
         catch (Exception e) {
             ProcessingResult.error(LogStatus.EXCEPTION, "Exception ", e);
@@ -64,9 +67,6 @@ public class InfraPlaneAdapter {
     }
 
     private void setOther() {
-        mainConfigurations = ModuleManager.getMainConfigurations();
-        secretManager = ModuleManager.getSecretManager();
-        
         requestSender = new HttpRequestSender(client);
         responseHandler = new ResponseHandler();
         documentRecover = new DocumentsRecover();
