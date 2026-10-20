@@ -72,39 +72,45 @@ public class InfraPlaneAdapter {
         documentRecover = new DocumentsRecover();
     }
 
-    private boolean checkBeforeProcessing() {
+    private boolean checkBeforeProcessing(
+        String requestFunctionName
+    ) {
         // modules
         if (client == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [client] is null.");
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [client] is null, requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         if (requestSender == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [requestSender] is null.");
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [requestSender] is null, requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         if (responseHandler == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [responseHandler] is null.");
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [responseHandler] is null, requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         if (mainConfigurations == null) {
-            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [mainConfigurations] is null.");
+            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [mainConfigurations] is null, requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         if (infrastructureConfigurations == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations] is null.");
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations] is null, " +
+            "requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         if (!infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE] is false.");
+            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE] is false, " + 
+            " requestFunctionName [" + requestFunctionName + "].");
             return false;
         }        
         // creds
         if (!secretManager.exist("APP_AUTH_CLEAR_KEY")) {
-            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_AUTH_CLEAR_KEY] is not present in security manager.");
+            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_AUTH_CLEAR_KEY] is not present in security manager, " + 
+            "requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         if (!secretManager.exist("APP_ACCESS_TOKEN")) {
-            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_ACCESS_TOKEN] is not present in security manager.");
+            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_ACCESS_TOKEN] is not present in security manager," +
+            "requestFunctionName [" + requestFunctionName + "].");
             return false;
         }        
 
@@ -112,21 +118,23 @@ public class InfraPlaneAdapter {
     }
 
     public boolean validateInputArgs(
-        Object[] args
+        Object[] args,
+        String requestFunctionName
     ) {
+        
         if (args == null) {
-            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args] is null.");
+            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args] is null, requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         if (args.length == 0) {
-            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args.length] is eqaual to 0.");
+            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args.length] is eqaual to 0, requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         
         for (int i = 0; i < args.length; i++) {
             Object arg = args[i];
             if (arg == null) {
-                ProcessingResult.error(LogStatus.ERROR, "Argument [" + i + "], from variable [args] array is null.");
+                ProcessingResult.error(LogStatus.ERROR, "Argument [" + i + "], from variable [args] array is null, requestFunctionName [" + requestFunctionName + "].");
                 return false;
             }
         }
@@ -140,13 +148,16 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
+        if (checkBeforeProcessing("existDocById"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
         // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "existDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
 
         // processing
@@ -161,7 +172,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("existDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -170,7 +181,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "existDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
 
         // processing
@@ -185,7 +196,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("fetchDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -194,7 +205,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "fetchDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -209,7 +220,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("fetchDocsByid"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -218,7 +229,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "fetchDocsByid"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -233,7 +244,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("placeDoc"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -242,7 +253,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "placeDoc"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -257,7 +268,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("placeDocs"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -266,7 +277,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "placeDocs"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -281,7 +292,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("replaceDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -290,7 +301,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "replaceDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -305,7 +316,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("replaceDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -314,7 +325,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "replaceDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -329,7 +340,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("removeDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -338,7 +349,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "removeDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -353,7 +364,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("removeDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -362,7 +373,7 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "removeDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -377,14 +388,14 @@ public class InfraPlaneAdapter {
     public ProcessingResult<JsonNode> fetchOwnedConfigById(
         String id
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("fetchOwnedConfigById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "fetchOwnedConfigById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -395,7 +406,7 @@ public class InfraPlaneAdapter {
     }
     
     public ProcessingResult<JsonNode> fetchOwnedConfigById() {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("fetchOwnedConfigById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         if (!infrastructureConfigurations.HAS_REMOTE_CONFIG)
@@ -412,14 +423,14 @@ public class InfraPlaneAdapter {
     public ProcessingResult<JsonNode> fetchOwnedReportById(
         String id
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("fetchOwnedReportById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
         Object[] args = new Object[3];
         args[0] = id;
         
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "fetchOwnedReportById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -431,7 +442,7 @@ public class InfraPlaneAdapter {
 
     public ProcessingResult<JsonNode> fetchOwnedReportById(
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("fetchOwnedReportById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT)
@@ -449,7 +460,7 @@ public class InfraPlaneAdapter {
         String id,
         JsonNode content
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("replaceOwnedReportContentById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -457,7 +468,7 @@ public class InfraPlaneAdapter {
         args[0] = id;
         args[1] = content;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "replaceOwnedReportContentById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
@@ -470,14 +481,14 @@ public class InfraPlaneAdapter {
     public ProcessingResult<JsonNode> replaceOwnedReportContentById(
         JsonNode content
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("replaceOwnedReportContentById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
         Object[] args = new Object[3];
         args[1] = content;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "replaceOwnedReportContentById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT)
@@ -497,7 +508,7 @@ public class InfraPlaneAdapter {
         String tokenOwner,
         String endPoint
     ) {
-        if (!checkBeforeProcessing())
+        if (!checkBeforeProcessing("approveAccessToEndPoint"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -506,7 +517,7 @@ public class InfraPlaneAdapter {
         args[1] = tokenOwner;
         args[2] = endPoint;
 
-        if (!validateInputArgs(args))
+        if (!validateInputArgs(args, "approveAccessToEndPoint"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
         // processing
