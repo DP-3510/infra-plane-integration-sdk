@@ -12,11 +12,11 @@ import core.secrets.SecretManager;
 import core.configs.MainConfigurations;
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
+import core.tools.other.HttpRequestSender;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 import infra_plane_integration_sdk.tools.infra_plane.request_builders.*;
 import infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
-import infra_plane_integration_sdk.tools.infra_plane.http_requests.HttpRequestSender;
 import infra_plane_integration_sdk.tools.infra_plane.recovery.DocumentsRecover;
 
 public class InfraPlaneAdapter {
@@ -75,46 +75,52 @@ public class InfraPlaneAdapter {
     private boolean checkBeforeProcessing(
         String requestFunctionName
     ) {
-        // modules
-        if (client == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [client] is null, requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }
-        if (requestSender == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [requestSender] is null, requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }
-        if (responseHandler == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [responseHandler] is null, requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }
-        if (mainConfigurations == null) {
-            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [mainConfigurations] is null, requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }
-        if (infrastructureConfigurations == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations] is null, " +
-            "requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }
-        if (!infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {
-            ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE] is false, " + 
-            " requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }        
-        // creds
-        if (!secretManager.exist("APP_AUTH_CLEAR_KEY")) {
-            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_AUTH_CLEAR_KEY] is not present in security manager, " + 
-            "requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }
-        if (!secretManager.exist("APP_ACCESS_TOKEN")) {
-            ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_ACCESS_TOKEN] is not present in security manager," +
-            "requestFunctionName [" + requestFunctionName + "].");
-            return false;
-        }        
+        try {
+            // modules
+            if (client == null) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [client] is null, requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }
+            if (requestSender == null) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [requestSender] is null, requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }
+            if (responseHandler == null) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [responseHandler] is null, requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }
+            if (mainConfigurations == null) {
+                ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [mainConfigurations] is null, requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }
+            if (infrastructureConfigurations == null) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations] is null, " +
+                "requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }
+            if (!infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE] is false, " + 
+                " requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }        
+            // creds
+            if (!secretManager.exist("APP_AUTH_CLEAR_KEY")) {
+                ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_AUTH_CLEAR_KEY] is not present in security manager, " + 
+                "requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }
+            if (!secretManager.exist("APP_ACCESS_TOKEN")) {
+                ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_ACCESS_TOKEN] is not present in security manager," +
+                "requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }        
 
-        return true;
+            return true;
+        }
+        catch (Exception e) {
+            ProcessingResult.error(LogStatus.EXCEPTION, "Exception while checking all required vars by adapter", e);
+            return false;
+        }
     }
 
     public boolean validateInputArgs(
@@ -392,7 +398,7 @@ public class InfraPlaneAdapter {
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
-        Object[] args = new Object[3];
+        Object[] args = new Object[1    ];
         args[0] = id;
         
         if (!validateInputArgs(args, "fetchOwnedConfigById"))
@@ -427,7 +433,7 @@ public class InfraPlaneAdapter {
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
-        Object[] args = new Object[3];
+        Object[] args = new Object[1];
         args[0] = id;
         
         if (!validateInputArgs(args, "fetchOwnedReportById"))
@@ -464,7 +470,7 @@ public class InfraPlaneAdapter {
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
-        Object[] args = new Object[3];
+        Object[] args = new Object[2];
         args[0] = id;
         args[1] = content;
 
@@ -485,8 +491,8 @@ public class InfraPlaneAdapter {
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
-        Object[] args = new Object[3];
-        args[1] = content;
+        Object[] args = new Object[1];
+        args[0] = content;
 
         if (!validateInputArgs(args, "replaceOwnedReportContentById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
