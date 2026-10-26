@@ -3,6 +3,7 @@ package infra_plane_integration_sdk.tools.infra_plane.main;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandler;
 
 // mvn
 import com.fasterxml.jackson.databind.JsonNode;
@@ -33,6 +34,8 @@ public class InfraPlaneAdapter {
     private AdditionlRequestsBuilder additionalRequestsBuilder;
     private AnyDataRequestsBuilder anyDataRequestsBuilder;
     private OwnedEntitesRequestsBuilder ownedEntitiesRequestsBuilderRequestsBuilder;
+    
+    private HttpResponse.BodyHandler<String> bodyHandler = HttpResponse.BodyHandlers.ofString();
 
     public InfraPlaneAdapter() {
         setClient();
@@ -168,7 +171,7 @@ public class InfraPlaneAdapter {
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceById(id, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -192,7 +195,7 @@ public class InfraPlaneAdapter {
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceById(ids, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -216,7 +219,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchById(id, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -240,7 +243,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchManyById(ids, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -264,7 +267,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.place(document, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -288,7 +291,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.placeMany(documents, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -312,7 +315,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.replaceById(document, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -336,7 +339,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.replaceManyById(documents, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -360,7 +363,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.removeById(id, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -384,7 +387,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.removeManyById(ids, dataBaseName, collectionName);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
         
         return responseHandler.handle(responseResult.getData());
     }
@@ -406,7 +409,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedConfigById(id);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
 
         return responseHandler.handle(responseResult.getData());
     }
@@ -421,7 +424,7 @@ public class InfraPlaneAdapter {
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = 
         ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedConfigById(infrastructureConfigurations.REMOTE_CONFIG_NAME);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
 
         return responseHandler.handle(responseResult.getData());
     }
@@ -441,7 +444,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedServiceReportById(id);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
 
         return responseHandler.handle(responseResult.getData());
     }
@@ -457,7 +460,7 @@ public class InfraPlaneAdapter {
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = 
         ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedServiceReportById(infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
 
         return responseHandler.handle(responseResult.getData());
     }
@@ -479,7 +482,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = ownedEntitiesRequestsBuilderRequestsBuilder.replaceOwnedServiceReportContentById(id, content);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
 
         return responseHandler.handle(responseResult.getData());
     }
@@ -502,7 +505,7 @@ public class InfraPlaneAdapter {
 
         ProcessingResult<HttpRequest> requestBuildResult =
         ownedEntitiesRequestsBuilderRequestsBuilder.replaceOwnedServiceReportContentById(infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME, content);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
 
         return responseHandler.handle(responseResult.getData());
     }
@@ -528,7 +531,7 @@ public class InfraPlaneAdapter {
         
         // processing
         ProcessingResult<HttpRequest> requestBuilResult = additionalRequestsBuilder.approveAccessToEndPoint(tokenId, tokenOwner, endPoint);
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuilResult.getData());
+        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuilResult.getData(), bodyHandler);
         ProcessingResult<JsonNode> result = responseHandler.handle(responseResult.getData());
 
         Boolean data = Boolean.valueOf(result.getData().toString());
