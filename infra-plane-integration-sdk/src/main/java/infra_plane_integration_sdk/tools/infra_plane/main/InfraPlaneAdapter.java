@@ -157,7 +157,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (checkBeforeProcessing("existDocById"))
+        if (!checkBeforeProcessing("existDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
