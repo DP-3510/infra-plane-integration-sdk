@@ -1,0 +1,16 @@
+# InfraPlaneAdapter
+
+`infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter` — the facade over the
+infra-plane API, registered by `L1AppStarter` as the additional module
+`"infra-plane-adapter"`:
+
+```java
+InfraPlaneAdapter adapter =
+    (InfraPlaneAdapter) ModuleManager.getAdditionalModules("infra-plane-adapter");
+```
+
+The constructor wires the HTTP client (`ModuleManager.getCustomHttpClient()` first), the
+infrastructure configuration, the three request builders, `RequestBodyValidator`,
+`ResponseHandler` and `DocumentsRecover`. Its methods follow the core conventions — a
+`ProcessingResult` in, a `ProcessingResult` out, send through `HttpRequestSender` and parse
+through `ResponseHandler`.
