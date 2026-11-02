@@ -12,22 +12,36 @@ import infra_plane_integration_sdk.commands.configurations_secrets_managment.*;
 import infra_plane_integration_sdk.commands.main.*;
 
 public class L1CommandSetter {
+
     public void processing() {
         Terminal terminal = ModuleManager.getTerminal();
-        
+
         if (terminal == null) {
             ProcessingResult.error(LogStatus.ERROR, "Terminal module is null.");
             return;
-        }            
+        }
 
-        // help command
+        // main
+        setMainCommands(terminal);
+
+        // status
+        setStatusCommands(terminal);
+
+        // configurations & secrets management
+        setConfigurationsAndSecretsManagmentCommands(terminal);
+    }
+
+    private void setMainCommands(Terminal terminal) {
         terminal.replaceCommand("$ help", new L1HelpCommand());
-        // all status
-        terminal.replaceCommand("$ all-stats", new L1AllCommandStatus());        
-        // infrastructure
+    }
+
+    private void setStatusCommands(Terminal terminal) {
+        terminal.replaceCommand("$ all-stats", new L1AllCommandStatus());
         terminal.placeCommand("$ infrastructure-stats", new InfrastructureStatusCommand());
         terminal.placeCommand("$ infr-stats", new InfrastructureStatusCommand());
-        // secrets
+    }
+
+    private void setConfigurationsAndSecretsManagmentCommands(Terminal terminal) {
         terminal.placeCommand("$ load-infr-secrets", new LoadInfrastructureSecretsCommand());
     }
 }
