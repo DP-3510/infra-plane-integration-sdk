@@ -1,0 +1,18 @@
+# Request builders
+
+`infra_plane_integration_sdk.tools.infra_plane.request_builders` — three builders producing
+`java.net.http.HttpRequest` objects for the infra-plane API:
+
+| Builder | Covers |
+|---------|--------|
+| `AnyDataRequestsBuilder` | the universal end points: exist / fetch / place / replace / remove, single and many, for any database/collection |
+| `AdditionlRequestsBuilder` | special end points, e.g. `approveAccessToEndPoint` for token management |
+| `OwnedEntitesRequestsBuilder` | the application's own remote config / service report documents (`fetchOwnedConfigById()` etc.) |
+
+Every request carries `Content-Type: application/json`, `Request-Maker-Id: <APP_NAME>` and
+`Auth-Clear-Key: <secret>` headers. `AnyDataRequestsBuilder` takes its dependencies through the
+constructor (cleanly testable); the other two read them from `ModuleManager` — see
+[known-issues](../known-issues.md).
+
+All methods validate and return `ProcessingResult<HttpRequest>` — they never touch the network
+themselves.
