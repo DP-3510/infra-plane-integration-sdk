@@ -229,7 +229,7 @@ public class InfraPlaneAdapter {
         if (bodyValidation != null) return bodyValidation;
 
         // processing
-        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceById(ids, dataBaseName, collectionName);
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceManyById(ids, dataBaseName, collectionName);
         return sendRequest(requestBuildResult);
     }
 
