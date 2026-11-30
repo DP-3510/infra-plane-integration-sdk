@@ -38,8 +38,7 @@ public class AnyDataRequestsBuilder {
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
         EndPointConfigurations.UNIVERSAL_EXIST_BY_ID_END_POINT +
-        "?id=" + id +
-        "&dataBaseName=" + dataBaseName +
+        "?dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
 
         try {
@@ -48,7 +47,7 @@ public class AnyDataRequestsBuilder {
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.toString()))
+                .POST(HttpRequest.BodyPublishers.ofString(id.asText()))
             .build();
 
             return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
@@ -97,8 +96,7 @@ public class AnyDataRequestsBuilder {
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
         EndPointConfigurations.UNIVERSAL_FETCH_BY_ID_END_POINT +
-        "?id=" + id +
-        "&dataBaseName=" + dataBaseName +
+        "?dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
 
         try {
@@ -107,7 +105,7 @@ public class AnyDataRequestsBuilder {
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.toString()))
+                .POST(HttpRequest.BodyPublishers.ofString(id.asText()))
             .build();
 
             return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
@@ -266,8 +264,7 @@ public class AnyDataRequestsBuilder {
         EndPointConfigurations.ROOT_END_POINT +
         EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
         EndPointConfigurations.UNIVERSAL_REMOVE_BY_ID_END_POINT +
-        "?id=" + id +
-        "&dataBaseName=" + dataBaseName +
+        "?dataBaseName=" + dataBaseName +
         "&collectionName=" + collectionName;
 
         try {
@@ -276,7 +273,7 @@ public class AnyDataRequestsBuilder {
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.toString()))
+                .POST(HttpRequest.BodyPublishers.ofString(id.asText()))
             .build();
 
             return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
