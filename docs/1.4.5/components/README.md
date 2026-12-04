@@ -1,6 +1,6 @@
 # Components
 
-Class-by-class reference for the SDK 1.4.0.
+Class-by-class reference for the SDK 1.4.5.
 
 | Component | Package | Role |
 |-----------|---------|------|
