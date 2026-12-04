@@ -1,7 +1,7 @@
 # L1CommandSetter
 
 `infra_plane_integration_sdk.setters.L1CommandSetter` — registers the L1 terminal commands on
-the terminal from `ModuleManager.getTerminal()`. Since 1.4.0 the registration is grouped like
+the terminal from `ModuleManager.getTerminal()`. Since 1.4.5 the registration is grouped like
 core's `Command_Setter`:
 
 | Group method | Commands |

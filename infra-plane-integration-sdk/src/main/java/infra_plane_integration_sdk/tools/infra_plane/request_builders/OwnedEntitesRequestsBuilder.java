@@ -26,9 +26,9 @@ public class OwnedEntitesRequestsBuilder {
         InfrastructureConfigurations infrastructureConfigurations,
         SecretManager secretManager
     ) {
-        this.secretManager = ModuleManager.getSecretManager();
-        this.mainConfigurations = ModuleManager.getMainConfigurations();
-        this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+        this.mainConfigurations = mainConfigurations;
+        this.infrastructureConfigurations = infrastructureConfigurations;
+        this.secretManager = secretManager;
     }    
 
     public ProcessingResult<HttpRequest> fetchOwnedConfigById() {

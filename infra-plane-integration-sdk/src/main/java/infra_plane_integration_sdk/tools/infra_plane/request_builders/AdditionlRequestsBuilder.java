@@ -5,7 +5,6 @@ import java.net.URI;
 // mvn
 // core
 import core.configs.MainConfigurations;
-import core.main.ModuleManager;
 import core.secrets.SecretManager;
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
@@ -24,10 +23,9 @@ public class AdditionlRequestsBuilder {
         InfrastructureConfigurations infrastructureConfigurations,
         SecretManager secretManager
     ) {
-        this.secretManager = ModuleManager.getSecretManager();
-        
-        this.mainConfigurations = ModuleManager.getMainConfigurations();
-        this.infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+        this.mainConfigurations = mainConfigurations;
+        this.infrastructureConfigurations = infrastructureConfigurations;
+        this.secretManager = secretManager;
     }
 
     public ProcessingResult<HttpRequest> approveAccessToEndPoint(
@@ -47,8 +45,8 @@ public class AdditionlRequestsBuilder {
             .uri(new URI(uri))
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .header("Token-Owner", tokenId) // Token-Owner : requestMakerId service that requirested current service
-                .header("Id", tokenOwner) // clear token id
+                .header("Token-Owner", tokenOwner) // Token-Owner : service that owns the token
+                .header("Id", tokenId) // clear token id
                 .GET()
             .build();
 

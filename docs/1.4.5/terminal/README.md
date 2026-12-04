@@ -1,6 +1,6 @@
 # Terminal Commands (L1)
 
-The SDK adds its commands to core's terminal. Since 1.4.0 they are registered in groups by
+The SDK adds its commands to core's terminal. Since 1.4.5 they are registered in groups by
 `L1CommandSetter`, and `$ help` prints core's grouped help followed by the SDK's own grouped
 section.
 

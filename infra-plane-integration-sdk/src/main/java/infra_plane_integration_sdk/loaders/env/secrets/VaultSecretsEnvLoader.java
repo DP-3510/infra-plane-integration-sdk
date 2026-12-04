@@ -4,38 +4,59 @@ package infra_plane_integration_sdk.loaders.env.secrets;
 // core
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
-import core.tools.Parse;
+import core.tools.Environment;
 import core.secrets.SecretManager;
+import core.configs.VaultConfigurations;
 import core.main.ModuleManager;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
 public class VaultSecretsEnvLoader {
     
-    private void tryToLoad() {
+    private final Environment environment;
+
+    public VaultSecretsEnvLoader() {
+        this(Environment.system());
+    }
+
+    public VaultSecretsEnvLoader(
+        Environment environment
+    ) {
+        this.environment = environment == null ? Environment.system() : environment;
+    }
+
+    private ProcessingResult<Boolean> tryToLoad() {
         SecretManager secretsManager = ModuleManager.getSecretManager();
         
         InfrastructureConfigurations infrastructureConfigurations = 
         (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
 
-        if (infrastructureConfigurations != null && infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {            
-            ProcessingResult<char[]> vaultInfrSecretPathResult = Parse.toCharArray("INFR_VAULT_SECRET_PATH", System.getenv("INFR_VAULT_SECRET_PATH"));
-            ProcessingResult<char[]> vaultInfrSecretTokenResult = Parse.toCharArray("INFR_VAULT_SECRET_TOKEN", System.getenv("INFR_VAULT_SECRET_TOKEN"));
-            
-            if (vaultInfrSecretPathResult.getSuccess() && vaultInfrSecretTokenResult.getSuccess()) {
-                secretsManager.put("INFR_VAULT_SECRET_PATH", vaultInfrSecretPathResult.getData());
-                secretsManager.put("INFR_VAULT_SECRET_TOKEN", vaultInfrSecretTokenResult.getData());                
-            }                
-            else ProcessingResult.error(LogStatus.ERROR, "Failed load INFR_VAULT_SECRETS.");            
-        }
+        if (infrastructureConfigurations == null || !infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE)
+            return ProcessingResult.error(LogStatus.SECURITY, "Cannot load vault secrets cause, this application is not signed as connected to infrastructure.");
+
+        ProcessingResult<char[]> vaultInfrSecretPathResult = environment.parseCharArray("INFR_VAULT_SECRET_PATH");
+        ProcessingResult<char[]> vaultInfrSecretTokenResult = environment.parseCharArray("INFR_VAULT_SECRET_TOKEN");
+        
+        if (!vaultInfrSecretPathResult.getSuccess() || !vaultInfrSecretTokenResult.getSuccess())
+            return ProcessingResult.error(LogStatus.ERROR, "Failed load INFR_VAULT_SECRETS.");
+
+        secretsManager.put("INFR_VAULT_SECRET_PATH", vaultInfrSecretPathResult.getData());
+        secretsManager.put("INFR_VAULT_SECRET_TOKEN", vaultInfrSecretTokenResult.getData());
+
+        return ProcessingResult.success(LogStatus.INFO, "Vault secrets were loaded from environment.", true);
     }
 
-    public void processing() {
+    public ProcessingResult<Boolean> processing() {
         try {
-            tryToLoad();
+            VaultConfigurations vaultConfigurations = ModuleManager.getVaultConfigurations();
+            
+            if (vaultConfigurations == null || !vaultConfigurations.VAULT_USE)
+                return ProcessingResult.success(LogStatus.INFO, "Vault usage is signed as false, skipping vault secrets loading.", true);
+
+            return tryToLoad();
         }
         catch (Exception e) {
-            ProcessingResult.error(LogStatus.EXCEPTION, "Exception while loading VAULT_SECRETS", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while loading VAULT_SECRETS", e);
         }
     }
 }

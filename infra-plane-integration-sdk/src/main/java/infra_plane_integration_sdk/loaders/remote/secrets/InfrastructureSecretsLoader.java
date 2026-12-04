@@ -10,7 +10,7 @@ import core.configs.ClientsConfigurations;
 import core.configs.VaultConfigurations;
 import core.main.ModuleManager;
 import core.secrets.SecretManager;
-import core.tools.adapters.VaultServerAddapter;
+import core.tools.adapters.VaultServerAdapter;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
@@ -24,10 +24,10 @@ public class InfrastructureSecretsLoader {
         if (clientsConfigurations == null)
             return null;
 
-        if (ModuleManager.getCustomHttpClient() == null && ModuleManager.getTrustEveryOneHttpClient() == null)
-            return null;
-
         HttpClient httpClient = ModuleManager.getCustomHttpClient();
+
+        if (httpClient == null)
+            httpClient = ModuleManager.getDefaultHttpClient();
 
         if (httpClient == null)
             httpClient = ModuleManager.getTrustEveryOneHttpClient();
@@ -35,7 +35,7 @@ public class InfrastructureSecretsLoader {
         return httpClient;
     }
     
-    private ProcessingResult readResponse(JsonNode dataNode) {
+    private ProcessingResult<Boolean> readResponse(JsonNode dataNode) {
         try {
             if (dataNode.isMissingNode()) {                
                 return ProcessingResult.error(LogStatus.SECURITY,"Vault response doesn't contain the [/data/data] node.");
@@ -65,41 +65,49 @@ public class InfrastructureSecretsLoader {
         secretManager.put("APP_ACCESS_TOKEN", requireText(dataNode, "APP_ACCESS_TOKEN").toCharArray());
     }
 
-    public void processing() {
+    public ProcessingResult<Boolean> processing() {
         try {
             InfrastructureConfigurations infrastructureConfigurations = 
             (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
             
             VaultConfigurations vaultConfigurations = ModuleManager.getVaultConfigurations();
 
-            if (infrastructureConfigurations != null && infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {
+            if (infrastructureConfigurations == null || !infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE)
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot load infrastructure secrets cause, this application is not signed as connected to infrastructure.");
                 
-                if (vaultConfigurations != null && !vaultConfigurations.VAULT_USE) {
-                    ProcessingResult.error(LogStatus.INFO, "Vault usage is signed as false.");
-                    return;
-                }
+            if (vaultConfigurations == null || !vaultConfigurations.VAULT_USE)
+                return ProcessingResult.success(LogStatus.INFO, "Vault usage is signed as false, skipping remote infrastructure secrets loading.", true);
 
-                SecretManager secretManager = ModuleManager.getSecretManager();
+            SecretManager secretManager = ModuleManager.getSecretManager();
 
-                if (secretManager.exist("INFR_VAULT_SECRET_PATH") && secretManager.exist("INFR_VAULT_SECRET_TOKEN")) {
-                    VaultServerAddapter vaultServerAdapter = new VaultServerAddapter();
+            if (!secretManager.exist("INFR_VAULT_SECRET_PATH") || !secretManager.exist("INFR_VAULT_SECRET_TOKEN"))
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot load infrastructure secrets cause, vault secrets are missing.");
 
-                    ProcessingResult<JsonNode> fetchSecretResult = 
-                    vaultServerAdapter.fetchSecrets(setClient(), secretManager, "INFR_VAULT_SECRET_PATH", "INFR_VAULT_SECRET_TOKEN");            
+            HttpClient client = setClient();
 
-                    if (!fetchSecretResult.getSuccess())
-                        return;
+            if (client == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot load infrastructure secrets cause, no http client is available.");
 
-                    if (readResponse(fetchSecretResult.getData()).getSuccess()) 
-                        putSecrets();                    
-                    
-                    secretManager.remove("INFR_VAULT_SECRET_PATH");
-                    secretManager.remove("INFR_VAULT_SECRET_TOKEN");
-                }
-            }
+            VaultServerAdapter vaultServerAdapter = new VaultServerAdapter();
+
+            ProcessingResult<JsonNode> fetchSecretResult = 
+            vaultServerAdapter.fetchSecrets(client, secretManager, "INFR_VAULT_SECRET_PATH", "INFR_VAULT_SECRET_TOKEN");            
+
+            if (!fetchSecretResult.getSuccess())
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to fetch infrastructure secrets from vault.");
+
+            if (!readResponse(fetchSecretResult.getData()).getSuccess())
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to read vault response.");
+
+            putSecrets();                    
+            
+            secretManager.remove("INFR_VAULT_SECRET_PATH");
+            secretManager.remove("INFR_VAULT_SECRET_TOKEN");
+
+            return ProcessingResult.success(LogStatus.SECURITY, "Infrastructure secrets were loaded from vault.", true);
         }
         catch (Exception e) {
-            ProcessingResult.error(LogStatus.EXCEPTION, "Exception while loading infrastructure secrets", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while loading infrastructure secrets", e);
         }
     }    
 }

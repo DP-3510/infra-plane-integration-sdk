@@ -1,6 +1,6 @@
 # Integration guide
 
-How to consume `own-frameworks:infra-plane-integration-sdk` from an application. This document
+How to consume `DP-3510-frameworks:infra-plane-integration-sdk` from an application. This document
 covers the SDK's own contracts — core's contracts are documented in core's documentation.
 
 ---
@@ -18,13 +18,13 @@ Then depend on it:
 
 ```xml
 <dependency>
-    <groupId>own-frameworks</groupId>
+    <groupId>DP-3510-frameworks</groupId>
     <artifactId>infra-plane-integration-sdk</artifactId>
-    <version>1.4.0-SNAPSHOT</version>
+    <version>1.4.5-SNAPSHOT</version>
 </dependency>
 ```
 
-Requires core `1.3.0-SNAPSHOT` and **Java 21**.
+Requires core `1.4.5-SNAPSHOT` and **Java 21**.
 
 ---
 
