@@ -6,10 +6,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 // core
 import core.main.ModuleManager;
-// sdk
-// own
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
+// own
 
 public class ResponseHandler {
     
@@ -33,7 +32,7 @@ public class ResponseHandler {
         return true;
     }
 
-    private ProcessingResult checkResponseStatus(
+    private ProcessingResult<Boolean> checkResponseStatus(
         String uri,
         HttpResponse<String> response
     ) {
@@ -59,22 +58,27 @@ public class ResponseHandler {
     ) {
         String uri = response.uri().toString();
 
-        ProcessingResult checkResponseStatus = checkResponseStatus(response.uri().toString(), response);
-        if (!checkResponseStatus.getSuccess())
-            return checkResponseStatus;
+        ProcessingResult<Boolean> checkResponseStatusResult = checkResponseStatus(response.uri().toString(), response);
+        if (!checkResponseStatusResult.getSuccess())
+            return ProcessingResult.error(LogStatus.ERROR, checkResponseStatusResult.getMessage());
 
         try {
             ObjectMapper mapper = ModuleManager.getObjectMapper();            
             JsonNode jsonResponse = mapper.readTree(response.body());
 
-            Boolean success = jsonResponse.get("success").asBoolean();
+            boolean success = jsonResponse.get("success").asBoolean();
             LogStatus logStatus = LogStatus.valueOf(jsonResponse.get("logStatus").asText());
             String message = jsonResponse.get("message").asText();            
-            String stringStackTrace = jsonResponse.get("stackTrace").asText();            
             JsonNode data = jsonResponse.get("data");
             
-            if (success == null || !success) {
-                if (stringStackTrace == null)
+            JsonNode stackTraceNode = jsonResponse.get("stackTrace");
+            String stringStackTrace = null;
+
+            if (stackTraceNode != null && !stackTraceNode.isNull())
+                stringStackTrace = stackTraceNode.asText();
+
+            if (!success) {
+                if (stringStackTrace == null || stringStackTrace.isEmpty())
                     return ProcessingResult.error(logStatus, message, data);
                 else
                     return ProcessingResult.error(logStatus, message, new Throwable(stringStackTrace), data);

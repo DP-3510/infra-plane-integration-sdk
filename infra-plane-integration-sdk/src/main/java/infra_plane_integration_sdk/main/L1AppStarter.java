@@ -4,6 +4,7 @@ package infra_plane_integration_sdk.main;
 // core
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
+import core.tools.Environment;
 import core.interfaces.LxAppStarterInt;
 import core.main.CoreStarter;
 import core.main.ModuleManager;
@@ -15,20 +16,43 @@ import infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
 
 public class L1AppStarter implements LxAppStarterInt {
     
+    private final Environment environment;
+
+    public L1AppStarter() {
+        this(Environment.system());
+    }
+
+    public L1AppStarter(
+        Environment environment
+    ) {
+        this.environment = environment == null ? Environment.system() : environment;
+    }
+
     public void processing() {
         try {
-            CoreStarter coreStarter = new CoreStarter();
-            coreStarter.processing();
+            CoreStarter coreStarter = new CoreStarter(null, environment);
+            ProcessingResult<Boolean> coreStartResult = coreStarter.processingWithResult();
+
+            if (!coreStartResult.getSuccess()) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to start core layer.");
+                return;
+            }
 
             ProcessingResult.success(LogStatus.MESSAGE, "<=== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ===>");
 
             if (ModuleManager.getMainConfigurations().CORE_AUTO_START) {
-                new L1ModuleBuilderController().buildAdditionalConfigModules();
+                ProcessingResult<Boolean> configModulesResult = new L1ModuleBuilderController(environment).buildAdditionalConfigModules();
+
+                if (!configModulesResult.getSuccess()) {
+                    ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build L1 additional config modules.");
+                    return;
+                }
+
                 new L1CommandSetter().processing();
                 
-                ModuleManager.addAdditionalModules("infra-plane-adapter", new InfraPlaneAdapter());
+                ModuleManager.addAdditionalModule("infra-plane-adapter", new InfraPlaneAdapter());
 
-                L1DataLoadController l1DataLoadController = new L1DataLoadController();
+                L1DataLoadController l1DataLoadController = new L1DataLoadController(environment);
                 l1DataLoadController.loadEnvSecrets();
                 l1DataLoadController.loadRemoteSecrets();
 

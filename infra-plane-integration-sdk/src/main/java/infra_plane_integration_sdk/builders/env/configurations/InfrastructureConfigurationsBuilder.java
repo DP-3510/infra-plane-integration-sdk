@@ -4,42 +4,54 @@ package infra_plane_integration_sdk.builders.env.configurations;
 // core
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
-import core.tools.Parse;
+import core.tools.Environment;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
 public class InfrastructureConfigurationsBuilder {
     
+    private final Environment environment;
+
+    public InfrastructureConfigurationsBuilder() {
+        this(Environment.system());
+    }
+
+    public InfrastructureConfigurationsBuilder(
+        Environment environment
+    ) {
+        this.environment = environment == null ? Environment.system() : environment;
+    }
+
     private InfrastructureConfigurations tryToLoad() {
         
-        ProcessingResult<Boolean> isServiceResult = Parse.toBoolean("IS_SERVICE", System.getenv("IS_SERVICE"));
-        ProcessingResult<Boolean> isServerResult = Parse.toBoolean("IS_SERVER", System.getenv("IS_SERVER"));
+        ProcessingResult<Boolean> isServiceResult = environment.parseBoolean("IS_SERVICE");
+        ProcessingResult<Boolean> isServerResult = environment.parseBoolean("IS_SERVER");
         
-        ProcessingResult<Boolean> isConnectedToInfrastructureResult = Parse.toBoolean("IS_CONNECTED_TO_INFRASTRUCTURE", System.getenv("IS_CONNECTED_TO_INFRASTRUCTURE"));
+        ProcessingResult<Boolean> isConnectedToInfrastructureResult = environment.parseBoolean("IS_CONNECTED_TO_INFRASTRUCTURE");
         
         ProcessingResult<String> infrastructureServerProtocolResult = 
-        Parse.toString("INFRASTRUCTURE_SERVER_PROTOCOL", System.getenv("INFRASTRUCTURE_SERVER_PROTOCOL"));
+        environment.parseString("INFRASTRUCTURE_SERVER_PROTOCOL");
         
         ProcessingResult<String> infrastructureServerHostResult = 
-        Parse.toString("INFRASTRUCTURE_SERVER_HOST", System.getenv("INFRASTRUCTURE_SERVER_HOST"));
+        environment.parseString("INFRASTRUCTURE_SERVER_HOST");
         
         ProcessingResult<Integer> infrastructureServerPortResult = 
-        Parse.toPort("INFRASTRUCTURE_SERVER_PORT", System.getenv("INFRASTRUCTURE_SERVER_PORT"));
+        environment.parsePort("INFRASTRUCTURE_SERVER_PORT");
 
-        ProcessingResult<Boolean> hasRemoteConfigResult = Parse.toBoolean("HAS_REMOTE_CONFIG", System.getenv("HAS_REMOTE_CONFIG"));
+        ProcessingResult<Boolean> hasRemoteConfigResult = environment.parseBoolean("HAS_REMOTE_CONFIG");
         
         ProcessingResult<String> remoteConfigNameResult =
-        Parse.toString("REMOTE_CONFIG_NAME", System.getenv("REMOTE_CONFIG_NAME"));
+        environment.parseString("REMOTE_CONFIG_NAME");
 
         ProcessingResult<Boolean> remoteConfigAutoLoadResult = 
-        Parse.toBoolean("REMOTE_CONFIG_AUTO_LOAD", System.getenv("REMOTE_CONFIG_AUTO_LOAD"));        
+        environment.parseBoolean("REMOTE_CONFIG_AUTO_LOAD");        
 
 
         ProcessingResult<Boolean> hasRemoteServiceReportResult = 
-            Parse.toBoolean("HAS_REMOTE_SERVICE_REPORT", System.getenv("HAS_REMOTE_SERVICE_REPORT"));
+        environment.parseBoolean("HAS_REMOTE_SERVICE_REPORT");
                 
         ProcessingResult<String> remoteServiceReportNameResult = 
-            Parse.toString("REMOTE_SERVICE_REPORT_NAME", System.getenv("REMOTE_SERVICE_REPORT_NAME"));
+        environment.parseString("REMOTE_SERVICE_REPORT_NAME");
         
         if (isServiceResult.getSuccess() && 
             isServerResult.getSuccess() && 
@@ -69,7 +81,7 @@ public class InfrastructureConfigurationsBuilder {
                 remoteConfigNameResult.getData(),
                 remoteConfigAutoLoadResult.getData(),
 
-                hasRemoteConfigResult.getData(), 
+                hasRemoteServiceReportResult.getData(), 
                 remoteServiceReportNameResult.getData());
         }
         return null;

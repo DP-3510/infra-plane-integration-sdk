@@ -4,6 +4,8 @@ package infra_plane_integration_sdk.builders;
 // core
 import core.main.ModuleManager;
 import core.tools.debugging.ProcessingResult;
+import core.tools.debugging.ProcessingResult.LogStatus;
+import core.tools.Environment;
 // own
 import infra_plane_integration_sdk.configs.*;
 import infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
@@ -11,17 +13,37 @@ import infra_plane_integration_sdk.builders.env.configurations.*;
 
 public class L1ModuleBuilderController {
     
-    public void buildAdditionalConfigModules() {
-        
-        // infrastructure
-        InfrastructureConfigurationsBuilder infrastructureConfigurationsBuilder = new InfrastructureConfigurationsBuilder();
-        ProcessingResult<InfrastructureConfigurations> infrastructureConfigurationsBuildResult = infrastructureConfigurationsBuilder.processing();
+    private final Environment environment;
 
-        if (infrastructureConfigurationsBuildResult.getSuccess())
-            ModuleManager.addAdditionalModules("infrastructure-configurations", infrastructureConfigurationsBuildResult.getData());
+    public L1ModuleBuilderController() {
+        this(Environment.system());
+    }
+
+    public L1ModuleBuilderController(
+        Environment environment
+    ) {
+        this.environment = environment == null ? Environment.system() : environment;
+    }
+
+    public ProcessingResult<Boolean> buildAdditionalConfigModules() {
+        try {
+            // infrastructure
+            InfrastructureConfigurationsBuilder infrastructureConfigurationsBuilder = new InfrastructureConfigurationsBuilder(environment);
+            ProcessingResult<InfrastructureConfigurations> infrastructureConfigurationsBuildResult = infrastructureConfigurationsBuilder.processing();
+
+            if (!infrastructureConfigurationsBuildResult.getSuccess())
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build INFRASTRUCTURE_CONFIGURATIONS module.");
+
+            ModuleManager.addAdditionalModule("infrastructure-configurations", infrastructureConfigurationsBuildResult.getData());
         
-        // reponse parser
-        ModuleManager.addAdditionalModules("infra-plane-response-parser", new ResponseHandler());
+            // response parser
+            ModuleManager.addAdditionalModule("infra-plane-response-parser", new ResponseHandler());
+
+            return ProcessingResult.success(LogStatus.INFO, "L1 additional config modules were built successfully.", true);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building L1 additional config modules.", e);
+        }
     }
 
 }

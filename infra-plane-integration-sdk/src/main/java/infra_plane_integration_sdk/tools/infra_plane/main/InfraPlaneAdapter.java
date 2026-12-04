@@ -49,6 +49,9 @@ public class InfraPlaneAdapter {
         client = ModuleManager.getCustomHttpClient();
         
         if (client == null)
+            client = ModuleManager.getDefaultHttpClient();
+
+        if (client == null)
             client = ModuleManager.getTrustEveryOneHttpClient();
     }
 
