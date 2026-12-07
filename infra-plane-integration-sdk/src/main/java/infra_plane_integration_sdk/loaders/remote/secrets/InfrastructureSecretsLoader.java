@@ -6,35 +6,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 // core
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
-import core.configs.ClientsConfigurations;
 import core.configs.VaultConfigurations;
 import core.main.ModuleManager;
 import core.secrets.SecretManager;
 import core.tools.adapters.VaultServerAdapter;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import infra_plane_integration_sdk.tools.clients.HttpClientsFallbackHandler;
 
 public class InfrastructureSecretsLoader {
     
     private JsonNode dataNode;
 
-    private HttpClient setClient() {
-        ClientsConfigurations clientsConfigurations = ModuleManager.getClientsConfigurations();
-        
-        if (clientsConfigurations == null)
-            return null;
-
-        HttpClient httpClient = ModuleManager.getCustomHttpClient();
-
-        if (httpClient == null)
-            httpClient = ModuleManager.getDefaultHttpClient();
-
-        if (httpClient == null)
-            httpClient = ModuleManager.getTrustEveryOneHttpClient();
-
-        return httpClient;
-    }
-    
     private ProcessingResult<Boolean> readResponse(JsonNode dataNode) {
         try {
             if (dataNode.isMissingNode()) {                
@@ -83,15 +66,19 @@ public class InfrastructureSecretsLoader {
             if (!secretManager.exist("INFR_VAULT_SECRET_PATH") || !secretManager.exist("INFR_VAULT_SECRET_TOKEN"))
                 return ProcessingResult.error(LogStatus.SECURITY, "Cannot load infrastructure secrets cause, vault secrets are missing.");
 
-            HttpClient client = setClient();
+            HttpClientsFallbackHandler clientsFallbackHandler = new HttpClientsFallbackHandler();
 
-            if (client == null)
+            if (!clientsFallbackHandler.existClients())
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot load infrastructure secrets cause, no http client is available.");
 
             VaultServerAdapter vaultServerAdapter = new VaultServerAdapter();
 
-            ProcessingResult<JsonNode> fetchSecretResult = 
-            vaultServerAdapter.fetchSecrets(client, secretManager, "INFR_VAULT_SECRET_PATH", "INFR_VAULT_SECRET_TOKEN");            
+            ProcessingResult<JsonNode> fetchSecretResult = clientsFallbackHandler.executeWithFallback(new HttpClientsFallbackHandler.ClientOperationInt<JsonNode>() {
+                @Override
+                public ProcessingResult<JsonNode> execute(HttpClient client) {
+                    return vaultServerAdapter.fetchSecrets(client, secretManager, "INFR_VAULT_SECRET_PATH", "INFR_VAULT_SECRET_TOKEN");
+                }
+            });
 
             if (!fetchSecretResult.getSuccess())
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to fetch infrastructure secrets from vault.");
