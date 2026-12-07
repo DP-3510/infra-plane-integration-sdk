@@ -19,12 +19,12 @@ import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 import infra_plane_integration_sdk.tools.infra_plane.request_builders.*;
 import infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
 import infra_plane_integration_sdk.tools.infra_plane.recovery.DocumentsRecover;
+import infra_plane_integration_sdk.tools.clients.HttpClientsFallbackHandler;
 
 public class InfraPlaneAdapter {
     
-    private HttpClient client;
+    private HttpClientsFallbackHandler clientsFallbackHandler;
     private SecretManager secretManager;
-    private HttpRequestSender requestSender;
     private DocumentsRecover documentRecover; // TO FINISH
     private ResponseHandler responseHandler;
 
@@ -46,13 +46,7 @@ public class InfraPlaneAdapter {
     }
 
     private void setClient() {
-        client = ModuleManager.getCustomHttpClient();
-        
-        if (client == null)
-            client = ModuleManager.getDefaultHttpClient();
-
-        if (client == null)
-            client = ModuleManager.getTrustEveryOneHttpClient();
+        clientsFallbackHandler = new HttpClientsFallbackHandler();
     }
 
     private void setConfigurations() {
@@ -75,7 +69,6 @@ public class InfraPlaneAdapter {
     }
 
     private void setOther() {
-        requestSender = new HttpRequestSender(client);
         responseHandler = new ResponseHandler();
         documentRecover = new DocumentsRecover();
     }
@@ -85,12 +78,8 @@ public class InfraPlaneAdapter {
     ) {
         try {
             // modules
-            if (client == null) {
-                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [client] is null, requestFunctionName [" + requestFunctionName + "].");
-                return false;
-            }
-            if (requestSender == null) {
-                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [requestSender] is null, requestFunctionName [" + requestFunctionName + "].");
+            if (clientsFallbackHandler == null || !clientsFallbackHandler.existClients()) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, no http client is available, requestFunctionName [" + requestFunctionName + "].");
                 return false;
             }
             if (responseHandler == null) {
@@ -141,7 +130,12 @@ public class InfraPlaneAdapter {
         if (requestBuildResult.getData() == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot send http request, request is null.");
 
-        ProcessingResult<HttpResponse<String>> responseResult = requestSender.trySend(requestBuildResult.getData(), bodyHandler);
+        ProcessingResult<HttpResponse<String>> responseResult = clientsFallbackHandler.executeWithFallback(new HttpClientsFallbackHandler.ClientOperationInt<HttpResponse<String>>() {
+            @Override
+            public ProcessingResult<HttpResponse<String>> execute(HttpClient client) {
+                return new HttpRequestSender(client).trySend(requestBuildResult.getData(), bodyHandler);
+            }
+        });
         if (responseResult == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot handle http response, response result is null.");
         if (!responseResult.getSuccess())
