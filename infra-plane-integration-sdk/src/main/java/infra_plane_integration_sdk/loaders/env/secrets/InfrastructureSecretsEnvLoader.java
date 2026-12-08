@@ -16,13 +16,13 @@ public class InfrastructureSecretsEnvLoader {
     private final Environment environment;
 
     public InfrastructureSecretsEnvLoader() {
-        this(Environment.system());
+        this(ModuleManager.getEnvironment());
     }
 
     public InfrastructureSecretsEnvLoader(
         Environment environment
     ) {
-        this.environment = environment == null ? Environment.system() : environment;
+        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
 
     private ProcessingResult<Boolean> tryToLoad() {            

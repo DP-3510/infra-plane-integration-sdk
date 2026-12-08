@@ -5,6 +5,7 @@ package infra_plane_integration_sdk.loaders;
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
 import core.tools.Environment;
+import core.main.ModuleManager;
 // own
 import infra_plane_integration_sdk.loaders.remote.secrets.InfrastructureSecretsLoader;
 import infra_plane_integration_sdk.loaders.env.secrets.*;
@@ -14,13 +15,13 @@ public class L1DataLoadController {
     private final Environment environment;
 
     public L1DataLoadController() {
-        this(Environment.system());
+        this(ModuleManager.getEnvironment());
     }
 
     public L1DataLoadController(
         Environment environment
     ) {
-        this.environment = environment == null ? Environment.system() : environment;
+        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
 
     public ProcessingResult<Boolean> loadEnvSecrets() {

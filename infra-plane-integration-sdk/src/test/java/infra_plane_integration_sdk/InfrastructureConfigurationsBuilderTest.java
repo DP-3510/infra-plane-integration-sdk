@@ -6,6 +6,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
+import core.main.ModuleManager;
 import core.tools.Environment;
 import core.tools.debugging.ProcessingResult;
 // own
@@ -55,6 +56,23 @@ public class InfrastructureConfigurationsBuilderTest {
         assertTrue(buildResult.getData().HAS_REMOTE_CONFIG);
         assertFalse(buildResult.getData().HAS_REMOTE_SERVICE_REPORT);
         assertEquals("test-report", buildResult.getData().REMOTE_SERVICE_REPORT_NAME);
+    }
+
+    @Test
+    void buildsConfigurationsFromRuntimeEnvironment() {
+        Environment previousEnvironment = ModuleManager.getEnvironment();
+        ModuleManager.setEnvironment(Environment.of(fullValues()));
+
+        try {
+            ProcessingResult<InfrastructureConfigurations> buildResult = new InfrastructureConfigurationsBuilder().processing();
+
+            assertTrue(buildResult.getSuccess());
+            assertNotNull(buildResult.getData());
+            assertEquals("http://localhost:8080", buildResult.getData().INFRASTRUCTURE_SERVER_ADDR);
+        }
+        finally {
+            ModuleManager.setEnvironment(previousEnvironment);
+        }
     }
 
     @Test
