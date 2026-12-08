@@ -1,55 +1,69 @@
 package infra_plane_integration_sdk.commands.status;
 // java
+import java.util.LinkedHashMap;
 // mvn
 // core
-import core.interfaces.LxCommandInt;
+import core.interfaces.LxNonInteractiveCommandInt;
 import core.main.ModuleManager;
+import core.tools.Output;
 import core.tools.debugging.ProcessingResult;
 import core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
-public class InfrastructureStatusCommand implements LxCommandInt {
+public class InfrastructureStatusCommand implements LxNonInteractiveCommandInt {
     @Override
     public void processing() {
         try {
-            String rowTemplate = "%-40s [%s]\n";
-            StringBuilder sb = new StringBuilder();
-
             InfrastructureConfigurations infrastructureConfigurations =
             (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
 
-            sb.append("\n=== Infrastructure configurations ===\n\n");
-
             if (infrastructureConfigurations == null) {
-                sb.append("Infrastructure configurations weren`t load yet.\n\n");
-            }
-            else {
-                sb.append(String.format(rowTemplate, "IS_SERVICE:", infrastructureConfigurations.IS_SERVICE));
-                sb.append(String.format(rowTemplate, "IS_SERVER:", infrastructureConfigurations.IS_SERVER));
-                sb.append(String.format(rowTemplate, "IS_CONNECTED_TO_INFRASTRUCTURE:", infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE));
-                sb.append("\n");
-
-                sb.append(String.format(rowTemplate, "INFRASTRUCTURE_SERVER_PROTOCOL:", infrastructureConfigurations.INFRASTRUCTURE_SERVER_PROTOCOL));
-                sb.append(String.format(rowTemplate, "INFRASTRUCTURE_SERVER_HOST:", infrastructureConfigurations.INFRASTRUCTURE_SERVER_HOST));
-                sb.append(String.format(rowTemplate, "INFRASTRUCTURE_SERVER_PORT:", infrastructureConfigurations.INFRASTRUCTURE_SERVER_PORT));
-                sb.append(String.format(rowTemplate, "INFRASTRUCTURE_SERVER_ADDR:", infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR));
-                sb.append("\n");
-
-                sb.append(String.format(rowTemplate, "HAS_REMOTE_CONFIG:", infrastructureConfigurations.HAS_REMOTE_CONFIG));
-                sb.append(String.format(rowTemplate, "REMOTE_CONFIG_AUTO_LOAD:", infrastructureConfigurations.REMOTE_CONFIG_AUTO_LOAD));
-                sb.append(String.format(rowTemplate, "REMOTE_CONFIG_NAME:", infrastructureConfigurations.REMOTE_CONFIG_NAME));
-                sb.append("\n");
-
-                sb.append(String.format(rowTemplate, "HAS_REMOTE_SERVICE_REPORT:", infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT));
-                sb.append(String.format(rowTemplate, "REMOTE_SERVICE_REPORT_NAME:", infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME));
-                sb.append("\n");
+                LinkedHashMap<String, Object> missingRows = new LinkedHashMap<>();
+                missingRows.put("INFRASTRUCTURE_CONFIGURATIONS", Output.OutputStatus.MISSING);
+                Output.printSection("Infrastructure configurations", missingRows);
+                return;
             }
 
-            System.out.print(sb.toString());
+            LinkedHashMap<String, Object> moduleIntegrationRows = new LinkedHashMap<>();
+            moduleIntegrationRows.put("INFRASTRUCTURE_CONFIGURATIONS", Output.OutputStatus.LOADED);
+            moduleIntegrationRows.put("SERVICE", infrastructureConfigurations.IS_SERVICE ? Output.OutputStatus.ACTIVE : Output.OutputStatus.DISABLED);
+            moduleIntegrationRows.put("SERVER", infrastructureConfigurations.IS_SERVER ? Output.OutputStatus.ACTIVE : Output.OutputStatus.DISABLED);
+            moduleIntegrationRows.put("INFRASTRUCTURE_CONNECTION", infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE ? Output.OutputStatus.ACTIVE : Output.OutputStatus.INACTIVE);
+            moduleIntegrationRows.put("REMOTE_CONFIG", infrastructureConfigurations.HAS_REMOTE_CONFIG ? Output.OutputStatus.ACTIVE : Output.OutputStatus.DISABLED);
+            moduleIntegrationRows.put("REMOTE_SERVICE_REPORT", infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT ? Output.OutputStatus.ACTIVE : Output.OutputStatus.DISABLED);
+
+            LinkedHashMap<String, Object> roleRows = new LinkedHashMap<>();
+            roleRows.put("IS_SERVICE", infrastructureConfigurations.IS_SERVICE);
+            roleRows.put("IS_SERVER", infrastructureConfigurations.IS_SERVER);
+            roleRows.put("IS_CONNECTED_TO_INFRASTRUCTURE", infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE);
+
+            LinkedHashMap<String, Object> connectionRows = new LinkedHashMap<>();
+            connectionRows.put("INFRASTRUCTURE_SERVER_PROTOCOL", infrastructureConfigurations.INFRASTRUCTURE_SERVER_PROTOCOL);
+            connectionRows.put("INFRASTRUCTURE_SERVER_HOST", infrastructureConfigurations.INFRASTRUCTURE_SERVER_HOST);
+            connectionRows.put("INFRASTRUCTURE_SERVER_PORT", infrastructureConfigurations.INFRASTRUCTURE_SERVER_PORT);
+            connectionRows.put("INFRASTRUCTURE_SERVER_ADDR", infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR);
+
+            LinkedHashMap<String, Object> remoteConfigRows = new LinkedHashMap<>();
+            remoteConfigRows.put("HAS_REMOTE_CONFIG", infrastructureConfigurations.HAS_REMOTE_CONFIG);
+            remoteConfigRows.put("REMOTE_CONFIG_AUTO_LOAD", infrastructureConfigurations.REMOTE_CONFIG_AUTO_LOAD);
+            remoteConfigRows.put("REMOTE_CONFIG_NAME", infrastructureConfigurations.REMOTE_CONFIG_NAME);
+
+            LinkedHashMap<String, Object> remoteServiceReportRows = new LinkedHashMap<>();
+            remoteServiceReportRows.put("HAS_REMOTE_SERVICE_REPORT", infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT);
+            remoteServiceReportRows.put("REMOTE_SERVICE_REPORT_NAME", infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME);
+
+            LinkedHashMap<String, Object> outputRows = new LinkedHashMap<>();
+            outputRows.put("Module integration", moduleIntegrationRows);
+            outputRows.put("Application role", roleRows);
+            outputRows.put("Infrastructure connection", connectionRows);
+            outputRows.put("Remote config", remoteConfigRows);
+            outputRows.put("Remote service report", remoteServiceReportRows);
+
+            Output.printSection("Infrastructure configurations", outputRows);
         }
         catch (Exception e) {
-            ProcessingResult.error(LogStatus.EXCEPTION, "Exception while trying to processing [InfrastructureStatusCommand]", e);
+            ProcessingResult.error(LogStatus.EXCEPTION, "Exception while processing [InfrastructureStatusCommand].", e);
         }
     }
 }
