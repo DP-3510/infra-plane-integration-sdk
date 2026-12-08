@@ -1,6 +1,6 @@
 # Infra-Plane Integration SDK Documentation
 
-Documentation for the **DP-3510-frameworks:infra-plane-integration-sdk** library, version `1.4.5`.
+Documentation for the **DP-3510-frameworks:infra-plane-integration-sdk** library, version `1.5.0-SNAPSHOT`.
 
 The SDK is the **L1** layer built on top of [core](https://github.com/DP-3510/core)
 (L0). It connects an application to the infra-plane service: it builds the infrastructure
@@ -25,6 +25,8 @@ name, and status-returning singular module registration.
 
 | Section | Location | Description |
 |---------|----------|-------------|
+| **Getting started** | [getting-started.md](getting-started.md) | Build an L1-integrated application from zero |
+| **Usage guides** | [usage/](usage/) | Configuration, secrets, HTTP integration, terminal usage |
 | **Boot contracts (environment variables)** | [arguments/](arguments/) | One file per variable — type, purpose, examples |
 | **Components** | [components/](components/) | Detailed docs for each class |
 | **Terminal commands** | [terminal/](terminal/) | L1 commands added on top of core's terminal |
@@ -60,4 +62,4 @@ new L1AppStarter(Environment.of(values)).processing();
 
 ## Version
 
-`1.4.5`. Requires core `1.4.5-SNAPSHOT` installed locally (`mvn install` in core first).
+`1.5.0-SNAPSHOT`. Requires core `1.5.0-SNAPSHOT` installed locally (`mvn install` in core first).

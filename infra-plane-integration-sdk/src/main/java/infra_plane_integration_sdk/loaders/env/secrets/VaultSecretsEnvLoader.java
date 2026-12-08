@@ -16,13 +16,13 @@ public class VaultSecretsEnvLoader {
     private final Environment environment;
 
     public VaultSecretsEnvLoader() {
-        this(Environment.system());
+        this(ModuleManager.getEnvironment());
     }
 
     public VaultSecretsEnvLoader(
         Environment environment
     ) {
-        this.environment = environment == null ? Environment.system() : environment;
+        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
 
     private ProcessingResult<Boolean> tryToLoad() {

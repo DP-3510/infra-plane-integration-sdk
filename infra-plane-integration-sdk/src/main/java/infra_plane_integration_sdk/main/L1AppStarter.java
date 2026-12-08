@@ -19,13 +19,13 @@ public class L1AppStarter implements LxAppStarterInt {
     private final Environment environment;
 
     public L1AppStarter() {
-        this(Environment.system());
+        this(ModuleManager.getEnvironment());
     }
 
     public L1AppStarter(
         Environment environment
     ) {
-        this.environment = environment == null ? Environment.system() : environment;
+        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
 
     public void processing() {

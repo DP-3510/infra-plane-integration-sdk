@@ -15,7 +15,7 @@ section.
 
 | Command | Description |
 |---------|-------------|
-| `$ load-infr-secrets` | load infrastructure secrets from env or Vault, depending on configurations |
+| `$ load-infr-secrets` | load infrastructure secrets from environment or Vault, depending on configurations |
 
 ---
 
@@ -23,14 +23,20 @@ section.
 
 - **`$ infrastructure-stats` / `$ infr-stats`** — prints `InfrastructureConfigurations`
   (role flags, server address, remote config / report ownership). When the module was not
-  built it prints `Infrastructure configurations weren't load yet.`
+  built it prints `Infrastructure configurations were not loaded yet.`
 - **`$ all-stats`** — runs core's `$ all-stats` first (main, debugging, network, vault, clients,
   secrets, additional modules) and then `$ infrastructure-stats`.
 - **`$ load-infr-secrets`** — runs `InfrastructureSecretsEnvLoader`,
   `VaultSecretsEnvLoader` and `InfrastructureSecretsLoader` in sequence; each skips itself with
   a `SECURITY` warning when its preconditions are not met.
 
-All commands run on the `terminal-thread` of core's terminal, wrapped in try/catch — a failing
-command logs an `EXCEPTION` result and the loop continues. Interactive commands read their
-parameters via `ModuleManager.getScanner()`, hidden behind the core console stream
-(see core's terminal documentation).
+Since core 1.4.6, commands do not run on the `terminal-thread` itself. Core starts each command on a
+separate terminal-command thread, so the `> ` prompt remains available. L1 help and status commands are
+non-interactive modules and can run while another input-consuming command is active. `$ load-infr-secrets`
+is a regular exclusive command because secret loading can perform long-running network work; `$ interrupt`
+requests interruption of its thread. Interruption remains cooperative, so blocking operations and loops
+must respond to `InterruptedException` or the thread interrupted status.
+
+Interactive commands read their parameters through `ModuleManager.getScanner()`. Core routes terminal
+input lines without the `$` prefix into the active input-consuming command (see core's terminal
+documentation).

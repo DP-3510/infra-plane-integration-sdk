@@ -2,11 +2,23 @@
 
 All notable changes to the infra-plane-integration-sdk are documented in this file.
 
-## [1.4.5-SNAPSHOT] - 2026-12-05
+## [1.5.0-SNAPSHOT] - Unreleased
 
 ### Changed
 
-- Updated to core `1.4.5-SNAPSHOT` and migrated to its modern API.
+- Updated to core `1.5.0-SNAPSHOT`.
+- No-argument environment consumers now use the L0 core runtime environment from `ModuleManager`,
+  so `$ edit-env` plus secret reloads can observe terminal edits in the L1 layer.
+- L1 help and status commands implement `LxNonInteractiveCommandInt`, keeping them available while
+  an interactive command is active in the terminal.
+- L1 help and infrastructure status output now use the strict core `Output` block format and colored
+  module-integration status summaries.
+
+## [1.5.0-SNAPSHOT] - 2026-12-05
+
+### Changed
+
+- Updated to core `1.5.0-SNAPSHOT` and migrated to its modern API.
 - `L1AppStarter` starts core through `processingWithResult()` and stops the L1 layer when the
   core layer fails, instead of continuing blind.
 - `L1AppStarter`, `L1ModuleBuilderController`, `L1DataLoadController`,

@@ -20,11 +20,11 @@ Then depend on it:
 <dependency>
     <groupId>DP-3510-frameworks</groupId>
     <artifactId>infra-plane-integration-sdk</artifactId>
-    <version>1.4.5-SNAPSHOT</version>
+    <version>1.5.0-SNAPSHOT</version>
 </dependency>
 ```
 
-Requires core `1.4.5-SNAPSHOT` and **Java 21**.
+Requires core `1.5.0-SNAPSHOT` and **Java 21**.
 
 ---
 

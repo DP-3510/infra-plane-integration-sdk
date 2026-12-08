@@ -16,13 +16,13 @@ public class L1ModuleBuilderController {
     private final Environment environment;
 
     public L1ModuleBuilderController() {
-        this(Environment.system());
+        this(ModuleManager.getEnvironment());
     }
 
     public L1ModuleBuilderController(
         Environment environment
     ) {
-        this.environment = environment == null ? Environment.system() : environment;
+        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
 
     public ProcessingResult<Boolean> buildAdditionalConfigModules() {
