@@ -8,11 +8,12 @@ into `ProcessingResult`-returning request builders, response handling, and docum
 so L2 services can focus on domain logic instead of rewriting integration plumbing.
 
 Version `1.4.5` migrates the SDK onto core `1.4.5` and its modern API, and fixes every known
-server-contract bug in the request builders.
+server-contract bug in the request builders. The current development artifact is `1.5.0-SNAPSHOT`
+running on core `1.5.0-SNAPSHOT`.
 
 ## What is new in 1.4.5
 
-- Runs on core `1.4.5-SNAPSHOT` and uses its modern API: result-returning bootstrap,
+- Runs on core `1.5.0-SNAPSHOT` and uses its modern API: result-returning bootstrap,
   `core.tools.Environment` injection, corrected `VaultServerAdapter`, and status-returning
   singular module registration.
 - Core bootstrap failures now stop the L1 layer instead of being silently ignored.
@@ -38,13 +39,20 @@ server-contract bug in the request builders.
 - `ResponseHandler` no longer fabricates `Throwable("null")` stack traces.
 
 The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
-[docs/1.4.5/known-issues.md](docs/1.4.5/known-issues.md).
+[docs/1.5.0/known-issues.md](docs/1.5.0/known-issues.md).
+
+## What is new in 1.5.0
+
+- No-argument environment consumers use the L0 runtime environment from `ModuleManager`, so values
+  edited through `$ edit-env` are observed by secret reload operations.
+- L1 help and status commands are non-interactive terminal modules and remain available while an
+  L0 command is active.
 
 ## Requirements
 
 - Java 21
 - Maven 3.8+ for building from source
-- `DP-3510-frameworks:core:1.4.5-SNAPSHOT` installed locally (`mvn install` in core first)
+- `DP-3510-frameworks:core:1.5.0-SNAPSHOT` installed locally (`mvn install` in core first)
 
 ## Build and test
 
@@ -75,18 +83,18 @@ import core.tools.Environment;
 new L1AppStarter(Environment.of(values)).processing();
 ```
 
-See the [integration guide](docs/1.4.5/integration/README.md) for boot contracts, environment
+See the [integration guide](docs/1.5.0/integration/README.md) for boot contracts, environment
 variables, and request-builder examples.
 
 ## Documentation
 
-Versioned documentation lives in [docs/1.4.5](docs/1.4.5/README.md):
+Versioned documentation lives in [docs/1.5.0](docs/1.5.0/README.md):
 
-- [arguments/](docs/1.4.5/arguments/) — boot contracts, one file per environment variable
-- [components/](docs/1.4.5/components/) — class-by-class reference
-- [terminal/](docs/1.4.5/terminal/) — L1 terminal commands
-- [integration/](docs/1.4.5/integration/) — consumer integration guide
-- [known-issues.md](docs/1.4.5/known-issues.md) — surprising behaviour and its history
+- [arguments/](docs/1.5.0/arguments/) — boot contracts, one file per environment variable
+- [components/](docs/1.5.0/components/) — class-by-class reference
+- [terminal/](docs/1.5.0/terminal/) — L1 terminal commands
+- [integration/](docs/1.5.0/integration/) — consumer integration guide
+- [known-issues.md](docs/1.5.0/known-issues.md) — surprising behaviour and its history
 
 ## License
 

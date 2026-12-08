@@ -60,4 +60,4 @@ new L1AppStarter(Environment.of(values)).processing();
 
 ## Version
 
-`1.4.5`. Requires core `1.4.5-SNAPSHOT` installed locally (`mvn install` in core first).
+`1.4.5`. Requires core `1.5.0-SNAPSHOT` installed locally (`mvn install` in core first).
