@@ -1,6 +1,27 @@
 # Known issues and surprising behaviour
 
-As of SDK `1.4.5`. Each entry states the observable behaviour and the workaround.
+Current SDK line: `1.5.1-beta-01-SNAPSHOT`. Each entry states the observable behaviour and the
+workaround; the `1.4.5` notes below are explicitly historical fixed-in release context.
+
+---
+
+### Jackson 3 is a downstream API break
+
+Since `1.5.1-beta-01-SNAPSHOT` the SDK uses Jackson 3 (`tools.jackson.core:jackson-databind`,
+managed by the Spring Boot `4.2.0` BOM). `JsonNode` and `ObjectMapper` in SDK public signatures —
+`InfraPlaneAdapter`, the request builders, `RequestBodyValidator`, `DocumentsRecover` and
+`ResponseHandler` — are `tools.jackson.databind.*` types. Consumers must migrate their own
+`com.fasterxml.jackson` usage; there is no dual-Jackson bridge. Note that Jackson 3
+`JsonNode.values()` returns a `Collection`, not an `Iterator` — use `.values().iterator()` where
+an iterator is required.
+
+---
+
+### Live infra-plane verification is out of scope
+
+SDK tests prove response parsing, request-body validation and document recovery against fixtures;
+a live infra-plane round-trip is not covered by the test suite. Verify integrations against a real
+infra-plane instance before relying on them in production.
 
 ---
 

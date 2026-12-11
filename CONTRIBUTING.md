@@ -7,13 +7,14 @@
 
 ## Build and test
 
+From the SDK repository root:
+
 ```bash
-cd core
-mvn clean verify
+mvn -B -ntp -f infra-plane-integration-sdk/pom.xml clean verify
 ```
 
 The build enforces `-Xlint:all -Werror`, runs JUnit tests, and produces a JaCoCo coverage report at
-`core/target/site/jacoco/index.html`.
+`infra-plane-integration-sdk/target/site/jacoco/index.html`.
 
 ## Development rules
 
@@ -31,12 +32,12 @@ The build enforces `-Xlint:all -Werror`, runs JUnit tests, and produces a JaCoCo
 
 ## Before submitting
 
-1. Run `cd core && mvn clean verify`.
+1. Run `mvn -B -ntp -f infra-plane-integration-sdk/pom.xml clean verify` from the SDK repository root.
 2. Check `git diff --check`.
 3. Confirm documentation still matches behavior.
 4. Confirm no secrets or environment-specific local files are included.
 
 ## Reporting issues
 
-Include the core version, Java version, operating system, relevant configuration keys (never secret
+Include the SDK version, Java version, operating system, relevant configuration keys (never secret
 values), expected behavior, actual behavior, and a minimal reproduction.

@@ -12,7 +12,7 @@
 
 ## Verification
 
-- [ ] `cd core && mvn clean verify` passes
+- [ ] `mvn -B -ntp -f infra-plane-integration-sdk/pom.xml clean verify` passes (from the SDK repository root)
 - [ ] Documentation is updated
 - [ ] Tests are added or updated where behavior changed
 - [ ] No secrets, credentials, or local environment files are included

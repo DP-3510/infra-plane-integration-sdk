@@ -2,11 +2,43 @@
 
 All notable changes to the infra-plane-integration-sdk are documented in this file.
 
-## [1.5.0-SNAPSHOT] - Unreleased
+## [1.5.1-beta-01-SNAPSHOT] - Unreleased
 
 ### Changed
 
-- Updated to core `1.5.0-SNAPSHOT`.
+- Migrated the SDK artifact to `1.5.1-beta-01-SNAPSHOT` for the coordinated `1.5.x` beta line.
+- Migrated to current core `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` and the
+  `io.github.dp3510.core.*` packages; the pre-migration `DP-3510-frameworks:core` artifact and
+  `core.*` imports are no longer supported.
+- Migrated to Jackson 3: the direct dependency is now `tools.jackson.core:jackson-databind`,
+  managed by the Spring Boot `4.2.0` BOM. This is a downstream API break — `JsonNode` and
+  `ObjectMapper` in SDK public signatures (`InfraPlaneAdapter`, request builders,
+  `RequestBodyValidator`, `DocumentsRecover`, `ResponseHandler`) are
+  `tools.jackson.databind.*` types, and `ModuleManager.getObjectMapper()` returns the Jackson 3
+  `ObjectMapper`.
+- Aligned the dependency generation with core: Spring Boot `4.2.0` BOM, JUnit managed by the BOM,
+  and Surefire `3.6.1`.
+- Added additive `processingWithResult()` APIs on `L1AppStarter` and `L1CommandSetter` returning
+  `ProcessingResult<Boolean>`; the existing `void processing()` methods delegate to them.
+- L1 bootstrap now runs a six-step `l1-bootstrap` progress session through core's
+  `TerminalProgressRunner` after the L0 session completes; terminal command registration is
+  warning-skipped when the terminal module is absent.
+- No-argument environment consumers now use the L0 core runtime environment from `ModuleManager`,
+  so `$ edit-env` plus secret reloads can observe terminal edits in the L1 layer.
+- L1 help and status commands implement `LxNonInteractiveCommandInt`, keeping them available while
+  an interactive command is active in the terminal.
+- L1 help and infrastructure status output now use the strict core `Output` block format and colored
+  module-integration status summaries.
+
+## [1.5.0-beta-01-SNAPSHOT] - Unreleased
+
+### Changed
+
+- Updated the SDK artifact version to `1.5.0-beta-01-SNAPSHOT` for the coordinated beta development line.
+- Updated to core `1.5.0-SNAPSHOT`; this pre-migration dependency is deferred migration debt and is
+  not a compatibility claim for current `io.github.dp-3510:core:1.5.0-beta-01-SNAPSHOT`. Deferred
+  dependency-generation debt also includes the Spring Boot `3.5.11` BOM, direct Jackson 2
+  `com.fasterxml.jackson.core:jackson-databind`, and seven production files with Jackson 2 imports.
 - No-argument environment consumers now use the L0 core runtime environment from `ModuleManager`,
   so `$ edit-env` plus secret reloads can observe terminal edits in the L1 layer.
 - L1 help and status commands implement `LxNonInteractiveCommandInt`, keeping them available while

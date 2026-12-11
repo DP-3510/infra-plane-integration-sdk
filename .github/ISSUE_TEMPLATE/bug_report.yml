@@ -7,7 +7,7 @@ body:
     id: version
     attributes:
       label: Core version
-      placeholder: 1.4.5
+      placeholder: 1.5.1-beta-01-SNAPSHOT
     validations:
       required: true
   - type: input

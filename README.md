@@ -7,15 +7,32 @@ from the environment or Vault, registers L1 terminal commands, and wraps the inf
 into `ProcessingResult`-returning request builders, response handling, and document recovery —
 so L2 services can focus on domain logic instead of rewriting integration plumbing.
 
-Version `1.4.5` migrates the SDK onto core `1.4.5` and its modern API, and fixes every known
-server-contract bug in the request builders. The current development artifact is `1.5.0-SNAPSHOT`
-running on core `1.5.0-SNAPSHOT`.
+Historically, version `1.4.5` migrated the SDK onto core `1.4.5` and its modern API and fixed every
+then-known server-contract bug in the request builders.
 
-## What is new in 1.4.5
+The current SDK development artifact is `1.5.1-beta-01-SNAPSHOT`. It is fully migrated onto the
+current core line: the POM declares `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT`, all sources
+import `io.github.dp3510.core.*`, and the SDK uses the Spring Boot `4.2.0` BOM with Jackson 3
+`tools.jackson.core:jackson-databind` and Boot-managed JUnit.
 
-- Runs on core `1.5.0-SNAPSHOT` and uses its modern API: result-returning bootstrap,
-  `core.tools.Environment` injection, corrected `VaultServerAdapter`, and status-returning
-  singular module registration.
+Jackson 3 is a downstream API break for L2 consumers: the `JsonNode` and `ObjectMapper` types in
+the SDK's public signatures (`InfraPlaneAdapter`, the request builders, `RequestBodyValidator`,
+`DocumentsRecover` and `ResponseHandler`) are now `tools.jackson.databind.*`, not the legacy
+`com.fasterxml.jackson.databind.*` types. `ModuleManager.getObjectMapper()` likewise returns the
+Jackson 3 `ObjectMapper`.
+
+L1 bootstrap now reports progress through core's terminal progress module: `L1AppStarter` runs
+the six-step `l1-bootstrap` session via `TerminalProgressRunner` after the core layer finishes,
+so core (L0) and L1 progress never overlap. `processing()` remains `void` for compatibility, while
+the new `processingWithResult()` methods return `ProcessingResult<Boolean>` so callers can inspect
+the real bootstrap outcome. When the terminal is absent (non-interactive or not initialized),
+command registration is warning-skipped instead of failing.
+
+## Historical notes: what was new in 1.4.5
+
+- Migrated onto core's modern API: result-returning bootstrap,
+  `io.github.dp3510.core.tools.Environment` injection, corrected
+  `VaultServerAdapter`, and status-returning singular module registration.
 - Core bootstrap failures now stop the L1 layer instead of being silently ignored.
 - Configuration and secrets can be injected through `Environment`, so tests and upper layers
   are not forced to mutate process environment variables.
@@ -48,11 +65,28 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
 - L1 help and status commands are non-interactive terminal modules and remain available while an
   L0 command is active.
 
+## What is new in 1.5.1
+
+- Migrated to current core `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` and the
+  `io.github.dp3510.core.*` packages; the legacy `DP-3510-frameworks:core` artifact is no longer
+  supported.
+- Migrated to Jackson 3 (`tools.jackson.core:jackson-databind`); all `JsonNode`/`ObjectMapper`
+  types in public SDK signatures are now `tools.jackson.databind.*` — see the Jackson 3 note
+  above.
+- Aligned the dependency generation with core: Spring Boot `4.2.0` BOM, Boot-managed JUnit,
+  Surefire `3.6.1`.
+- L1 bootstrap reports progress through core's terminal progress module (six-step
+  `l1-bootstrap` session after the L0 session ends) and exposes additive `processingWithResult()`
+  APIs on `L1AppStarter` and `L1CommandSetter`.
+- Terminal progress rendering is owned by core; see core's documentation for the progress footer,
+  fallback, and interruption semantics the SDK inherits.
+
 ## Requirements
 
 - Java 21
 - Maven 3.8+ for building from source
-- `DP-3510-frameworks:core:1.5.0-SNAPSHOT` installed locally (`mvn install` in core first)
+- Core dependency: `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` (installed locally until the
+  artifacts are published)
 
 ## Build and test
 
@@ -66,8 +100,10 @@ The build treats compiler warnings as errors, runs JUnit tests, and produces a J
 
 ## Usage
 
+The usage examples below use the migrated `io.github.dp3510.core.*` imports.
+
 ```java
-import core.main.ModuleManager;
+import io.github.dp3510.core.main.ModuleManager;
 import infra_plane_integration_sdk.main.L1AppStarter;
 
 ModuleManager.initTerminal();
@@ -75,10 +111,20 @@ new L1AppStarter().processing();   // boots core (L0) and the SDK (L1)
 ModuleManager.getTerminal().start();
 ```
 
+To inspect the bootstrap outcome, use the result-returning API:
+
+```java
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import infra_plane_integration_sdk.main.L1AppStarter;
+
+ProcessingResult<Boolean> result = new L1AppStarter().processingWithResult();
+```
+
 Injectable configuration:
 
 ```java
-import core.tools.Environment;
+import io.github.dp3510.core.tools.Environment;
 
 new L1AppStarter(Environment.of(values)).processing();
 ```
@@ -88,7 +134,9 @@ variables, and request-builder examples.
 
 ## Documentation
 
-Versioned documentation lives in [docs/1.5.0](docs/1.5.0/README.md):
+Documentation for the unreleased `1.5.x` development line lives in
+[docs/1.5.0](docs/1.5.0/README.md) — the tree name is kept for path stability while the current
+version is `1.5.1-beta-01-SNAPSHOT`:
 
 - [arguments/](docs/1.5.0/arguments/) — boot contracts, one file per environment variable
 - [components/](docs/1.5.0/components/) — class-by-class reference

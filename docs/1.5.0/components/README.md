@@ -1,6 +1,7 @@
 # Components
 
-Class-by-class reference for the SDK 1.4.5.
+Class-by-class reference for SDK `1.5.1-beta-01-SNAPSHOT` (the `docs/1.5.0` tree documents the
+unreleased `1.5.x` line).
 
 | Component | Package | Role |
 |-----------|---------|------|
@@ -21,6 +22,7 @@ Class-by-class reference for the SDK 1.4.5.
 ```
 L1AppStarter
    ├─► CoreStarter (L0)
+   ├─► TerminalProgressRunner ──► six-step "l1-bootstrap" progress (after L0 finishes)
    ├─► L1ModuleBuilderController ──► InfrastructureConfigurationsBuilder ──► ModuleManager
    ├─► L1CommandSetter ──► Terminal (replaces $ help / $ all-stats, adds L1 commands)
    ├─► L1DataLoadController ──► InfrastructureSecretsEnvLoader / VaultSecretsEnvLoader /

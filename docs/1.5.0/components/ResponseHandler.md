@@ -7,6 +7,10 @@ responses into `ProcessingResult`:
 ProcessingResult<JsonNode> handleResult = responseHandler.handle(httpResponse);
 ```
 
+`JsonNode` and `ObjectMapper` are Jackson 3 types — `tools.jackson.databind.JsonNode` and
+`tools.jackson.databind.ObjectMapper` — since `1.5.1-beta-01-SNAPSHOT`. The same applies to
+`ModuleManager.getObjectMapper()`, which returns the Jackson 3 `ObjectMapper`.
+
 Checks the status code (200 expected, otherwise an `ERROR` result), parses the body with
 `ModuleManager.getObjectMapper()` and converts the wire format —
 `{ success, logStatus, message, stackTrace, data }` — back into a `ProcessingResult`, including

@@ -1,6 +1,8 @@
 # Getting started with the infra-plane integration SDK from zero
 
-This guide shows how to build an L1 application integration on `DP-3510-frameworks:infra-plane-integration-sdk:1.5.0-SNAPSHOT` and core `1.5.0-SNAPSHOT`.
+This guide shows how to build an L1 application integration on
+`DP-3510-frameworks:infra-plane-integration-sdk:1.5.1-beta-01-SNAPSHOT`. The SDK depends on
+`io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` and imports `io.github.dp3510.core.*`.
 
 ## 1. Understand the layer
 
@@ -16,14 +18,20 @@ The SDK boots core first, builds `InfrastructureConfigurations`, loads infrastru
 
 ## 2. Install dependencies
 
-Install core locally before building the SDK during snapshot development:
+Both artifacts are snapshots; install core first, then the SDK. Each repository keeps its Maven
+project in a nested module directory with the same name, so run each command from that
+repository's root:
 
 ```bash
-cd core/core
-mvn clean install
+# inside the core repository, from the repository root
+cd core
+mvn -B -ntp clean install
+```
 
-cd infra-plane-integration-sdk/infra-plane-integration-sdk
-mvn clean install
+```bash
+# inside the infra-plane-integration-sdk repository, from the repository root
+cd infra-plane-integration-sdk
+mvn -B -ntp clean install
 ```
 
 Application dependency:
@@ -32,16 +40,17 @@ Application dependency:
 <dependency>
     <groupId>DP-3510-frameworks</groupId>
     <artifactId>infra-plane-integration-sdk</artifactId>
-    <version>1.5.0-SNAPSHOT</version>
+    <version>1.5.1-beta-01-SNAPSHOT</version>
 </dependency>
 ```
 
-The SDK itself depends on `DP-3510-frameworks:core:1.5.0-SNAPSHOT`.
+The SDK itself depends on `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` and uses the Spring
+Boot `4.2.0` BOM with Jackson 3 `tools.jackson.core:jackson-databind`.
 
 ## 3. Minimal application bootstrap
 
 ```java
-import core.main.ModuleManager;
+import io.github.dp3510.core.main.ModuleManager;
 import infra_plane_integration_sdk.main.L1AppStarter;
 
 public class Main {
@@ -57,7 +66,16 @@ public class Main {
 
 `L1AppStarter` starts L0 core before building L1 modules. If core startup fails, the L1 layer stops instead of continuing with incomplete infrastructure.
 
-For modern programmatic status handling, use the result-returning core/SDK methods where available and check `ProcessingResult.getSuccess()` before starting business processing.
+Use `processingWithResult()` when the caller needs the real outcome:
+
+```java
+ProcessingResult<Boolean> l1Result = new L1AppStarter().processingWithResult();
+if (!l1Result.getSuccess())
+    return; // or handle the failure explicitly
+```
+
+After core startup, `L1AppStarter` runs the `l1-bootstrap` progress session through core's
+`TerminalProgressRunner`; rendering and interruption handling are owned by core.
 
 ## 4. Minimal infrastructure configuration
 
@@ -107,7 +125,7 @@ Do not commit real values. Use deployment-local env files or Vault.
 ## 6. Inject configuration for tests or embedded use
 
 ```java
-import core.tools.Environment;
+import io.github.dp3510.core.tools.Environment;
 import infra_plane_integration_sdk.main.L1AppStarter;
 
 import java.util.HashMap;

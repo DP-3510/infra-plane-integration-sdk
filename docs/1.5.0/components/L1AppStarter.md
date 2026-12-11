@@ -3,19 +3,46 @@
 `infra_plane_integration_sdk.main.L1AppStarter` — the L1 entry point.
 
 ```java
-new L1AppStarter().processing();
+new L1AppStarter().processing();            // void, kept for compatibility
+new L1AppStarter().processingWithResult();  // ProcessingResult<Boolean>
 ```
 
-Runs, in order:
+Both methods boot the same sequence; `processing()` delegates to `processingWithResult()`.
+The no-argument constructor uses the runtime `Environment` from
+`ModuleManager.getEnvironment()`; `new L1AppStarter(environment)` injects one for tests or
+embedded hosts.
 
-1. `new CoreStarter().processing()` — the whole core (L0) bootstrap;
-2. logs `<=== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ===>`;
-3. when core's `CORE_AUTO_START=true`:
+## Sequence
+
+1. `new CoreStarter(null, environment).processingWithResult()` — the whole core (L0) bootstrap.
+   If it fails, the L1 layer stops with an `ERROR` result instead of continuing blind.
+2. Fetches `ModuleManager.getTerminalProgressController()` and runs the six-step
+   `l1-bootstrap` session through `TerminalProgressRunner`. The L0 and L1 progress sessions are
+   sequential — the L1 session starts only after core bootstrap finished, so two live progress
+   footers never overlap.
+3. Inside the progress task, in order:
+   - logs `<=== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ===>` and advances step 1;
+   - when core's `CORE_AUTO_START=false`, returns success immediately — the configured path
+     completed, so the runner still finalizes the progress at 100%;
    - `L1ModuleBuilderController.buildAdditionalConfigModules()` — builds
      `InfrastructureConfigurations` and registers `"infra-plane-response-parser"`;
-   - `L1CommandSetter.processing()` — registers the L1 terminal commands;
+   - `L1CommandSetter.processingWithResult()` — registers the L1 terminal commands (warning-skipped
+     when the terminal module is absent);
    - registers the `"infra-plane-adapter"` additional module;
-   - `L1DataLoadController` — loads env and remote secrets;
+   - `L1DataLoadController` — loads env and remote secrets, advancing the progress after each
+     step;
    - logs `<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>`.
 
-Everything is wrapped in try/catch — failures log `EXCEPTION` results instead of throwing.
+## Result semantics
+
+- `ProcessingResult<Boolean>` reports `true` only when every integration step succeeded;
+  a failed secret load, command registration, or adapter registration produces `false` with an
+  `ERROR` result while still running the runner's finalization (`FAILED` progress state, not
+  `INTERRUPTED`).
+- An already-registered adapter is a `WARNING`, not a failure; a registration that neither
+  placed nor found the module is an error.
+- Progress rendering, interruption (`$ interrupt` is not applicable during bootstrap), and the
+  single final progress output are owned by core — see core's progress documentation. In
+  non-interactive mode there are no live frames; only the final state is emitted.
+
+Everything is wrapped in try/catch — failures return `EXCEPTION` results instead of throwing.

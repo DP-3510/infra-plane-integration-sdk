@@ -10,3 +10,4 @@ if (!validationResult.getSuccess())
 ```
 
 Fails with a `WARNING` for a `null`, missing or empty `JsonNode` body; succeeds otherwise.
+`JsonNode` is the Jackson 3 `tools.jackson.databind.JsonNode` type since `1.5.1-beta-01-SNAPSHOT`.

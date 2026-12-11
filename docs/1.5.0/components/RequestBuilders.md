@@ -15,4 +15,5 @@ constructor (cleanly testable); the other two read them from `ModuleManager` —
 [known-issues](../known-issues.md).
 
 All methods validate and return `ProcessingResult<HttpRequest>` — they never touch the network
-themselves.
+themselves. Request-body parameters are `JsonNode` — since `1.5.1-beta-01-SNAPSHOT` the Jackson 3
+`tools.jackson.databind.JsonNode` type.

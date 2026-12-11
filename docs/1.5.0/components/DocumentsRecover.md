@@ -9,4 +9,6 @@ ProcessingResult<List<String>> idsResult = documentsRecover.extractIdsFromBodyRe
 
 Recurses through objects (collecting every `_id` field) and arrays (collecting value nodes),
 returning all found ids — used to recover documents referenced by a partially failed batch
-operation.
+operation. `JsonNode` traversal uses the Jackson 3 API (`tools.jackson.databind.JsonNode`) since
+`1.5.1-beta-01-SNAPSHOT`; `.values()` returns a collection, so iterator consumers use
+`.values().iterator()`.
