@@ -3,12 +3,12 @@ package infra_plane_integration_sdk.tools.infra_plane.request_builders;
 import java.net.http.HttpRequest;
 import java.net.URI;
 // mvn
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 // core
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
-import core.configs.MainConfigurations;
-import core.secrets.SecretManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.configs.MainConfigurations;
+import io.github.dp3510.core.secrets.SecretManager;
 // own
 import infra_plane_integration_sdk.configs.EndPointConfigurations;
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
@@ -47,7 +47,7 @@ public class AnyDataRequestsBuilder {
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.asText()))
+                .POST(HttpRequest.BodyPublishers.ofString(id.asString()))
             .build();
 
             return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
@@ -105,7 +105,7 @@ public class AnyDataRequestsBuilder {
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.asText()))
+                .POST(HttpRequest.BodyPublishers.ofString(id.asString()))
             .build();
 
             return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
@@ -273,7 +273,7 @@ public class AnyDataRequestsBuilder {
                 .header("Content-Type", "application/json")
                 .header("Request-Maker-Id", mainConfigurations.APP_NAME)
                 .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.asText()))
+                .POST(HttpRequest.BodyPublishers.ofString(id.asString()))
             .build();
 
             return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);

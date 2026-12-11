@@ -6,14 +6,14 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandler;
 
 // mvn
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 // core
-import core.main.ModuleManager;
-import core.secrets.SecretManager;
-import core.configs.MainConfigurations;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
-import core.tools.other.HttpRequestSender;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.configs.MainConfigurations;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.tools.other.HttpRequestSender;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 import infra_plane_integration_sdk.tools.infra_plane.request_builders.*;

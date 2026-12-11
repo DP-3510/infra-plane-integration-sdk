@@ -2,14 +2,14 @@ package infra_plane_integration_sdk;
 // java
 import java.net.http.HttpRequest;
 // mvn
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import core.configs.MainConfigurations;
-import core.secrets.SecretManager;
-import core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.configs.MainConfigurations;
+import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
 import infra_plane_integration_sdk.configs.EndPointConfigurations;
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;

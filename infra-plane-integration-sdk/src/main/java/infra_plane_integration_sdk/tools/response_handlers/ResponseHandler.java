@@ -2,12 +2,12 @@ package infra_plane_integration_sdk.tools.response_handlers;
 // java
 import java.net.http.HttpResponse;
 // mvn
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 // core
-import core.main.ModuleManager;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 
 public class ResponseHandler {
@@ -67,15 +67,15 @@ public class ResponseHandler {
             JsonNode jsonResponse = mapper.readTree(response.body());
 
             boolean success = jsonResponse.get("success").asBoolean();
-            LogStatus logStatus = LogStatus.valueOf(jsonResponse.get("logStatus").asText());
-            String message = jsonResponse.get("message").asText();            
+            LogStatus logStatus = LogStatus.valueOf(jsonResponse.get("logStatus").asString());
+            String message = jsonResponse.get("message").asString();
             JsonNode data = jsonResponse.get("data");
             
             JsonNode stackTraceNode = jsonResponse.get("stackTrace");
             String stringStackTrace = null;
 
             if (stackTraceNode != null && !stackTraceNode.isNull())
-                stringStackTrace = stackTraceNode.asText();
+                stringStackTrace = stackTraceNode.asString();
 
             if (!success) {
                 if (stringStackTrace == null || stringStackTrace.isEmpty())

@@ -6,7 +6,7 @@
 
     <groupId>DP-3510-frameworks</groupId>
     <artifactId>infra-plane-integration-sdk</artifactId>
-    <version>1.5.0-SNAPSHOT</version>
+    <version>1.5.1-beta-01-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>DP-3510 Infra Plane Integration SDK</name>
@@ -45,8 +45,7 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <spring-boot.version>3.5.11</spring-boot.version>
-        <junit.version>5.12.2</junit.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
     </properties>
 
     <dependencyManagement>
@@ -63,20 +62,19 @@
 
     <dependencies>
         <dependency>
-            <groupId>DP-3510-frameworks</groupId>
+            <groupId>io.github.dp-3510</groupId>
             <artifactId>core</artifactId>
-            <version>1.5.0-SNAPSHOT</version>
+            <version>1.5.1-beta-01-SNAPSHOT</version>
         </dependency>
 
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
+            <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -139,7 +137,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.6.1</version>
                 <configuration>
                     <useModulePath>false</useModulePath>
                 </configuration>

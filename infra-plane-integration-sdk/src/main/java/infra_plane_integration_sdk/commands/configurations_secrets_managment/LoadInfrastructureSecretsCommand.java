@@ -2,9 +2,9 @@ package infra_plane_integration_sdk.commands.configurations_secrets_managment;
 // java
 // mvn
 // core
-import core.interfaces.LxCommandInt;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.interfaces.LxCommandInt;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // sdk
 // own
 import infra_plane_integration_sdk.loaders.env.secrets.*;

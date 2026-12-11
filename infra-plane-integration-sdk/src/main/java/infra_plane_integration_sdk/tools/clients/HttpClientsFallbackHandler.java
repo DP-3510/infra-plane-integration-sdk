@@ -3,9 +3,9 @@ package infra_plane_integration_sdk.tools.clients;
 import java.net.http.HttpClient;
 // mvn
 // core
-import core.main.ModuleManager;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 
 public class HttpClientsFallbackHandler {

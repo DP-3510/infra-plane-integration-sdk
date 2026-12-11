@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 // mvn
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 // core
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // sdk
 // own
 
@@ -58,21 +58,21 @@ public class DocumentsRecover {
             JsonNode id = node.get("_id");
 
             if (id != null && !id.isNull() && !id.isMissingNode())
-                ids.add(id.asText());
+                ids.add(id.asString());
 
-            Iterator<JsonNode> children = node.elements();
+            Iterator<JsonNode> children = node.values().iterator();
 
             while (children.hasNext())
                 collectIds(children.next(), ids);
         }
         else if (node.isArray()) {
-            Iterator<JsonNode> elements = node.elements();
+            Iterator<JsonNode> elements = node.values().iterator();
 
             while (elements.hasNext()) {
                 JsonNode element = elements.next();
 
                 if (element.isValueNode() && !element.isNull())
-                    ids.add(element.asText());
+                    ids.add(element.asString());
                 else
                     collectIds(element, ids);
             }

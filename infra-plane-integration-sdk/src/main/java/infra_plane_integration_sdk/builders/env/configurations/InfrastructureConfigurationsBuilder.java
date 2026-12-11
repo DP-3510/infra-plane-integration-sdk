@@ -2,10 +2,10 @@ package infra_plane_integration_sdk.builders.env.configurations;
 // java
 // mvn
 // core
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
-import core.tools.Environment;
-import core.main.ModuleManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.main.ModuleManager;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 

@@ -7,11 +7,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import core.configs.VaultConfigurations;
-import core.main.ModuleManager;
-import core.secrets.SecretManager;
-import core.tools.Environment;
-import core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.configs.VaultConfigurations;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 import infra_plane_integration_sdk.loaders.env.secrets.InfrastructureSecretsEnvLoader;

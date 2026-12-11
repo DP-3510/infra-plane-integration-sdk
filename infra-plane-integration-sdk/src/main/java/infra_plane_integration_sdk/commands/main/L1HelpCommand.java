@@ -3,12 +3,12 @@ package infra_plane_integration_sdk.commands.main;
 import java.util.LinkedHashMap;
 // mvn
 // core
-import core.interfaces.LxNonInteractiveCommandInt;
-import core.terminal.available_commands.main.HelpCommand;
-import core.tools.Output;
-import core.tools.debugging.LogOutput;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.interfaces.LxNonInteractiveCommandInt;
+import io.github.dp3510.core.terminal.available_commands.main.HelpCommand;
+import io.github.dp3510.core.tools.Output;
+import io.github.dp3510.core.tools.debugging.LogOutput;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 
 public class L1HelpCommand implements LxNonInteractiveCommandInt {

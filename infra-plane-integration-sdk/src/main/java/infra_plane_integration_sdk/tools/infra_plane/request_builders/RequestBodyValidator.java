@@ -1,9 +1,9 @@
 package infra_plane_integration_sdk.tools.infra_plane.request_builders;
 // mvn
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 // core
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 
 public class RequestBodyValidator {
 
@@ -17,7 +17,7 @@ public class RequestBodyValidator {
             return ProcessingResult.error(LogStatus.WARNING, "Variable [" + argumentName + "] is empty, request was not sent.");
 
         // isEmpty() is true for every scalar node, so only containers and text are checked for emptiness
-        if ((body.isContainerNode() && body.isEmpty()) || (body.isTextual() && body.asText().isEmpty()))
+        if ((body.isContainer() && body.isEmpty()) || (body.isString() && body.asString().isEmpty()))
             return ProcessingResult.error(LogStatus.WARNING, "Variable [" + argumentName + "] is empty, request was not sent.");
 
         return ProcessingResult.success(LogStatus.INFO, "Request body is valid.");

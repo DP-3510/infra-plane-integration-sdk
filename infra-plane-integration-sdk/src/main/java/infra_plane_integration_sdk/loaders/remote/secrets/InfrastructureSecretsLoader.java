@@ -2,14 +2,14 @@ package infra_plane_integration_sdk.loaders.remote.secrets;
 // java
 import java.net.http.HttpClient;
 // mvn
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 // core
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
-import core.configs.VaultConfigurations;
-import core.main.ModuleManager;
-import core.secrets.SecretManager;
-import core.tools.adapters.VaultServerAdapter;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.configs.VaultConfigurations;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.tools.adapters.VaultServerAdapter;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 import infra_plane_integration_sdk.tools.clients.HttpClientsFallbackHandler;
@@ -38,7 +38,7 @@ public class InfrastructureSecretsLoader {
             ProcessingResult.error(LogStatus.SECURITY,"Missing secret [" + key + "] in Vault response.");
             return "";
         }
-        return value.asText();
+        return value.asString();
     }
 
     private void putSecrets() {

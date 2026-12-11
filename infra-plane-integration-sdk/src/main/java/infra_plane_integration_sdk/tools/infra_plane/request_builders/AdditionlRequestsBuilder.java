@@ -4,10 +4,10 @@ import java.net.http.HttpRequest;
 import java.net.URI;
 // mvn
 // core
-import core.configs.MainConfigurations;
-import core.secrets.SecretManager;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.configs.MainConfigurations;
+import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import infra_plane_integration_sdk.configs.EndPointConfigurations;
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;

@@ -6,9 +6,9 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import core.main.ModuleManager;
-import core.tools.Environment;
-import core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
 import infra_plane_integration_sdk.builders.env.configurations.InfrastructureConfigurationsBuilder;
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;

@@ -2,10 +2,10 @@ package infra_plane_integration_sdk.setters;
 // java
 // mvn
 // core
-import core.main.ModuleManager;
-import core.terminal.Terminal;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.terminal.Terminal;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import infra_plane_integration_sdk.commands.status.*;
 import infra_plane_integration_sdk.commands.configurations_secrets_managment.*;
@@ -14,21 +14,30 @@ import infra_plane_integration_sdk.commands.main.*;
 public class L1CommandSetter {
 
     public void processing() {
-        Terminal terminal = ModuleManager.getTerminal();
+        processingWithResult();
+    }
 
-        if (terminal == null) {
-            ProcessingResult.error(LogStatus.ERROR, "Terminal module is null.");
-            return;
+    public ProcessingResult<Boolean> processingWithResult() {
+        try {
+            Terminal terminal = ModuleManager.getTerminal();
+
+            if (terminal == null)
+                return ProcessingResult.success(LogStatus.WARNING, "Terminal module is null. L1 terminal command registration was skipped.", false);
+
+            // main
+            setMainCommands(terminal);
+
+            // status
+            setStatusCommands(terminal);
+
+            // configurations & secrets management
+            setConfigurationsAndSecretsManagmentCommands(terminal);
+
+            return ProcessingResult.success(LogStatus.INFO, "L1 terminal commands were registered.", true);
         }
-
-        // main
-        setMainCommands(terminal);
-
-        // status
-        setStatusCommands(terminal);
-
-        // configurations & secrets management
-        setConfigurationsAndSecretsManagmentCommands(terminal);
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while setting L1 terminal commands.", e);
+        }
     }
 
     private void setMainCommands(Terminal terminal) {

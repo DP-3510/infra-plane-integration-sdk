@@ -3,11 +3,11 @@ package infra_plane_integration_sdk.commands.status;
 import java.util.LinkedHashMap;
 // mvn
 // core
-import core.interfaces.LxNonInteractiveCommandInt;
-import core.main.ModuleManager;
-import core.tools.Output;
-import core.tools.debugging.ProcessingResult;
-import core.tools.debugging.ProcessingResult.LogStatus;
+import io.github.dp3510.core.interfaces.LxNonInteractiveCommandInt;
+import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.tools.Output;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
