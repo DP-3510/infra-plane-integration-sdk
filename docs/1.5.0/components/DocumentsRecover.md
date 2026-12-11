@@ -1,6 +1,6 @@
 # DocumentsRecover
 
-`infra_plane_integration_sdk.tools.infra_plane.recovery.DocumentsRecover` — extracts document
+`io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.recovery.DocumentsRecover` — extracts document
 ids from request bodies:
 
 ```java

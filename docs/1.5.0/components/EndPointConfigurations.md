@@ -1,6 +1,6 @@
 # EndPointConfigurations
 
-`infra_plane_integration_sdk.configs.EndPointConfigurations` — static `String` constants of
+`io.github.dp3510.infra_plane_integration_sdk.configs.EndPointConfigurations` — static `String` constants of
 every infra-plane REST end point, grouped per entity:
 
 - `ROOT_END_POINT` — `/infra-plane`;

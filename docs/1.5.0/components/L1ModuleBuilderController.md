@@ -1,6 +1,6 @@
 # L1ModuleBuilderController
 
-`infra_plane_integration_sdk.builders.L1ModuleBuilderController` — builds the L1 additional
+`io.github.dp3510.infra_plane_integration_sdk.builders.L1ModuleBuilderController` — builds the L1 additional
 modules:
 
 - `InfrastructureConfigurationsBuilder.processing()` — on success the configuration is stored

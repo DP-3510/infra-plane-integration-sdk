@@ -1,6 +1,6 @@
 # Integration guide
 
-How to consume `DP-3510-frameworks:infra-plane-integration-sdk` from an application. This document
+How to consume `io.github.dp-3510:infra-plane-integration-sdk` from an application. This document
 covers the SDK's own contracts — core's contracts are documented in core's documentation.
 
 ---
@@ -29,7 +29,7 @@ Then depend on it:
 
 ```xml
 <dependency>
-    <groupId>DP-3510-frameworks</groupId>
+    <groupId>io.github.dp-3510</groupId>
     <artifactId>infra-plane-integration-sdk</artifactId>
     <version>1.5.1-beta-01-SNAPSHOT</version>
 </dependency>
@@ -45,7 +45,7 @@ SDK public signatures are `tools.jackson.databind.*` types.
 
 ```java
 import io.github.dp3510.core.main.ModuleManager;
-import infra_plane_integration_sdk.main.L1AppStarter;
+import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 public class Main {
     public static void main(String[] args) {

@@ -1,6 +1,6 @@
 # ResponseHandler
 
-`infra_plane_integration_sdk.tools.response_handlers.ResponseHandler` — parses infra-plane
+`io.github.dp3510.infra_plane_integration_sdk.tools.response_handlers.ResponseHandler` — parses infra-plane
 responses into `ProcessingResult`:
 
 ```java

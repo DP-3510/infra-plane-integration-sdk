@@ -1,7 +1,7 @@
 # Getting started with the infra-plane integration SDK from zero
 
 This guide shows how to build an L1 application integration on
-`DP-3510-frameworks:infra-plane-integration-sdk:1.5.1-beta-01-SNAPSHOT`. The SDK depends on
+`io.github.dp-3510:infra-plane-integration-sdk:1.5.1-beta-01-SNAPSHOT`. The SDK depends on
 `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` and imports `io.github.dp3510.core.*`.
 
 ## 1. Understand the layer
@@ -38,7 +38,7 @@ Application dependency:
 
 ```xml
 <dependency>
-    <groupId>DP-3510-frameworks</groupId>
+    <groupId>io.github.dp-3510</groupId>
     <artifactId>infra-plane-integration-sdk</artifactId>
     <version>1.5.1-beta-01-SNAPSHOT</version>
 </dependency>
@@ -51,7 +51,7 @@ Boot `4.2.0` BOM with Jackson 3 `tools.jackson.core:jackson-databind`.
 
 ```java
 import io.github.dp3510.core.main.ModuleManager;
-import infra_plane_integration_sdk.main.L1AppStarter;
+import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 public class Main {
     public static void main(String[] args) {
@@ -126,7 +126,7 @@ Do not commit real values. Use deployment-local env files or Vault.
 
 ```java
 import io.github.dp3510.core.tools.Environment;
-import infra_plane_integration_sdk.main.L1AppStarter;
+import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 import java.util.HashMap;
 import java.util.Map;

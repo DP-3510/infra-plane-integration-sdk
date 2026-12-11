@@ -1,6 +1,6 @@
 # RequestBodyValidator
 
-`infra_plane_integration_sdk.tools.infra_plane.request_builders.RequestBodyValidator` — a small
+`io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders.RequestBodyValidator` — a small
 guard used before sending a request body:
 
 ```java

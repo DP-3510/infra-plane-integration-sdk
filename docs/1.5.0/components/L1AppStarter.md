@@ -1,6 +1,6 @@
 # L1AppStarter
 
-`infra_plane_integration_sdk.main.L1AppStarter` — the L1 entry point.
+`io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter` — the L1 entry point.
 
 ```java
 new L1AppStarter().processing();            // void, kept for compatibility

@@ -1,6 +1,6 @@
 # L1DataLoadController
 
-`infra_plane_integration_sdk.loaders.L1DataLoadController` — orchestrates infrastructure secret
+`io.github.dp3510.infra_plane_integration_sdk.loaders.L1DataLoadController` — orchestrates infrastructure secret
 loading:
 
 | Method | Loaders run |

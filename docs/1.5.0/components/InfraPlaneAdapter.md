@@ -1,6 +1,6 @@
 # InfraPlaneAdapter
 
-`infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter` — the facade over the
+`io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter` — the facade over the
 infra-plane API, registered by `L1AppStarter` as the additional module
 `"infra-plane-adapter"`:
 

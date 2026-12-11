@@ -1,6 +1,6 @@
 # InfrastructureConfigurations
 
-`infra_plane_integration_sdk.configs.InfrastructureConfigurations` — the L1 configuration POJO,
+`io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations` — the L1 configuration POJO,
 same pattern as core's configurations (final fields, no-arg defaults, `ARE_SET`).
 
 | Field | Meaning |

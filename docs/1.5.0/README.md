@@ -1,6 +1,6 @@
 # Infra-Plane Integration SDK Documentation
 
-Documentation for the **DP-3510-frameworks:infra-plane-integration-sdk** library, current version
+Documentation for the **io.github.dp-3510:infra-plane-integration-sdk** library, current version
 `1.5.1-beta-01-SNAPSHOT`. This `docs/1.5.0` tree documents the coordinated unreleased `1.5.x` beta
 line; the directory name is kept for path stability while the line moved to `1.5.1-beta-01-SNAPSHOT`.
 
@@ -48,7 +48,7 @@ resolved by the `1.5.1` migration.
 
 ```java
 import io.github.dp3510.core.main.ModuleManager;
-import infra_plane_integration_sdk.main.L1AppStarter;
+import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 public class Main {
     public static void main(String[] args) {
@@ -66,7 +66,7 @@ Configuration can be injected instead of process environment variables:
 
 ```java
 import io.github.dp3510.core.tools.Environment;
-import infra_plane_integration_sdk.main.L1AppStarter;
+import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 new L1AppStarter(Environment.of(values)).processing();
 ```

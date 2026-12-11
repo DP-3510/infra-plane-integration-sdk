@@ -1,6 +1,6 @@
 # DP-3510 Infra Plane Integration SDK
 
-`DP-3510-frameworks:infra-plane-integration-sdk` is the Java 21 **L1 integration layer** between
+`io.github.dp-3510:infra-plane-integration-sdk` is the Java 21 **L1 integration layer** between
 [DP-3510 core](https://github.com/DP-3510/core) (L0) and the infra-plane server.
 It boots on top of core, builds the infrastructure configuration, loads infrastructure secrets
 from the environment or Vault, registers L1 terminal commands, and wraps the infra-plane REST API
@@ -104,7 +104,7 @@ The usage examples below use the migrated `io.github.dp3510.core.*` imports.
 
 ```java
 import io.github.dp3510.core.main.ModuleManager;
-import infra_plane_integration_sdk.main.L1AppStarter;
+import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 ModuleManager.initTerminal();
 new L1AppStarter().processing();   // boots core (L0) and the SDK (L1)
@@ -116,7 +116,7 @@ To inspect the bootstrap outcome, use the result-returning API:
 ```java
 import io.github.dp3510.core.main.ModuleManager;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
-import infra_plane_integration_sdk.main.L1AppStarter;
+import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 ProcessingResult<Boolean> result = new L1AppStarter().processingWithResult();
 ```
