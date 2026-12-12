@@ -31,7 +31,7 @@ export REMOTE_CONFIG_AUTO_LOAD=true
 | Class | Method |
 |-------|--------|
 | `InfrastructureConfigurationsBuilder` | `tryToLoad()` — via `Parse` |
-| `InfrastructureStatusCommand` | displays in `$ infrastructure-stats` / `$ infr-stats` |
+| `InfrastructureStatusCommand` | displays in `$ infrastructure-stats` |
 
 ## Stored in
 

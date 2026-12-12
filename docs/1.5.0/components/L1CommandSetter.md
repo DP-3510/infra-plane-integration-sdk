@@ -15,8 +15,8 @@ were registered and `false` when registration was skipped.
 | Group method | Commands |
 |--------------|----------|
 | `setMainCommands` | replaces `$ help` with `L1HelpCommand` |
-| `setStatusCommands` | replaces `$ all-stats` with `L1AllCommandStatus`, places `$ infrastructure-stats` / `$ infr-stats` |
-| `setConfigurationsAndSecretsManagmentCommands` | places `$ load-infr-secrets` |
+| `setStatusCommands` | replaces `$ all-stats` with `L1AllCommandStatus`, places `$ infrastructure-stats` |
+| `setConfigurationsAndSecretsManagmentCommands` | places `$ load-infrastructure-secrets` |
 
 `L1HelpCommand` prints core's grouped help (fetched from core's `HelpCommand`) followed by the
 SDK's own grouped section. `L1AllCommandStatus` chains core's `$ all-stats` with

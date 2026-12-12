@@ -31,7 +31,7 @@ export IS_CONNECTED_TO_INFRASTRUCTURE=true
 | Class | Method |
 |-------|--------|
 | `InfrastructureConfigurationsBuilder` | `tryToLoad()` — via `Parse` |
-| `InfrastructureStatusCommand` | displays in `$ infrastructure-stats` / `$ infr-stats` |
+| `InfrastructureStatusCommand` | displays in `$ infrastructure-stats` |
 
 ## Stored in
 

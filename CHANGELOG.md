@@ -29,6 +29,9 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   an interactive command is active in the terminal.
 - L1 help and infrastructure status output now use the strict core `Output` block format and colored
   module-integration status summaries.
+- L1 terminal commands now use canonical names `$ infrastructure-stats` and
+  `$ load-infrastructure-secrets`; `$ infr-stats` and `$ load-infr-secrets` remain registered as
+  hidden backward-compatibility aliases and are no longer shown in help or documentation.
 
 ## [1.5.0-beta-01-SNAPSHOT] - Unreleased
 
