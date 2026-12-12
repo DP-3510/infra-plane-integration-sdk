@@ -22,10 +22,9 @@ public class L1HelpCommand implements LxNonInteractiveCommandInt {
             LinkedHashMap<String, Object> statusCommands = new LinkedHashMap<>();
             statusCommands.put("[$ all-stats]", "outputs all configurations, including infrastructure.");
             statusCommands.put("[$ infrastructure-stats]", "outputs infrastructure configurations.");
-            statusCommands.put("[$ infr-stats]", "outputs infrastructure configurations.");
 
             LinkedHashMap<String, Object> managementCommands = new LinkedHashMap<>();
-            managementCommands.put("[$ load-infr-secrets]", "loads infrastructure secrets from environment or Vault, depending on configurations.");
+            managementCommands.put("[$ load-infrastructure-secrets]", "loads infrastructure secrets from environment or Vault, depending on configurations.");
 
             LinkedHashMap<String, Object> commandGroups = new LinkedHashMap<>();
             commandGroups.put("Status", statusCommands);
