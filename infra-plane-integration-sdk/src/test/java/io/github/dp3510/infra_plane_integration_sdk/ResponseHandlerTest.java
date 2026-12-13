@@ -116,6 +116,26 @@ public class ResponseHandlerTest {
     }
 
     @Test
+    void nonSuccessStatusCodeIncludesResponseBody() {
+        String body = "{\"error\":\"database exploded\",\"detail\":\"collection lock timeout\"}";
+
+        ProcessingResult<JsonNode> result = this.responseHandler.handle(this.response(500, body));
+
+        assertFalse(result.getSuccess());
+        assertTrue(result.getMessage().contains("500"));
+        assertTrue(result.getMessage().contains("database exploded"));
+    }
+
+    @Test
+    void nonEnvelopeBodyProducesMeaningfulError() {
+        ProcessingResult<JsonNode> result = this.responseHandler.handle(this.response(200, "{\"unexpected\":\"shape\"}"));
+
+        assertFalse(result.getSuccess());
+        assertTrue(result.getMessage().contains("not a valid result envelope"));
+        assertTrue(result.getMessage().contains("unexpected"));
+    }
+
+    @Test
     void missingObjectMapperReturnsExceptionResult() {
         ModuleManager.setObjectMapper(null);
 

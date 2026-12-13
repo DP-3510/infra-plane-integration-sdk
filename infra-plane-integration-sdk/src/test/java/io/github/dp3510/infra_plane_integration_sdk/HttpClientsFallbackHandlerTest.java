@@ -118,4 +118,62 @@ public class HttpClientsFallbackHandlerTest {
 
         assertTrue(new HttpClientsFallbackHandler().existClients());
     }
+
+    @Test
+    void thrownExceptionFallsThroughToNextClient() {
+        // regression: a thrown exception from operation.execute aborted the whole
+        // fallback loop instead of trying the next client
+        ModuleManager.setCustomHttpClient(customClient);
+        ModuleManager.setDefaultHttpClient(defaultClient);
+
+        HttpClientsFallbackHandler.ClientOperationInt<String> throwingOnCustom =
+        new HttpClientsFallbackHandler.ClientOperationInt<String>() {
+            @Override
+            public ProcessingResult<String> execute(HttpClient client) {
+                invocationOrder.add(client);
+
+                if (client == customClient)
+                    throw new RuntimeException("simulated client failure");
+
+                return ProcessingResult.success(LogStatus.INFO, "Success.", "done");
+            }
+        };
+
+        ProcessingResult<String> result = new HttpClientsFallbackHandler().executeWithFallback(throwingOnCustom);
+
+        assertTrue(result.getSuccess());
+        assertEquals("done", result.getData());
+        assertEquals(2, invocationOrder.size());
+        assertSame(customClient, invocationOrder.get(0));
+        assertSame(defaultClient, invocationOrder.get(1));
+    }
+
+    @Test
+    void pinnedClientFailureClearsPinAndFallsBack() {
+        ModuleManager.setDefaultHttpClient(defaultClient);
+        ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
+
+        HttpClientsFallbackHandler handler = new HttpClientsFallbackHandler();
+
+        // first call succeeds through defaultClient and pins it
+        ProcessingResult<String> firstResult = handler.executeWithFallback(failingUntil(defaultClient));
+        assertTrue(firstResult.getSuccess());
+
+        invocationOrder.clear();
+
+        // second call: pinned defaultClient now fails, trust-everyone takes over
+        ProcessingResult<String> secondResult = handler.executeWithFallback(failingUntil(trustEveryOneClient));
+        assertTrue(secondResult.getSuccess());
+        assertEquals(2, invocationOrder.size());
+        assertSame(defaultClient, invocationOrder.get(0));
+        assertSame(trustEveryOneClient, invocationOrder.get(1));
+
+        invocationOrder.clear();
+
+        // third call: the new working client is pinned again
+        ProcessingResult<String> thirdResult = handler.executeWithFallback(failingUntil(trustEveryOneClient));
+        assertTrue(thirdResult.getSuccess());
+        assertEquals(1, invocationOrder.size());
+        assertSame(trustEveryOneClient, invocationOrder.get(0));
+    }
 }

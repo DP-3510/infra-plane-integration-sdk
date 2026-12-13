@@ -71,4 +71,16 @@ public class InfrastructureSecretsEnvLoaderTest {
 
         assertFalse(loadResult.getSuccess());
     }
+
+    @Test
+    void failsWhenAccessTokenIsMissing() {
+        // regression: only APP_AUTH_CLEAR_KEY was verified, a missing APP_ACCESS_TOKEN
+        // passed silently and broke every authenticated request later
+        HashMap<String, String> values = new HashMap<>();
+        values.put("APP_AUTH_CLEAR_KEY", "injected-clear-key");
+
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(Environment.of(values)).processing();
+
+        assertFalse(loadResult.getSuccess());
+    }
 }
