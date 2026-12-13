@@ -170,7 +170,10 @@ public class L1AppStarterTest {
                 this.interrupted,
                 this.updateSequence,
                 System.nanoTime(),
-                null
+                null,
+                -1,
+                0,
+                System.nanoTime()
             );
         }
 
