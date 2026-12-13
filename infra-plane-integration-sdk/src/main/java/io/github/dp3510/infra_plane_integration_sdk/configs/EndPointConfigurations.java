@@ -11,7 +11,6 @@ public class EndPointConfigurations {
                 // READ
     public static final String SERVICES_EXIST_BY_ID_END_POINT = "/exist-by-id";
     public static final String SERVICES_FETCH_BY_ID_END_POINT = "/fetch-by-id";
-    public static final String SERVICES_FETCH_ALL_END_POINT = "/fetch-all";
                 // WRITE
     public static final String SERVICES_PLACE_END_POINT = "/place";
     public static final String SERVICES_REPLACE_BY_ID_END_POINT = "/replace-by-id";
@@ -24,7 +23,6 @@ public class EndPointConfigurations {
                 // READ
     public static final String CONFIGS_EXIST_BY_ID_END_POINT = "/exist-by-id";
     public static final String CONFIGS_FETCH_BY_ID_END_POINT = "/fetch-by-id";
-    public static final String CONFIGS_FETCH_ALL_END_POINT = "/fetch-all";
     public static final String CONFIGS_FETCH_OWNED_BY_ID_END_POINT = "/fetch-owned-by-id";
     public static final String CONFIGS_FETCH_OWNED_END_POINT = "/fetch-owned-list";
                 // WRITE
@@ -39,7 +37,6 @@ public class EndPointConfigurations {
                 // READ
     public static final String TOKENS_EXIST_BY_ID_END_POINT = "/exist-by-id";
     public static final String TOKENS_FETCH_BY_ID_END_POINT = "/fetch-by-id";
-    public static final String TOKENS_FETCH_ALL_END_POINT = "/fetch-all";
     public static final String TOKENS_APPROVE_ACCESS_TO_END_POINT_END_POINT = "/approve-access-to-end-point";
                 // WRITE
     public static final String TOKENS_PLACE_END_POINT = "/place";
@@ -52,7 +49,6 @@ public class EndPointConfigurations {
             // GET
     public static final String SERVICE_REPORTS_EXIST_BY_ID_END_POINT = "/exist-by-id";
     public static final String SERVICE_REPORTS_FETCH_BY_ID_END_POINT = "/fetch-by-id";
-    public static final String SERVICE_REPORTS_FETCH_ALL_END_POINT = "/fetch-all";
     public static final String SERVICE_REPORTS_FETCH_OWNED_BY_ID_END_POINT = "/fetch-owned-by-id";
     public static final String SERVICE_REPORTS_FETCH_OWNED_LIST_END_POINT = "/fetch-owned-list";
             // WRITE
@@ -71,8 +67,6 @@ public class EndPointConfigurations {
     
     public static final String UNIVERSAL_FETCH_BY_ID_END_POINT = "/fetch-by-id";
     public static final String UNIVERSAL_FETCH_MANY_BY_ID_END_POINT = "/fetch-many-by-id"; // new
-
-    public static final String UNIVERSAL_FETCH_ALL_END_POINT = "/fetch-all";
         // WRITE
     public static final String UNIVERSAL_PLACE_END_POINT = "/place";
     public static final String UNIVERSAL_PLACE_MANY_END_POINT = "/place-many"; // new
