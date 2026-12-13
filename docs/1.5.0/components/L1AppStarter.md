@@ -31,7 +31,9 @@ embedded hosts.
    - registers the `"infra-plane-adapter"` additional module;
    - `L1DataLoadController` — loads env and remote secrets, advancing the progress after each
      step;
-   - logs `<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>`.
+   - when every integration step succeeded, logs
+     `<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>` — the marker is printed
+     only on success, after the failure check.
 
 ## Result semantics
 

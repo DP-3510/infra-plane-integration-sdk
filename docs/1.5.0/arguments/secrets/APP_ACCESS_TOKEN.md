@@ -14,8 +14,9 @@ Infrastructure secrets
 
 ## Required when
 
-Phase 2 — when `IS_CONNECTED_TO_INFRASTRUCTURE=true`, `SSL_ENABLED=true` and core's
-`VAULT_USE=false`. With Vault in use the value comes from the Vault response instead.
+Phase 2 — when `IS_CONNECTED_TO_INFRASTRUCTURE=true` and core's `VAULT_USE=false`.
+With Vault in use the value comes from the Vault response instead; the loader now fails fast
+when the key is missing from either source.
 
 ## Purpose
 

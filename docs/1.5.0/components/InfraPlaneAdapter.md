@@ -17,3 +17,7 @@ through `ResponseHandler`.
 
 Public signatures expose `JsonNode` — since `1.5.1-beta-01-SNAPSHOT` this is the Jackson 3
 `tools.jackson.databind.JsonNode` type, not the legacy `com.fasterxml.jackson.databind.JsonNode`.
+
+`approveAccessToEndPoint(tokenId, tokenOwner, endPoint)` returns a `SECURITY`-status result on
+success; a null response, a null response body or an unsuccessful send result now produces an
+`ERROR` result instead of dereferencing the body blindly.

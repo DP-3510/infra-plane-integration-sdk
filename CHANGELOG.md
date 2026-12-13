@@ -32,6 +32,47 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
 - L1 terminal commands now use canonical names `$ infrastructure-stats` and
   `$ load-infrastructure-secrets`; `$ infr-stats` and `$ load-infr-secrets` remain registered as
   hidden backward-compatibility aliases and are no longer shown in help or documentation.
+- Request builders now URL-encode (`URLEncoder`, UTF-8) every query parameter
+  (`dataBaseName`, `collectionName`, `id`, `endPoint`) when composing request URIs, so names
+  containing reserved characters no longer corrupt the URL.
+- Extracted `BaseRequestsBuilder` in `...tools.infra_plane.request_builders` holding the shared
+  `buildServerUrl` / `encodeQueryParam` / request-builder plumbing; `AnyDataRequestsBuilder`,
+  `AdditionlRequestsBuilder` and `OwnedEntitesRequestsBuilder` now extend it.
+- Extracted `BaseSecretsEnvLoader` in `...loaders.env.secrets`; `InfrastructureSecretsEnvLoader`
+  and `VaultSecretsEnvLoader` now share the vault gate, exception wrapper and
+  `infrastructure-configurations` lookup, keeping only their skip rules and `tryToLoad`.
+- `HttpClientsFallbackHandler` now treats a failing pinned `workingClient` like any other
+  candidate: an exception or an unsuccessful result falls through to the
+  custom -> default -> trust-all chain instead of returning the pinned failure.
+- `ResponseHandler.checkResponseStatus` includes a truncated (200 chars) response body in the
+  error message for non-200 statuses.
+- `L1AppStarter` logs `<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>` only after
+  every integration step succeeded, and adapter registration now warns when the adapter is
+  already registered while a registration that neither placed nor found the module is an error.
+- `EndPointConfigurations` was pruned to the constants the request builders actually use; the
+  dead per-entity `exist-by-id` / `fetch-by-id` / `place` / `replace-by-id` / `remove-by-id`
+  constants are gone — per-entity traffic goes through the universal end points.
+
+### Fixed
+
+- `approveAccessToEndPoint` no longer dereferences a possibly null response: it returns `ERROR`
+  results for a null response, a null response body and an unsuccessful send result before
+  reading the boolean, replacing the previous `asBoolean()`/`toString()` unwrap that could
+  throw `NullPointerException`.
+- `HttpClientsFallbackHandler` no longer lets an exception thrown by one HTTP client abort the
+  fallback chain — each client attempt is wrapped and converted into an `EXCEPTION`
+  `ProcessingResult`, and the failed pinned client is skipped in the candidate loop.
+- `InfrastructureSecretsLoader.requireText` returned an empty string for missing Vault keys,
+  silently storing empty `APP_AUTH_CLEAR_KEY` / `APP_ACCESS_TOKEN` secrets; it now returns
+  `ProcessingResult` errors and the load fails when either key is absent from the Vault
+  response.
+- `InfrastructureSecretsEnvLoader` now fails fast when `APP_ACCESS_TOKEN` is missing, matching
+  the existing `APP_AUTH_CLEAR_KEY` check — a missing token previously passed silently and
+  broke every authenticated request later.
+- `ResponseHandler.handle` masked malformed responses — a null response or uri, an empty body,
+  or a body missing the `{ success, logStatus, message }` envelope fields produced
+  `NullPointerException`s or bogus unwraps; these cases now return `ERROR` results carrying a
+  truncated body excerpt.
 
 ## [1.5.0-beta-01-SNAPSHOT] - Unreleased
 

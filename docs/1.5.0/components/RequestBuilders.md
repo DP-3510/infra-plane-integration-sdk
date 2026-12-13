@@ -10,9 +10,14 @@
 | `OwnedEntitesRequestsBuilder` | the application's own remote config / service report documents (`fetchOwnedConfigById()` etc.) |
 
 Every request carries `Content-Type: application/json`, `Request-Maker-Id: <APP_NAME>` and
-`Auth-Clear-Key: <secret>` headers. `AnyDataRequestsBuilder` takes its dependencies through the
-constructor (cleanly testable); the other two read them from `ModuleManager` — see
-[known-issues](../known-issues.md).
+`Auth-Clear-Key: <secret>` headers. All three builders take their dependencies
+(`MainConfigurations`, `InfrastructureConfigurations`, `SecretManager`) through the
+constructor and extend `BaseRequestsBuilder`, which owns the shared plumbing:
+`buildServerUrl`, `newRequestBuilder`, `buildRequest` and the GET/POST/PUT helpers.
+
+Query parameters (`dataBaseName`, `collectionName`, `id`, `endPoint`) are URL-encoded with
+`URLEncoder` (UTF-8) via `encodeQueryParam` before the URI is composed, so names containing
+reserved characters cannot corrupt the request URL.
 
 All methods validate and return `ProcessingResult<HttpRequest>` — they never touch the network
 themselves. Request-body parameters are `JsonNode` — since `1.5.1-beta-01-SNAPSHOT` the Jackson 3
