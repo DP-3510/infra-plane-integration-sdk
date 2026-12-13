@@ -169,7 +169,8 @@ public class L1AppStarterTest {
                 this.status,
                 this.interrupted,
                 this.updateSequence,
-                System.nanoTime()
+                System.nanoTime(),
+                null
             );
         }
 
@@ -197,6 +198,14 @@ public class L1AppStarterTest {
         }
 
         @Override
+        public ProcessingResult<LxTerminalProgressInt> startProgress(
+            String progressName,
+            String progressDescription
+        ) {
+            return startProgress(progressName);
+        }
+
+        @Override
         public ProcessingResult<LxTerminalProgressInt> startStepProgress(
             String progressName,
             long totalSteps
@@ -205,6 +214,15 @@ public class L1AppStarterTest {
             this.sessions.add(progress);
             this.activeProgress = progress;
             return ProcessingResult.success(LogStatus.INFO, "Step progress session started.", progress);
+        }
+
+        @Override
+        public ProcessingResult<LxTerminalProgressInt> startStepProgress(
+            String progressName,
+            long totalSteps,
+            String progressDescription
+        ) {
+            return startStepProgress(progressName, totalSteps);
         }
 
         @Override
