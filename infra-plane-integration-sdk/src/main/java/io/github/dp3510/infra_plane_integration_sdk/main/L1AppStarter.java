@@ -72,15 +72,19 @@ public class L1AppStarter implements LxAppStarterInt {
                         ProcessingResult<Boolean> commandSetterResult = new L1CommandSetter().processingWithResult();
                         progress.advanceStep();
 
-                        boolean adapterRegistrationAttempted = ModuleManager.addAdditionalModule("infra-plane-adapter", new InfraPlaneAdapter());
-                        boolean adapterIsRegistered = ModuleManager.getAdditionalModules("infra-plane-adapter") instanceof InfraPlaneAdapter;
+                        boolean adapterRegistrationFailed = false;
 
-                        if (!adapterRegistrationAttempted && adapterIsRegistered)
+                        if (ModuleManager.getAdditionalModules("infra-plane-adapter") instanceof InfraPlaneAdapter)
                             ProcessingResult.success(LogStatus.WARNING, "The infra-plane adapter is already registered.", true);
-                        else if (!adapterRegistrationAttempted && !adapterIsRegistered)
-                            ProcessingResult.error(LogStatus.ERROR, "Failed to register the infra-plane adapter.");
+                        else {
+                            adapterRegistrationFailed =
+                                !ModuleManager.addAdditionalModule("infra-plane-adapter", new InfraPlaneAdapter()) ||
+                                !(ModuleManager.getAdditionalModules("infra-plane-adapter") instanceof InfraPlaneAdapter);
 
-                        boolean adapterRegistrationFailed = !adapterRegistrationAttempted && !adapterIsRegistered;
+                            if (adapterRegistrationFailed)
+                                ProcessingResult.error(LogStatus.ERROR, "Failed to register the infra-plane adapter.");
+                        }
+
                         progress.advanceStep();
 
                         L1DataLoadController l1DataLoadController = new L1DataLoadController(environment);
@@ -89,8 +93,6 @@ public class L1AppStarter implements LxAppStarterInt {
 
                         ProcessingResult<Boolean> remoteSecretsResult = l1DataLoadController.loadRemoteSecrets();
                         progress.advanceStep();
-
-                        ProcessingResult.success(LogStatus.MESSAGE, "<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>");
 
                         boolean integrationStepsFailed =
                             commandSetterResult == null ||
@@ -103,6 +105,8 @@ public class L1AppStarter implements LxAppStarterInt {
 
                         if (integrationStepsFailed)
                             return ProcessingResult.error(LogStatus.ERROR, "L1 bootstrap completed with failed integration steps.", false);
+
+                        ProcessingResult.success(LogStatus.MESSAGE, "<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>");
 
                         return ProcessingResult.success(LogStatus.MESSAGE, "L1 bootstrap completed successfully.", true);
                     }
