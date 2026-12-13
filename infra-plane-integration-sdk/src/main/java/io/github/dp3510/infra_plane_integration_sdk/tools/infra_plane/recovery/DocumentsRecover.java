@@ -1,5 +1,6 @@
 package io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.recovery;
 // java
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -48,37 +49,36 @@ public class DocumentsRecover {
     }
 
     private void collectIds(
-        JsonNode node,
+        JsonNode requestBody,
         List<String> ids
     ) {
-        if (node == null || node.isNull() || node.isMissingNode())
-            return;
+        ArrayDeque<JsonNode> stack = new ArrayDeque<>();
+        stack.push(requestBody);
 
-        if (node.isObject()) {
-            JsonNode id = node.get("_id");
+        while (!stack.isEmpty()) {
+            JsonNode node = stack.pop();
 
-            if (id != null && !id.isNull() && !id.isMissingNode())
-                ids.add(id.asString());
+            if (node == null || node.isNull() || node.isMissingNode())
+                continue;
 
-            Iterator<JsonNode> children = node.values().iterator();
+            if (node.isObject()) {
+                JsonNode id = node.get("_id");
 
-            while (children.hasNext())
-                collectIds(children.next(), ids);
-        }
-        else if (node.isArray()) {
-            Iterator<JsonNode> elements = node.values().iterator();
+                if (id != null && !id.isNull() && !id.isMissingNode() && !ids.contains(id.asString()))
+                    ids.add(id.asString());
 
-            while (elements.hasNext()) {
-                JsonNode element = elements.next();
+                Iterator<JsonNode> children = node.values().iterator();
 
-                if (element.isValueNode() && !element.isNull())
-                    ids.add(element.asString());
-                else
-                    collectIds(element, ids);
+                while (children.hasNext())
+                    stack.push(children.next());
+            }
+            else if (node.isArray()) {
+                Iterator<JsonNode> elements = node.values().iterator();
+
+                while (elements.hasNext())
+                    stack.push(elements.next());
             }
         }
     }
-
-    // TO FINISH
 
 }
