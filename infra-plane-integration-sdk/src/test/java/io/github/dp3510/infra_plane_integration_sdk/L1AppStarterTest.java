@@ -168,7 +168,8 @@ public class L1AppStarterTest {
                 this.totalSteps,
                 this.status,
                 this.interrupted,
-                this.updateSequence
+                this.updateSequence,
+                System.nanoTime()
             );
         }
 
