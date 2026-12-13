@@ -43,8 +43,13 @@ public class ResponseHandler {
             if (response.body() == null)
                 return ProcessingResult.error(LogStatus.ERROR, "Response.body from [" + uri + "], is null.");
 
-            if (response.statusCode() != 200)
-                return ProcessingResult.error(LogStatus.ERROR, "Response status code from [" + uri + "] is [" + response.statusCode() + "].");
+            if (response.statusCode() != 200) {
+                String body = response.body();
+                String truncatedBody = body.length() > 200 ? body.substring(0, 200) : body;
+
+                return ProcessingResult.error(LogStatus.ERROR, "Response status code from [" + uri + "] is [" + response.statusCode() +
+                "], response body [" + truncatedBody + "].");
+            }
 
             return ProcessingResult.success(LogStatus.INFO, "Successfully checked response status from [" + uri + "].");
         }
@@ -56,6 +61,9 @@ public class ResponseHandler {
     public ProcessingResult<JsonNode> handle(
         HttpResponse<String> response
     ) {
+        if (response == null || response.uri() == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot handle response, variable [response] or [response.uri()] is null.");
+
         String uri = response.uri().toString();
 
         ProcessingResult<Boolean> checkResponseStatusResult = checkResponseStatus(response.uri().toString(), response);
@@ -63,12 +71,30 @@ public class ResponseHandler {
             return ProcessingResult.error(LogStatus.ERROR, checkResponseStatusResult.getMessage());
 
         try {
-            ObjectMapper mapper = ModuleManager.getObjectMapper();            
+            ObjectMapper mapper = ModuleManager.getObjectMapper();
             JsonNode jsonResponse = mapper.readTree(response.body());
 
-            boolean success = jsonResponse.get("success").asBoolean();
-            LogStatus logStatus = LogStatus.valueOf(jsonResponse.get("logStatus").asString());
-            String message = jsonResponse.get("message").asString();
+            if (jsonResponse == null) {
+                String body = response.body();
+                String truncatedBody = body.length() > 200 ? body.substring(0, 200) : body;
+
+                return ProcessingResult.error(LogStatus.ERROR, "Response from [" + uri + "] is empty, body [" + truncatedBody + "].");
+            }
+
+            JsonNode successNode = jsonResponse.get("success");
+            JsonNode logStatusNode = jsonResponse.get("logStatus");
+            JsonNode messageNode = jsonResponse.get("message");
+
+            if (successNode == null || logStatusNode == null || messageNode == null) {
+                String body = response.body();
+                String truncatedBody = body.length() > 200 ? body.substring(0, 200) : body;
+
+                return ProcessingResult.error(LogStatus.ERROR, "Response from [" + uri + "] is not a valid result envelope, body [" + truncatedBody + "].");
+            }
+
+            boolean success = successNode.asBoolean();
+            LogStatus logStatus = LogStatus.valueOf(logStatusNode.asString());
+            String message = messageNode.asString();
             JsonNode data = jsonResponse.get("data");
             
             JsonNode stackTraceNode = jsonResponse.get("stackTrace");

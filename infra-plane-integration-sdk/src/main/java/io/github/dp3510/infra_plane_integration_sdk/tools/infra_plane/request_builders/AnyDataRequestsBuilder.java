@@ -1,32 +1,30 @@
 package io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders;
 // java
 import java.net.http.HttpRequest;
-import java.net.URI;
 // mvn
 import tools.jackson.databind.JsonNode;
 // core
-import io.github.dp3510.core.tools.debugging.ProcessingResult;
-import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 import io.github.dp3510.core.configs.MainConfigurations;
 import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.configs.EndPointConfigurations;
 import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
 
-public class AnyDataRequestsBuilder {
+public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
-    private MainConfigurations mainConfigurations;
-    private InfrastructureConfigurations infrastructureConfigurations;
-    private SecretManager secretManager;
-    
+    // CONSTRUCTORS
     public AnyDataRequestsBuilder(
         MainConfigurations mainConfigurations,
         InfrastructureConfigurations infrastructureConfigurations,
         SecretManager secretManager
     ) {
-        this.mainConfigurations = mainConfigurations;
-        this.infrastructureConfigurations = infrastructureConfigurations;
-        this.secretManager = secretManager;
+        super(
+            mainConfigurations,
+            infrastructureConfigurations,
+            secretManager
+        );
     }
 
     public ProcessingResult<HttpRequest> checkExistanceById(
@@ -34,27 +32,22 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_EXIST_BY_ID_END_POINT +
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.asString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_EXIST_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPostRequest(uri, id.asString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
-        }            
+        }
     }
 
     public ProcessingResult<HttpRequest> checkExistanceManyById(
@@ -62,24 +55,18 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_EXIST_MANY_BY_ID_END_POINT +
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(ids.toString()))
-            .build();
-            
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_EXIST_MANY_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
+
+            return buildJsonPostRequest(uri, ids.toString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
@@ -87,32 +74,26 @@ public class AnyDataRequestsBuilder {
     }
 
     public ProcessingResult<HttpRequest> fetchById(
-        JsonNode id, 
-        String dataBaseName, 
+        JsonNode id,
+        String dataBaseName,
         String collectionName
     ) {
-        
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_FETCH_BY_ID_END_POINT +
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.asString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_FETCH_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPostRequest(uri, id.asString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
-        }            
+        }
     }
 
     public ProcessingResult<HttpRequest> fetchManyById(
@@ -120,23 +101,18 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_FETCH_MANY_BY_ID_END_POINT + 
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(ids.toString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_FETCH_MANY_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPostRequest(uri, ids.toString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
@@ -148,27 +124,22 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_PLACE_END_POINT +
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(document.toString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_PLACE_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPostRequest(uri, document.toString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
-        }    
+        }
     }
 
     public ProcessingResult<HttpRequest> placeMany(
@@ -176,23 +147,18 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_PLACE_MANY_END_POINT +
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(documents.toString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_PLACE_MANY_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPostRequest(uri, documents.toString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
@@ -204,27 +170,22 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_REPLACE_BY_ID_END_POINT +
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .PUT(HttpRequest.BodyPublishers.ofString(document.toString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_REPLACE_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPutRequest(uri, document.toString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
-        }    
+        }
     }
 
     public ProcessingResult<HttpRequest> replaceManyById(
@@ -232,23 +193,18 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT + 
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .PUT(HttpRequest.BodyPublishers.ofString(document.toString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPutRequest(uri, document.toString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
@@ -260,27 +216,22 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_REMOVE_BY_ID_END_POINT +
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(id.asString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_REMOVE_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPostRequest(uri, id.asString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
-        }    
+        }
     }
 
     public ProcessingResult<HttpRequest> removeManyById(
@@ -288,26 +239,22 @@ public class AnyDataRequestsBuilder {
         String dataBaseName,
         String collectionName
     ) {
-        String uri = infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR +
-        EndPointConfigurations.ROOT_END_POINT +
-        EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-        EndPointConfigurations.UNIVERSAL_REMOVE_MANY_BY_ID_END_POINT + 
-        "?dataBaseName=" + dataBaseName +
-        "&collectionName=" + collectionName;
+        String uri = null;
 
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-            .uri(new URI(uri))
-                .header("Content-Type", "application/json")
-                .header("Request-Maker-Id", mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(secretManager.get("APP_AUTH_CLEAR_KEY")))
-                .POST(HttpRequest.BodyPublishers.ofString(ids.toString()))
-            .build();
+            uri = buildServerUrl(
+                EndPointConfigurations.ROOT_END_POINT +
+                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointConfigurations.UNIVERSAL_REMOVE_MANY_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
 
-            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+            return buildJsonPostRequest(uri, ids.toString());
         }
         catch (Exception e) {
             return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
         }
     }
+
 }

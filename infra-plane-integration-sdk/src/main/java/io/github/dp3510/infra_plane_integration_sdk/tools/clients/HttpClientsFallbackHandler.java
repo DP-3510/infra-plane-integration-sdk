@@ -29,9 +29,23 @@ public class HttpClientsFallbackHandler {
             if (operation == null)
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, variable [operation] is null.");
 
+            HttpClient failedPinnedClient = null;
+
             HttpClient establishedClient = workingClient;
-            if (establishedClient != null)
-                return operation.execute(establishedClient);
+            if (establishedClient != null) {
+                try {
+                    ProcessingResult<T> pinnedResult = operation.execute(establishedClient);
+
+                    if (pinnedResult != null && pinnedResult.getSuccess())
+                        return pinnedResult;
+                }
+                catch (Exception e) {
+                    ProcessingResult.error(LogStatus.EXCEPTION, "Exception while executing request through established http client.", e);
+                }
+
+                failedPinnedClient = establishedClient;
+                workingClient = null;
+            }
 
             HttpClient customHttpClient = ModuleManager.getCustomHttpClient();
             HttpClient defaultHttpClient = ModuleManager.getDefaultHttpClient();
@@ -65,7 +79,15 @@ public class HttpClientsFallbackHandler {
             ProcessingResult<T> operationResult = null;
 
             for (int i = 0; i < clientCount; i++) {
-                operationResult = operation.execute(clients[i]);
+                if (clients[i] == failedPinnedClient)
+                    continue;
+
+                try {
+                    operationResult = operation.execute(clients[i]);
+                }
+                catch (Exception e) {
+                    operationResult = ProcessingResult.error(LogStatus.EXCEPTION, "Exception while executing request through " + clientNames[i] + ".", e);
+                }
 
                 if (operationResult != null && operationResult.getSuccess()) {
                     workingClient = clients[i];

@@ -146,12 +146,12 @@ public class InfraPlaneAdapter {
         return responseHandler.handle(responseResult.getData());
     }
 
-    private ProcessingResult<JsonNode> validateRequestBody(JsonNode body, String argumentName) {
+    private ProcessingResult<Boolean> validateRequestBody(JsonNode body, String argumentName) {
         ProcessingResult<String> validation = requestBodyValidator.validate(body, argumentName);
         if (!validation.getSuccess())
             return ProcessingResult.error(validation.getLogStatus(), validation.getMessage());
 
-        return null;
+        return ProcessingResult.success(LogStatus.INFO, "Request body [" + argumentName + "] is valid.", true);
     }
 
     public boolean validateInputArgs(
@@ -164,7 +164,7 @@ public class InfraPlaneAdapter {
             return false;
         }
         if (args.length == 0) {
-            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args.length] is eqaual to 0, requestFunctionName [" + requestFunctionName + "].");
+            ProcessingResult.error(LogStatus.ERROR, "There is no input args, variable [args.length] is equal to 0, requestFunctionName [" + requestFunctionName + "].");
             return false;
         }
         
@@ -197,8 +197,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "existDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
 
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(id, "id");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(id, "id");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceById(id, dataBaseName, collectionName);
@@ -222,8 +223,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "existDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
 
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(ids, "ids");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(ids, "ids");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.checkExistanceManyById(ids, dataBaseName, collectionName);
@@ -247,8 +249,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "fetchDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(id, "id");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(id, "id");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchById(id, dataBaseName, collectionName);
@@ -260,7 +263,7 @@ public class InfraPlaneAdapter {
         String dataBaseName,
         String collectionName
     ) {
-        if (!checkBeforeProcessing("fetchDocsByid"))
+        if (!checkBeforeProcessing("fetchDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
@@ -269,11 +272,12 @@ public class InfraPlaneAdapter {
         args[1] = dataBaseName;
         args[2] = collectionName;
 
-        if (!validateInputArgs(args, "fetchDocsByid"))
+        if (!validateInputArgs(args, "fetchDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(ids, "ids");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(ids, "ids");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchManyById(ids, dataBaseName, collectionName);
@@ -297,8 +301,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "placeDoc"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(document, "document");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(document, "document");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.place(document, dataBaseName, collectionName);
@@ -322,8 +327,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "placeDocs"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(documents, "documents");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(documents, "documents");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.placeMany(documents, dataBaseName, collectionName);
@@ -347,8 +353,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "replaceDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(document, "document");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(document, "document");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.replaceById(document, dataBaseName, collectionName);
@@ -372,8 +379,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "replaceDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(documents, "documents");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(documents, "documents");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.replaceManyById(documents, dataBaseName, collectionName);
@@ -397,8 +405,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "removeDocById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(id, "id");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(id, "id");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.removeById(id, dataBaseName, collectionName);
@@ -422,8 +431,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "removeDocsById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(ids, "ids");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(ids, "ids");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.removeManyById(ids, dataBaseName, collectionName);
@@ -439,7 +449,7 @@ public class InfraPlaneAdapter {
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
         // input args validation
-        Object[] args = new Object[1    ];
+        Object[] args = new Object[1];
         args[0] = id;
         
         if (!validateInputArgs(args, "fetchOwnedConfigById"))
@@ -510,8 +520,9 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "replaceOwnedReportContentById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
 
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(content, "content");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(content, "content");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
         
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = ownedEntitiesRequestsBuilderRequestsBuilder.replaceOwnedServiceReportContentById(id, content);
@@ -534,8 +545,9 @@ public class InfraPlaneAdapter {
         if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT] is false.");
 
-        ProcessingResult<JsonNode> bodyValidation = validateRequestBody(content, "content");
-        if (bodyValidation != null) return bodyValidation;
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(content, "content");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         ProcessingResult<HttpRequest> requestBuildResult =
         ownedEntitiesRequestsBuilderRequestsBuilder.replaceOwnedServiceReportContentById(infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME, content);
@@ -565,7 +577,14 @@ public class InfraPlaneAdapter {
         ProcessingResult<HttpRequest> requestBuilResult = additionalRequestsBuilder.approveAccessToEndPoint(tokenId, tokenOwner, endPoint);
         ProcessingResult<JsonNode> result = sendRequest(requestBuilResult);
 
-        Boolean data = Boolean.valueOf(result.getData().toString());
+        if (result == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot approve access to endpoint [" + endPoint + "], response result is null.");
+        if (!result.getSuccess())
+            return ProcessingResult.error(result.getLogStatus(), result.getMessage());
+        if (result.getData() == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot approve access to endpoint [" + endPoint + "], response data is null.");
+
+        boolean data = result.getData().asBoolean();
 
         if (data)
             return ProcessingResult.success(LogStatus.SECURITY, "Successfully approved access to endpoint [" + endPoint + "],\n" +

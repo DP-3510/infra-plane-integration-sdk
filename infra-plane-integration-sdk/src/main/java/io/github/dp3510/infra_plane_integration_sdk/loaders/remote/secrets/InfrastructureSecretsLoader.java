@@ -32,20 +32,34 @@ public class InfrastructureSecretsLoader {
         }
     }
 
-    private String requireText(JsonNode node, String key) {
-        JsonNode value = node.get(key);
-        if (value == null || value.isNull()) {
-            ProcessingResult.error(LogStatus.SECURITY,"Missing secret [" + key + "] in Vault response.");
-            return "";
+    private ProcessingResult<String> requireText(JsonNode node, String key) {
+        try {
+            JsonNode value = node.get(key);
+            if (value == null || value.isNull())
+                return ProcessingResult.error(LogStatus.SECURITY, "Missing secret [" + key + "] in Vault response.");
+
+            return ProcessingResult.success(LogStatus.INFO, "Secret [" + key + "] was found in Vault response.", value.asString());
         }
-        return value.asString();
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while reading secret [" + key + "] from Vault response.", e);
+        }
     }
 
-    private void putSecrets() {
-        SecretManager secretManager = ModuleManager.getSecretManager();
+    private ProcessingResult<Boolean> putSecrets(
+        String appAuthClearKey,
+        String appAccessToken
+    ) {
+        try {
+            SecretManager secretManager = ModuleManager.getSecretManager();
 
-        secretManager.put("APP_AUTH_CLEAR_KEY", requireText(dataNode, "APP_AUTH_CLEAR_KEY").toCharArray());
-        secretManager.put("APP_ACCESS_TOKEN", requireText(dataNode, "APP_ACCESS_TOKEN").toCharArray());
+            secretManager.put("APP_AUTH_CLEAR_KEY", appAuthClearKey.toCharArray());
+            secretManager.put("APP_ACCESS_TOKEN", appAccessToken.toCharArray());
+
+            return ProcessingResult.success(LogStatus.INFO, "Infrastructure secrets were put into secret manager.", true);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while putting infrastructure secrets into secret manager.", e);
+        }
     }
 
     public ProcessingResult<Boolean> processing() {
@@ -86,8 +100,15 @@ public class InfrastructureSecretsLoader {
             if (!readResponse(fetchSecretResult.getData()).getSuccess())
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to read vault response.");
 
-            putSecrets();                    
-            
+            ProcessingResult<String> appAuthClearKeyResult = requireText(dataNode, "APP_AUTH_CLEAR_KEY");
+            ProcessingResult<String> appAccessTokenResult = requireText(dataNode, "APP_ACCESS_TOKEN");
+
+            if (!appAuthClearKeyResult.getSuccess() || !appAccessTokenResult.getSuccess())
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot proceed, infrastructure secrets are missing in Vault response.");
+
+            if (!putSecrets(appAuthClearKeyResult.getData(), appAccessTokenResult.getData()).getSuccess())
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to put infrastructure secrets into secret manager.");
+
             secretManager.remove("INFR_VAULT_SECRET_PATH");
             secretManager.remove("INFR_VAULT_SECRET_TOKEN");
 
