@@ -229,6 +229,25 @@ public class L1AppStarterTest {
         }
 
         @Override
+        public ProcessingResult<LxTerminalProgressInt> startProgress(
+            String progressName,
+            String progressDescription,
+            LxTerminalProgressInt parentProgress
+        ) {
+            return startProgress(progressName, progressDescription);
+        }
+
+        @Override
+        public ProcessingResult<LxTerminalProgressInt> startStepProgress(
+            String progressName,
+            long totalSteps,
+            String progressDescription,
+            LxTerminalProgressInt parentProgress
+        ) {
+            return startStepProgress(progressName, totalSteps, progressDescription);
+        }
+
+        @Override
         public boolean hasActiveProgress() {
             return this.activeProgress != null && this.activeProgress.fetchState().getStatus() == TerminalProgressStatus.RUNNING;
         }
@@ -240,6 +259,20 @@ public class L1AppStarterTest {
 
             TerminalProgressState state = this.activeProgress.fetchState();
             return state.isFinal() ? null : state;
+        }
+
+        @Override
+        public List<TerminalProgressState> fetchActiveStates() {
+            List<TerminalProgressState> states = new ArrayList<>();
+
+            for (int i = 0; i < this.sessions.size(); i++) {
+                TerminalProgressState state = this.sessions.get(i).fetchState();
+
+                if (!state.isFinal())
+                    states.add(state);
+            }
+
+            return states;
         }
 
         RecordingProgress fetchSession(
