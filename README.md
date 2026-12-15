@@ -146,5 +146,5 @@ version is `1.5.1-beta-01-SNAPSHOT`:
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [MIT License](LICENSE).
 Copyright 2026 Dmytro Pylypenko — see [NOTICE](NOTICE).
