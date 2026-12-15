@@ -1,9 +1,9 @@
-package io.github.dp3510.infra_plane_integration_sdk.configs;
+package io.github.dp3510.infra_plane_integration_sdk.modules;
 // java
 // mvn
 // own
 
-public class InfrastructureConfigurations {
+public class InfrastructureModule {
     
     public final boolean IS_SERVICE;
     public final boolean IS_SERVER;
@@ -23,7 +23,7 @@ public class InfrastructureConfigurations {
 
     public final boolean ARE_SET;
 
-    public InfrastructureConfigurations() {
+    public InfrastructureModule() {
         this.IS_SERVICE = false;        
         this.IS_SERVER = false;
         this.IS_CONNECTED_TO_INFRASTRUCTURE = false;
@@ -47,7 +47,7 @@ public class InfrastructureConfigurations {
         this.ARE_SET = false;
     }
 
-    public InfrastructureConfigurations(
+    public InfrastructureModule(
         boolean IS_SERVICE, 
         boolean IS_SERVER, 
         

@@ -8,14 +8,14 @@ import java.net.http.HttpResponse.BodyHandler;
 // mvn
 import tools.jackson.databind.JsonNode;
 // core
-import io.github.dp3510.core.main.ModuleManager;
-import io.github.dp3510.core.secrets.SecretManager;
-import io.github.dp3510.core.configs.MainConfigurations;
+import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.modules.MainModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.tools.other.HttpRequestSender;
+import io.github.dp3510.core.tools.network.NetworkRequestSenderModule;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders.*;
 import io.github.dp3510.infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
 import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.recovery.DocumentsRecover;
@@ -24,12 +24,12 @@ import io.github.dp3510.infra_plane_integration_sdk.tools.clients.HttpClientsFal
 public class InfraPlaneAdapter {
     
     private HttpClientsFallbackHandler clientsFallbackHandler;
-    private SecretManager secretManager;
+    private LxSecretStoreInt secretManager;
     private DocumentsRecover documentRecover; // TO FINISH
     private ResponseHandler responseHandler;
 
-    private MainConfigurations mainConfigurations;
-    private InfrastructureConfigurations infrastructureConfigurations;
+    private MainModule mainModule;
+    private InfrastructureModule infrastructureModule;
 
     private AdditionlRequestsBuilder additionalRequestsBuilder;
     private AnyDataRequestsBuilder anyDataRequestsBuilder;
@@ -40,7 +40,7 @@ public class InfraPlaneAdapter {
 
     public InfraPlaneAdapter() {
         setClient();
-        setConfigurations();
+        setModule();
         setBuilders();
         setOther();
     }
@@ -49,10 +49,10 @@ public class InfraPlaneAdapter {
         clientsFallbackHandler = new HttpClientsFallbackHandler();
     }
 
-    private void setConfigurations() {
+    private void setModule() {
         try {
-            mainConfigurations = ModuleManager.getMainConfigurations();        
-            infrastructureConfigurations = (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+            mainModule = ModuleManager.getMainModule();        
+            infrastructureModule = (InfrastructureModule) ModuleManager.getAdditionalModules("infrastructure-module");
             
             secretManager = ModuleManager.getSecretManager();
         }    
@@ -62,9 +62,9 @@ public class InfraPlaneAdapter {
     }
 
     private void setBuilders() {        
-        additionalRequestsBuilder = new AdditionlRequestsBuilder(mainConfigurations, infrastructureConfigurations, secretManager);
-        anyDataRequestsBuilder = new AnyDataRequestsBuilder(mainConfigurations, infrastructureConfigurations, secretManager);
-        ownedEntitiesRequestsBuilderRequestsBuilder = new OwnedEntitesRequestsBuilder(mainConfigurations, infrastructureConfigurations, secretManager);
+        additionalRequestsBuilder = new AdditionlRequestsBuilder(mainModule, infrastructureModule, secretManager);
+        anyDataRequestsBuilder = new AnyDataRequestsBuilder(mainModule, infrastructureModule, secretManager);
+        ownedEntitiesRequestsBuilderRequestsBuilder = new OwnedEntitesRequestsBuilder(mainModule, infrastructureModule, secretManager);
         requestBodyValidator = new RequestBodyValidator();
     }
 
@@ -86,21 +86,25 @@ public class InfraPlaneAdapter {
                 ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [responseHandler] is null, requestFunctionName [" + requestFunctionName + "].");
                 return false;
             }
-            if (mainConfigurations == null) {
-                ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [mainConfigurations] is null, requestFunctionName [" + requestFunctionName + "].");
+            if (mainModule == null) {
+                ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [mainModule] is null, requestFunctionName [" + requestFunctionName + "].");
                 return false;
             }
-            if (infrastructureConfigurations == null) {
-                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations] is null, " +
+            if (infrastructureModule == null) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureModule] is null, " +
                 "requestFunctionName [" + requestFunctionName + "].");
                 return false;
             }
-            if (!infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE) {
-                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE] is false, " + 
+            if (!infrastructureModule.IS_CONNECTED_TO_INFRASTRUCTURE) {
+                ProcessingResult.error(LogStatus.ERROR, "Cannot use adapter, variable [infrastructureModule.IS_CONNECTED_TO_INFRASTRUCTURE] is false, " + 
                 " requestFunctionName [" + requestFunctionName + "].");
                 return false;
             }        
             // creds
+            if (secretManager == null) {
+                ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, secret manager is null, requestFunctionName [" + requestFunctionName + "].");
+                return false;
+            }
             if (!secretManager.exist("APP_AUTH_CLEAR_KEY")) {
                 ProcessingResult.error(LogStatus.SECURITY, "Cannot use adapter, variable [APP_AUTH_CLEAR_KEY] is not present in security manager, " + 
                 "requestFunctionName [" + requestFunctionName + "].");
@@ -126,20 +130,20 @@ public class InfraPlaneAdapter {
         if (requestBuildResult == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot send http request, request build result is null.");
         if (!requestBuildResult.getSuccess())
-            return ProcessingResult.error(requestBuildResult.getLog());
+            return ProcessingResult.error(requestBuildResult.getLogStatus(), requestBuildResult.getMessage());
         if (requestBuildResult.getData() == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot send http request, request is null.");
 
         ProcessingResult<HttpResponse<String>> responseResult = clientsFallbackHandler.executeWithFallback(new HttpClientsFallbackHandler.ClientOperationInt<HttpResponse<String>>() {
             @Override
             public ProcessingResult<HttpResponse<String>> execute(HttpClient client) {
-                return new HttpRequestSender(client).trySend(requestBuildResult.getData(), bodyHandler);
+                return new NetworkRequestSenderModule(client).trySend(requestBuildResult.getData(), bodyHandler);
             }
         });
         if (responseResult == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot handle http response, response result is null.");
         if (!responseResult.getSuccess())
-            return ProcessingResult.error(responseResult.getLog());
+            return ProcessingResult.error(responseResult.getLogStatus(), responseResult.getMessage());
         if (responseResult.getData() == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot handle http response, response is null.");
 
@@ -464,12 +468,12 @@ public class InfraPlaneAdapter {
         if (!checkBeforeProcessing("fetchOwnedConfigById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
-        if (!infrastructureConfigurations.HAS_REMOTE_CONFIG)
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_CONFIG] is false.");
+        if (!infrastructureModule.HAS_REMOTE_CONFIG)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureModule.HAS_REMOTE_CONFIG] is false.");
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = 
-        ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedConfigById(infrastructureConfigurations.REMOTE_CONFIG_NAME);
+        ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedConfigById(infrastructureModule.REMOTE_CONFIG_NAME);
         return sendRequest(requestBuildResult);
     }
 
@@ -496,12 +500,12 @@ public class InfraPlaneAdapter {
         if (!checkBeforeProcessing("fetchOwnedReportById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
 
-        if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT)
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT] is false.");
+        if (!infrastructureModule.HAS_REMOTE_SERVICE_REPORT)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureModule.HAS_REMOTE_SERVICE_REPORT] is false.");
 
         // processing
         ProcessingResult<HttpRequest> requestBuildResult = 
-        ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedServiceReportById(infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME);
+        ownedEntitiesRequestsBuilderRequestsBuilder.fetchOwnedServiceReportById(infrastructureModule.REMOTE_SERVICE_REPORT_NAME);
         return sendRequest(requestBuildResult);
     }
 
@@ -542,15 +546,15 @@ public class InfraPlaneAdapter {
         if (!validateInputArgs(args, "replaceOwnedReportContentById"))
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
         
-        if (!infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT)
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureConfigurations.HAS_REMOTE_SERVICE_REPORT] is false.");
+        if (!infrastructureModule.HAS_REMOTE_SERVICE_REPORT)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, variable [infrastructureModule.HAS_REMOTE_SERVICE_REPORT] is false.");
 
         ProcessingResult<Boolean> bodyValidation = validateRequestBody(content, "content");
         if (!bodyValidation.getSuccess())
             return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
 
         ProcessingResult<HttpRequest> requestBuildResult =
-        ownedEntitiesRequestsBuilderRequestsBuilder.replaceOwnedServiceReportContentById(infrastructureConfigurations.REMOTE_SERVICE_REPORT_NAME, content);
+        ownedEntitiesRequestsBuilderRequestsBuilder.replaceOwnedServiceReportContentById(infrastructureModule.REMOTE_SERVICE_REPORT_NAME, content);
         return sendRequest(requestBuildResult);
     }
 

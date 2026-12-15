@@ -1,29 +1,29 @@
-package io.github.dp3510.infra_plane_integration_sdk.builders.env.configurations;
+package io.github.dp3510.infra_plane_integration_sdk.builders.env.modules;
 // java
 // mvn
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.tools.Environment;
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.core.ModuleManager;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
-public class InfrastructureConfigurationsBuilder {
+public class InfrastructureModuleBuilder {
     
-    private final Environment environment;
+    private final LxEnvironmentInt environment;
 
-    public InfrastructureConfigurationsBuilder() {
+    public InfrastructureModuleBuilder() {
         this(ModuleManager.getEnvironment());
     }
 
-    public InfrastructureConfigurationsBuilder(
-        Environment environment
+    public InfrastructureModuleBuilder(
+        LxEnvironmentInt environment
     ) {
         this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
 
-    private InfrastructureConfigurations tryToLoad() {
+    private InfrastructureModule tryToLoad() {
         
         ProcessingResult<Boolean> isServiceResult = environment.parseBoolean("IS_SERVICE");
         ProcessingResult<Boolean> isServerResult = environment.parseBoolean("IS_SERVER");
@@ -69,7 +69,7 @@ public class InfrastructureConfigurationsBuilder {
             hasRemoteServiceReportResult.getSuccess() && 
             remoteServiceReportNameResult.getSuccess()
         ) {
-            return new InfrastructureConfigurations(
+            return new InfrastructureModule(
                 isServiceResult.getData(), 
                 isServerResult.getData(), 
                 
@@ -88,17 +88,17 @@ public class InfrastructureConfigurationsBuilder {
         return null;
     }
 
-    public ProcessingResult<InfrastructureConfigurations> processing() {
+    public ProcessingResult<InfrastructureModule> processing() {
         try {
-            InfrastructureConfigurations INFRASTRUCTURE_CONFIGURATIONS = tryToLoad();            
+            InfrastructureModule INFRASTRUCTURE_MODULE = tryToLoad();            
         
-            if (INFRASTRUCTURE_CONFIGURATIONS == null)
-                return ProcessingResult.error(LogStatus.ERROR, "Failed built INFRASTRUCTURE_CONFIGURATIONS module.");
+            if (INFRASTRUCTURE_MODULE == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Failed to build INFRASTRUCTURE_MODULE.");
 
-            return ProcessingResult.success(LogStatus.INFO, "INFRASTRUCTURE_CONFIGURATIONS module was built successfully.", INFRASTRUCTURE_CONFIGURATIONS);
+            return ProcessingResult.success(LogStatus.INFO, "INFRASTRUCTURE_MODULE was built successfully.", INFRASTRUCTURE_MODULE);
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building INFRASTRUCTURE_CONFIGURATIONS module", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building INFRASTRUCTURE_MODULE.", e);
         }
     }
 }

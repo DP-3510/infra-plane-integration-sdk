@@ -5,7 +5,7 @@ import java.net.http.HttpResponse;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 // core
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
@@ -72,6 +72,10 @@ public class ResponseHandler {
 
         try {
             ObjectMapper mapper = ModuleManager.getObjectMapper();
+
+            if (mapper == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot handle response from [" + uri + "], object mapper is null.");
+
             JsonNode jsonResponse = mapper.readTree(response.body());
 
             if (jsonResponse == null) {
@@ -93,7 +97,16 @@ public class ResponseHandler {
             }
 
             boolean success = successNode.asBoolean();
-            LogStatus logStatus = LogStatus.valueOf(logStatusNode.asString());
+            String rawLogStatus = logStatusNode.asString();
+            LogStatus logStatus;
+
+            try {
+                logStatus = LogStatus.valueOf(rawLogStatus);
+            }
+            catch (IllegalArgumentException e) {
+                return ProcessingResult.error(LogStatus.ERROR, "Response from [" + uri + "] contains unsupported logStatus [" + rawLogStatus + "].");
+            }
+
             String message = messageNode.asString();
             JsonNode data = jsonResponse.get("data");
             

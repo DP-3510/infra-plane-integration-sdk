@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import io.github.dp3510.core.interfaces.LxNonInteractiveCommandInt;
 import io.github.dp3510.core.terminal.available_commands.main.HelpCommand;
 import io.github.dp3510.core.tools.Output;
-import io.github.dp3510.core.tools.debugging.LogOutput;
+import io.github.dp3510.core.tools.debugging.LogOutputModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
@@ -20,15 +20,15 @@ public class L1HelpCommand implements LxNonInteractiveCommandInt {
             HelpCommand helpCommand = new HelpCommand();
 
             LinkedHashMap<String, Object> statusCommands = new LinkedHashMap<>();
-            statusCommands.put("[$ all-stats]", "outputs all configurations, including infrastructure.");
-            statusCommands.put("[$ infra-stats]", "outputs infrastructure configurations.");
+            statusCommands.put("[$ all-stats]", "outputs all modules, including infrastructure.");
+            statusCommands.put("[$ infra-stats]", "outputs the infrastructure module.");
 
             LinkedHashMap<String, Object> managementCommands = new LinkedHashMap<>();
-            managementCommands.put("[$ ld-infr-sec]", "loads infrastructure secrets from environment or Vault, depending on configurations.");
+            managementCommands.put("[$ ld-infr-sec]", "loads infrastructure secrets from environment or Vault, depending on modules.");
 
             LinkedHashMap<String, Object> commandGroups = new LinkedHashMap<>();
             commandGroups.put("Status", statusCommands);
-            commandGroups.put("Configurations & secrets management", managementCommands);
+            commandGroups.put("Module & secrets management", managementCommands);
 
             commandText = helpCommand.fetchCommandText() + Output.formatSection("INFRA-PLANE-INTEGRATION-SDK commands", commandGroups);
         }
@@ -39,7 +39,7 @@ public class L1HelpCommand implements LxNonInteractiveCommandInt {
 
     @Override
     public void processing() {
-        LogOutput.printCommandOutput(commandText);
+        LogOutputModule.getInstance().printCommandOutput(commandText);
     }
 
     public String fetchCommandText() {

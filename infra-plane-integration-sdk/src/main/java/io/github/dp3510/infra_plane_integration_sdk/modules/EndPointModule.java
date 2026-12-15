@@ -1,6 +1,6 @@
-package io.github.dp3510.infra_plane_integration_sdk.configs;
+package io.github.dp3510.infra_plane_integration_sdk.modules;
 
-public class EndPointConfigurations {
+public class EndPointModule {
 
     // END POINTS
     public static final String ROOT_END_POINT = "/infra-plane";

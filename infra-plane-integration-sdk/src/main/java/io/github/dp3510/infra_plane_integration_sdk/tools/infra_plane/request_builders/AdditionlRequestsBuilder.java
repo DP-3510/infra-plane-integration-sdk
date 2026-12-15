@@ -3,25 +3,25 @@ package io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_b
 import java.net.http.HttpRequest;
 // mvn
 // core
-import io.github.dp3510.core.configs.MainConfigurations;
-import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.modules.MainModule;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.EndPointConfigurations;
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.EndPointModule;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
 public class AdditionlRequestsBuilder extends BaseRequestsBuilder {
 
     // CONSTRUCTORS
     public AdditionlRequestsBuilder(
-        MainConfigurations mainConfigurations,
-        InfrastructureConfigurations infrastructureConfigurations,
-        SecretManager secretManager
+        MainModule mainModule,
+        InfrastructureModule infrastructureModule,
+        LxSecretStoreInt secretManager
     ) {
         super(
-            mainConfigurations,
-            infrastructureConfigurations,
+            mainModule,
+            infrastructureModule,
             secretManager
         );
     }
@@ -35,16 +35,19 @@ public class AdditionlRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.TOKENS_ROOT_ENDPOINT +
-                EndPointConfigurations.TOKENS_APPROVE_ACCESS_TO_END_POINT_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.TOKENS_ROOT_ENDPOINT +
+                EndPointModule.TOKENS_APPROVE_ACCESS_TO_END_POINT_END_POINT +
                 "?endPoint=" + encodeQueryParam(endPoint)
             );
 
             ProcessingResult<HttpRequest.Builder> builderResult = newRequestBuilder(uri);
 
             if (!builderResult.getSuccess())
-                return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build http request for uri [" + uri + "].");
+                return ProcessingResult.error(builderResult.getLogStatus(), builderResult.getMessage());
+
+            if (builderResult.getData() == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], request builder is null.");
 
             // Token-Owner : service that owns the token, Id : clear token id
             return buildRequest(

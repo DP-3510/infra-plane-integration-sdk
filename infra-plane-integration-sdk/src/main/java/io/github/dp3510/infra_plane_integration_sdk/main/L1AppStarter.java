@@ -4,14 +4,15 @@ package io.github.dp3510.infra_plane_integration_sdk.main;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.tools.Environment;
 import io.github.dp3510.core.interfaces.LxAppStarterInt;
-import io.github.dp3510.core.interfaces.LxTerminalProgressControllerInt;
-import io.github.dp3510.core.interfaces.LxTerminalProgressInt;
-import io.github.dp3510.core.interfaces.LxTerminalProgressTaskInt;
-import io.github.dp3510.core.main.CoreStarter;
-import io.github.dp3510.core.main.ModuleManager;
-import io.github.dp3510.core.tools.progress.TerminalProgressRunner;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.interfaces.LxProgressControllerInt;
+import io.github.dp3510.core.interfaces.LxProgressSessionInt;
+import io.github.dp3510.core.interfaces.LxProgressTaskInt;
+import io.github.dp3510.core.core.CoreStarterModule;
+import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.modules.MainModule;
+import io.github.dp3510.core.tools.progress.TerminalProgressRunnerModule;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.builders.L1ModuleBuilderController;
 import io.github.dp3510.infra_plane_integration_sdk.loaders.L1DataLoadController;
@@ -20,14 +21,14 @@ import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.Infra
 
 public class L1AppStarter implements LxAppStarterInt {
     
-    private final Environment environment;
+    private final LxEnvironmentInt environment;
 
     public L1AppStarter() {
         this(ModuleManager.getEnvironment());
     }
 
     public L1AppStarter(
-        Environment environment
+        LxEnvironmentInt environment
     ) {
         this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
@@ -38,36 +39,41 @@ public class L1AppStarter implements LxAppStarterInt {
 
     public ProcessingResult<Boolean> processingWithResult() {
         try {
-            CoreStarter coreStarter = new CoreStarter(null, environment);
+            CoreStarterModule coreStarter = new CoreStarterModule(null, environment);
             ProcessingResult<Boolean> coreStartResult = coreStarter.processingWithResult();
 
             if (!coreStartResult.getSuccess())
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to start core layer.", false);
 
-            LxTerminalProgressControllerInt progressController = ModuleManager.getTerminalProgressController();
+            LxProgressControllerInt progressController = ModuleManager.getTerminalProgressController();
 
             if (progressController == null)
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to initialize terminal progress controller.", false);
 
-            TerminalProgressRunner progressRunner = new TerminalProgressRunner(progressController);
+            TerminalProgressRunnerModule progressRunner = new TerminalProgressRunnerModule(progressController);
 
-            return progressRunner.processing("l1-bootstrap", 6, new LxTerminalProgressTaskInt() {
+            return progressRunner.processing("l1-bootstrap", 6, new LxProgressTaskInt() {
                 @Override
                 public ProcessingResult<Boolean> processing(
-                    LxTerminalProgressInt progress
+                    LxProgressSessionInt progress
                 ) {
                     try {
                         ProcessingResult.success(LogStatus.MESSAGE, "<=== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ===>");
                         progress.advanceStep();
 
-                        if (!ModuleManager.getMainConfigurations().CORE_AUTO_START)
+                        MainModule mainModule = ModuleManager.getMainModule();
+
+                        if (mainModule == null)
+                            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, main module is null.", false);
+
+                        if (!mainModule.CORE_AUTO_START)
                             return ProcessingResult.success(LogStatus.MESSAGE, "L1 bootstrap completed successfully. Full bootstrap is disabled.", true);
 
-                        ProcessingResult<Boolean> configModulesResult = new L1ModuleBuilderController(environment).buildAdditionalConfigModules();
+                        ProcessingResult<Boolean> additionalModulesResult = new L1ModuleBuilderController(environment).buildAdditionalModules();
                         progress.advanceStep();
 
-                        if (!configModulesResult.getSuccess())
-                            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build L1 additional config modules.", false);
+                        if (!additionalModulesResult.getSuccess())
+                            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build L1 additional modules.", false);
 
                         ProcessingResult<Boolean> commandSetterResult = new L1CommandSetter().processingWithResult();
                         progress.advanceStep();
