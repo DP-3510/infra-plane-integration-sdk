@@ -2,6 +2,31 @@
 
 All notable changes to the infra-plane-integration-sdk are documented in this file.
 
+## [2.0.0-beta-01-SNAPSHOT] - Unreleased
+
+### Changed
+
+- Migrated the SDK artifact to `2.0.0-beta-01-SNAPSHOT` for the coordinated `2.0.0`
+  beta line.
+- Migrated to core `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT` and its renamed
+  module-orientation API surface (`core.core.*` packages, `MainModule`/`VaultModule`
+  typed accessors, `LxEnvironmentInt`, `LxSecretStoreInt`, `LxProgress*Int` progress
+  family, `NetworkRequestSenderModule`, `TerminalModule`, `CommandSetterModule` and
+  the `core.tools.network`/`core.tools.debugging` trees). Pre-2.0.0 core artifacts and
+  the `core.main`/`core.configs` packages are no longer supported.
+- Renamed the SDK-internal `configs/` package and `*Configurations` classes to
+  `modules/` and `*Module` (`InfrastructureModule`, `EndPointModule`,
+  `InfrastructureModuleBuilder`), the `buildAdditionalConfigModules` step to
+  `buildAdditionalModules`, the module key `"infrastructure-configurations"` to
+  `"infrastructure-module"`, and the secrets command group to
+  `modules_secrets_management`. SDK-owned environment variable names are unchanged.
+- Request builders and `InfraPlaneAdapter` now propagate `ProcessingResult` log
+  statuses (`SECURITY`, `WARNING`) through the build/send/response pipeline instead
+  of flattening failures to `ERROR`.
+- Secret loaders (`InfrastructureSecretsLoader`, `InfrastructureSecretsEnvLoader`,
+  `VaultSecretsEnvLoader`) check `LxSecretStoreInt` put/remove results and require
+  the vault secret keys to be present instead of silently storing empty secrets.
+
 ## [1.5.1-beta-01-SNAPSHOT] - Unreleased
 
 ### Changed
