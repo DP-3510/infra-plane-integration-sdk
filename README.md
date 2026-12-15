@@ -157,5 +157,5 @@ Documentation for the `2.0.0` development line lives in
 
 ## License
 
-Licensed under the [MIT License](LICENSE).
+Licensed under the [GNU General Public License, version 2](LICENSE).
 Copyright 2026 Dmytro Pylypenko — see [NOTICE](NOTICE).
