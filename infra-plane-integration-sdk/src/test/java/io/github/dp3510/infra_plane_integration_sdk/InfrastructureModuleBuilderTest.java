@@ -6,14 +6,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import io.github.dp3510.core.main.ModuleManager;
-import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.tools.EnvironmentModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.builders.env.configurations.InfrastructureConfigurationsBuilder;
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.builders.env.modules.InfrastructureModuleBuilder;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
-public class InfrastructureConfigurationsBuilderTest {
+public class InfrastructureModuleBuilderTest {
 
     private Map<String, String> fullValues() {
         HashMap<String, String> values = new HashMap<>();
@@ -34,10 +35,10 @@ public class InfrastructureConfigurationsBuilderTest {
     }
 
     @Test
-    void buildsConfigurationsFromInjectedEnvironment() {
-        Environment environment = Environment.of(fullValues());
+    void buildsModuleFromInjectedEnvironment() {
+        EnvironmentModule environment = EnvironmentModule.of(fullValues());
 
-        ProcessingResult<InfrastructureConfigurations> buildResult = new InfrastructureConfigurationsBuilder(environment).processing();
+        ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder(environment).processing();
 
         assertTrue(buildResult.getSuccess());
         assertNotNull(buildResult.getData());
@@ -48,9 +49,9 @@ public class InfrastructureConfigurationsBuilderTest {
     @Test
     void remoteServiceReportDoesNotMirrorRemoteConfig() {
         // regression: 1.4.0 passed hasRemoteConfigResult into the HAS_REMOTE_SERVICE_REPORT constructor parameter
-        Environment environment = Environment.of(fullValues());
+        EnvironmentModule environment = EnvironmentModule.of(fullValues());
 
-        ProcessingResult<InfrastructureConfigurations> buildResult = new InfrastructureConfigurationsBuilder(environment).processing();
+        ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder(environment).processing();
 
         assertTrue(buildResult.getSuccess());
         assertTrue(buildResult.getData().HAS_REMOTE_CONFIG);
@@ -59,12 +60,12 @@ public class InfrastructureConfigurationsBuilderTest {
     }
 
     @Test
-    void buildsConfigurationsFromRuntimeEnvironment() {
-        Environment previousEnvironment = ModuleManager.getEnvironment();
-        ModuleManager.setEnvironment(Environment.of(fullValues()));
+    void buildsModuleFromRuntimeEnvironment() {
+        LxEnvironmentInt previousEnvironment = ModuleManager.getEnvironment();
+        ModuleManager.setEnvironment(EnvironmentModule.of(fullValues()));
 
         try {
-            ProcessingResult<InfrastructureConfigurations> buildResult = new InfrastructureConfigurationsBuilder().processing();
+            ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder().processing();
 
             assertTrue(buildResult.getSuccess());
             assertNotNull(buildResult.getData());
@@ -77,9 +78,9 @@ public class InfrastructureConfigurationsBuilderTest {
 
     @Test
     void failsWhenVariablesAreMissing() {
-        Environment environment = Environment.of(new HashMap<String, String>());
+        EnvironmentModule environment = EnvironmentModule.of(new HashMap<String, String>());
 
-        ProcessingResult<InfrastructureConfigurations> buildResult = new InfrastructureConfigurationsBuilder(environment).processing();
+        ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder(environment).processing();
 
         assertFalse(buildResult.getSuccess());
     }

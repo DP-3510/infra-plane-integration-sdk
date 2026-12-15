@@ -13,12 +13,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import io.github.dp3510.core.interfaces.LxTerminalProgressControllerInt;
-import io.github.dp3510.core.interfaces.LxTerminalProgressInt;
-import io.github.dp3510.core.main.ModuleManager;
-import io.github.dp3510.core.secrets.SecretManager;
-import io.github.dp3510.core.tools.Environment;
-import io.github.dp3510.core.tools.debugging.LogOutput;
+import io.github.dp3510.core.interfaces.LxAppActivityInt;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.interfaces.LxLogSinkInt;
+import io.github.dp3510.core.interfaces.LxProgressControllerInt;
+import io.github.dp3510.core.interfaces.LxProgressSessionInt;
+import io.github.dp3510.core.interfaces.LxStoppableInt;
+import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.tools.debugging.LogOutputModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 import io.github.dp3510.core.tools.progress.TerminalProgressMode;
@@ -29,22 +33,23 @@ import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 public class L1AppStarterTest {
 
-    private static final String INFRASTRUCTURE_CONFIGURATIONS_KEY = "infrastructure-configurations";
+    private static final String INFRASTRUCTURE_MODULE_KEY = "infrastructure-module";
     private static final String INFRA_PLANE_RESPONSE_PARSER_KEY = "infra-plane-response-parser";
     private static final String INFRA_PLANE_ADAPTER_KEY = "infra-plane-adapter";
 
     private RecordingProgressController progressController;
     private final StringBuilder capturedLog = new StringBuilder();
 
-    private Environment previousEnvironment;
+    private LxEnvironmentInt previousEnvironment;
     private HttpClient previousCustomHttpClient;
     private HttpClient previousDefaultHttpClient;
     private HttpClient previousTrustEveryOneHttpClient;
-    private LxTerminalProgressControllerInt previousProgressController;
+    private LxProgressControllerInt previousProgressController;
+    private final Map<Class<?>, Object> previousTypedModules = new HashMap<>();
     private final Map<String, Object> previousAdditionalModules = new HashMap<>();
     private final Map<String, char[]> previousSecrets = new HashMap<>();
 
-    private static class RecordingProgress implements LxTerminalProgressInt {
+    private static class RecordingProgress implements LxProgressSessionInt {
 
         private final String progressName;
         private final TerminalProgressMode mode;
@@ -185,13 +190,13 @@ public class L1AppStarterTest {
         }
     }
 
-    private static class RecordingProgressController implements LxTerminalProgressControllerInt {
+    private static class RecordingProgressController implements LxProgressControllerInt {
 
         private final List<RecordingProgress> sessions = new ArrayList<>();
         private RecordingProgress activeProgress;
 
         @Override
-        public ProcessingResult<LxTerminalProgressInt> startProgress(
+        public ProcessingResult<LxProgressSessionInt> startProgress(
             String progressName
         ) {
             RecordingProgress progress = new RecordingProgress(progressName, TerminalProgressMode.PERCENT, 0);
@@ -201,7 +206,7 @@ public class L1AppStarterTest {
         }
 
         @Override
-        public ProcessingResult<LxTerminalProgressInt> startProgress(
+        public ProcessingResult<LxProgressSessionInt> startProgress(
             String progressName,
             String progressDescription
         ) {
@@ -209,7 +214,7 @@ public class L1AppStarterTest {
         }
 
         @Override
-        public ProcessingResult<LxTerminalProgressInt> startStepProgress(
+        public ProcessingResult<LxProgressSessionInt> startStepProgress(
             String progressName,
             long totalSteps
         ) {
@@ -220,7 +225,7 @@ public class L1AppStarterTest {
         }
 
         @Override
-        public ProcessingResult<LxTerminalProgressInt> startStepProgress(
+        public ProcessingResult<LxProgressSessionInt> startStepProgress(
             String progressName,
             long totalSteps,
             String progressDescription
@@ -229,20 +234,20 @@ public class L1AppStarterTest {
         }
 
         @Override
-        public ProcessingResult<LxTerminalProgressInt> startProgress(
+        public ProcessingResult<LxProgressSessionInt> startProgress(
             String progressName,
             String progressDescription,
-            LxTerminalProgressInt parentProgress
+            LxProgressSessionInt parentProgress
         ) {
             return startProgress(progressName, progressDescription);
         }
 
         @Override
-        public ProcessingResult<LxTerminalProgressInt> startStepProgress(
+        public ProcessingResult<LxProgressSessionInt> startStepProgress(
             String progressName,
             long totalSteps,
             String progressDescription,
-            LxTerminalProgressInt parentProgress
+            LxProgressSessionInt parentProgress
         ) {
             return startStepProgress(progressName, totalSteps, progressDescription);
         }
@@ -301,7 +306,7 @@ public class L1AppStarterTest {
         this.progressController = new RecordingProgressController();
         ModuleManager.setTerminalProgressController(this.progressController);
 
-        LogOutput.setSink(new LogOutput.Sink() {
+        LogOutputModule.getInstance().setSink(new LxLogSinkInt() {
             @Override
             public void print(
                 String output,
@@ -314,7 +319,7 @@ public class L1AppStarterTest {
 
     @AfterEach
     void tearDown() {
-        LogOutput.resetSink();
+        LogOutputModule.getInstance().resetSink();
         restoreSharedState();
     }
 
@@ -325,14 +330,27 @@ public class L1AppStarterTest {
         this.previousTrustEveryOneHttpClient = ModuleManager.getTrustEveryOneHttpClient();
         this.previousProgressController = ModuleManager.getTerminalProgressController();
 
+        snapshotTypedModules();
         snapshotAdditionalModules();
         snapshotSecrets();
+    }
+
+    private void snapshotTypedModules() {
+        this.previousTypedModules.clear();
+
+        Set<Class<?>> moduleTypes = ModuleManager.getTypedModuleTypes();
+        List<Class<?>> moduleTypeList = new ArrayList<>(moduleTypes);
+
+        for (int i = 0; i < moduleTypeList.size(); i++) {
+            Class<?> moduleType = moduleTypeList.get(i);
+            this.previousTypedModules.put(moduleType, ModuleManager.getModule(moduleType));
+        }
     }
 
     private void snapshotAdditionalModules() {
         this.previousAdditionalModules.clear();
 
-        snapshotAdditionalModule(INFRASTRUCTURE_CONFIGURATIONS_KEY);
+        snapshotAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
         snapshotAdditionalModule(INFRA_PLANE_RESPONSE_PARSER_KEY);
         snapshotAdditionalModule(INFRA_PLANE_ADAPTER_KEY);
     }
@@ -349,7 +367,7 @@ public class L1AppStarterTest {
     private void snapshotSecrets() {
         this.previousSecrets.clear();
 
-        SecretManager secretManager = ModuleManager.getSecretManager();
+        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
 
         if (secretManager == null)
             return;
@@ -359,12 +377,17 @@ public class L1AppStarterTest {
 
         for (int i = 0; i < keyList.size(); i++) {
             String key = keyList.get(i);
-            this.previousSecrets.put(key, secretManager.get(key));
+            ProcessingResult<char[]> secretResult = secretManager.get(key);
+
+            if (secretResult.getSuccess() && secretResult.getData() != null)
+                this.previousSecrets.put(key, secretResult.getData());
         }
     }
 
     private void restoreSharedState() {
+        stopAppActivityWatchdog();
         cleanupSharedState();
+        restoreTypedModules();
         restoreAdditionalModules();
         restoreSecrets();
 
@@ -373,6 +396,52 @@ public class L1AppStarterTest {
         ModuleManager.setDefaultHttpClient(this.previousDefaultHttpClient);
         ModuleManager.setTrustEveryOneHttpClient(this.previousTrustEveryOneHttpClient);
         ModuleManager.setTerminalProgressController(this.previousProgressController);
+    }
+
+    private void restoreTypedModules() {
+        // drop typed modules registered while the test ran
+        Set<Class<?>> currentTypes = ModuleManager.getTypedModuleTypes();
+        List<Class<?>> addedTypes = new ArrayList<>();
+
+        for (Class<?> moduleType : currentTypes) {
+            if (!this.previousTypedModules.containsKey(moduleType))
+                addedTypes.add(moduleType);
+        }
+
+        for (int i = 0; i < addedTypes.size(); i++)
+            ModuleManager.removeModule(addedTypes.get(i));
+
+        // restore the previous typed module instances; storeModule removes
+        // the entry when the previous module was absent
+        List<Map.Entry<Class<?>, Object>> entries = new ArrayList<>(this.previousTypedModules.entrySet());
+
+        for (int i = 0; i < entries.size(); i++) {
+            Map.Entry<Class<?>, Object> entry = entries.get(i);
+            Class<?> moduleType = entry.getKey();
+            Object previousModule = entry.getValue();
+
+            if (ModuleManager.getModule(moduleType) == previousModule)
+                continue;
+
+            restoreTypedModule(moduleType, previousModule);
+        }
+    }
+
+    private <T> void restoreTypedModule(
+        Class<T> moduleType,
+        Object module
+    ) {
+        ModuleManager.getModuleRegistry().storeModule(moduleType, moduleType.cast(module));
+    }
+
+    private void stopAppActivityWatchdog() {
+        if (!ModuleManager.existModule(LxAppActivityInt.class))
+            return;
+
+        LxAppActivityInt appActivity = ModuleManager.getModule(LxAppActivityInt.class);
+
+        if (appActivity instanceof LxStoppableInt)
+            ((LxStoppableInt) appActivity).stop();
     }
 
     private void restoreAdditionalModules() {
@@ -385,7 +454,7 @@ public class L1AppStarterTest {
     }
 
     private void restoreSecrets() {
-        SecretManager secretManager = ModuleManager.getSecretManager();
+        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
 
         if (secretManager == null)
             return;
@@ -401,11 +470,11 @@ public class L1AppStarterTest {
     }
 
     private void cleanupSharedState() {
-        ModuleManager.removeAdditionalModule(INFRASTRUCTURE_CONFIGURATIONS_KEY);
+        ModuleManager.removeAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
         ModuleManager.removeAdditionalModule(INFRA_PLANE_RESPONSE_PARSER_KEY);
         ModuleManager.removeAdditionalModule(INFRA_PLANE_ADAPTER_KEY);
 
-        SecretManager secretManager = ModuleManager.getSecretManager();
+        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
 
         if (secretManager != null)
             secretManager.clear();
@@ -413,11 +482,11 @@ public class L1AppStarterTest {
 
     private Map<String, String> baseEnvironmentValues() {
         Map<String, String> values = new HashMap<>();
-        values.put("CORE_AUTO_START", "true");
-        values.put("APP_NAME", "test-app");
-        values.put("IS_APP_ACTIVE", "false");
+        values.put("MAIN_MODULE_CORE_AUTO_START", "true");
+        values.put("MAIN_MODULE_APP_NAME", "test-app");
+        values.put("MAIN_MODULE_IS_APP_ACTIVE", "false");
         values.put("FILE_LOGGING_ENABLED", "false");
-        values.put("INFO_OUT_PUT", "true");
+        values.put("DEBUGGING_MODULE_INFO_OUT_PUT", "true");
         values.put("SSL_ENABLED", "false");
         values.put("VAULT_USE", "false");
         values.put("IS_SERVICE", "true");
@@ -436,10 +505,10 @@ public class L1AppStarterTest {
         return values;
     }
 
-    private Environment environmentWith(
+    private EnvironmentModule environmentWith(
         Map<String, String> values
     ) {
-        return Environment.of(values);
+        return EnvironmentModule.of(values);
     }
 
     @Test
@@ -454,7 +523,7 @@ public class L1AppStarterTest {
     @Test
     void autoStartDisabledReturnsSuccessAfterFirstStep() {
         Map<String, String> values = baseEnvironmentValues();
-        values.put("CORE_AUTO_START", "false");
+        values.put("MAIN_MODULE_CORE_AUTO_START", "false");
 
         L1AppStarter starter = new L1AppStarter(environmentWith(values));
         ProcessingResult<Boolean> result = starter.processingWithResult();

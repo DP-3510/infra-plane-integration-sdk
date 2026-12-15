@@ -3,18 +3,51 @@ package io.github.dp3510.infra_plane_integration_sdk;
 import java.util.HashMap;
 import java.util.Map;
 // mvn
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import io.github.dp3510.core.main.ModuleManager;
-import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.tools.EnvironmentModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.builders.L1ModuleBuilderController;
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 import io.github.dp3510.infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
 
 public class L1ModuleBuilderControllerTest {
+
+    private static final String INFRASTRUCTURE_MODULE_KEY = "infrastructure-module";
+    private static final String INFRA_PLANE_RESPONSE_PARSER_KEY = "infra-plane-response-parser";
+
+    private boolean infrastructureModuleExisted;
+    private Object previousInfrastructureModule;
+    private boolean responseParserExisted;
+    private Object previousResponseParser;
+
+    @AfterEach
+    void tearDown() {
+        restoreAdditionalModule(INFRASTRUCTURE_MODULE_KEY, this.infrastructureModuleExisted, this.previousInfrastructureModule);
+        restoreAdditionalModule(INFRA_PLANE_RESPONSE_PARSER_KEY, this.responseParserExisted, this.previousResponseParser);
+    }
+
+    private void snapshotAdditionalModules() {
+        this.infrastructureModuleExisted = ModuleManager.existAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
+        this.previousInfrastructureModule = ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
+        this.responseParserExisted = ModuleManager.existAdditionalModules(INFRA_PLANE_RESPONSE_PARSER_KEY);
+        this.previousResponseParser = ModuleManager.getAdditionalModules(INFRA_PLANE_RESPONSE_PARSER_KEY);
+    }
+
+    private void restoreAdditionalModule(
+        String key,
+        boolean existed,
+        Object previousModule
+    ) {
+        if (existed)
+            ModuleManager.replaceAdditionalModule(key, previousModule);
+        else
+            ModuleManager.removeAdditionalModule(key);
+    }
 
     private Map<String, String> fullValues() {
         HashMap<String, String> values = new HashMap<>();
@@ -35,17 +68,21 @@ public class L1ModuleBuilderControllerTest {
     }
 
     @Test
-    void buildsAdditionalConfigModulesIntoModuleManager() {
-        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(Environment.of(fullValues())).buildAdditionalConfigModules();
+    void buildsAdditionalModulesIntoModuleManager() {
+        snapshotAdditionalModules();
+
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(fullValues())).buildAdditionalModules();
 
         assertTrue(buildResult.getSuccess());
-        assertTrue(ModuleManager.getAdditionalModules("infrastructure-configurations") instanceof InfrastructureConfigurations);
-        assertTrue(ModuleManager.getAdditionalModules("infra-plane-response-parser") instanceof ResponseHandler);
+        assertTrue(ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY) instanceof InfrastructureModule);
+        assertTrue(ModuleManager.getAdditionalModules(INFRA_PLANE_RESPONSE_PARSER_KEY) instanceof ResponseHandler);
     }
 
     @Test
     void failsWhenEnvironmentVariablesAreMissing() {
-        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(Environment.of(new HashMap<String, String>())).buildAdditionalConfigModules();
+        snapshotAdditionalModules();
+
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(new HashMap<String, String>())).buildAdditionalModules();
 
         assertFalse(buildResult.getSuccess());
     }
