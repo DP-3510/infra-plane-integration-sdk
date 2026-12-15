@@ -31,7 +31,7 @@ export REMOTE_CONFIG_NAME=my-app-config
 | Class | Method |
 |-------|--------|
 | `InfrastructureConfigurationsBuilder` | `tryToLoad()` — via `Parse` |
-| `InfrastructureStatusCommand` | displays in `$ infrastructure-stats` |
+| `InfrastructureStatusCommand` | displays in `$ infra-stats` |
 
 ## Stored in
 

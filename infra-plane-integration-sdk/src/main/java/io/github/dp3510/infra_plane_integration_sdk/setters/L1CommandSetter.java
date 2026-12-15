@@ -46,14 +46,10 @@ public class L1CommandSetter {
 
     private void setStatusCommands(Terminal terminal) {
         terminal.replaceCommand("$ all-stats", new L1AllCommandStatus());
-        terminal.placeCommand("$ infrastructure-stats", new InfrastructureStatusCommand());
-        // hidden alias of $ infrastructure-stats, kept for backward compatibility
-        terminal.placeCommand("$ infr-stats", new InfrastructureStatusCommand());
+        terminal.placeCommand("$ infra-stats", new InfrastructureStatusCommand());
     }
 
     private void setConfigurationsAndSecretsManagmentCommands(Terminal terminal) {
-        terminal.placeCommand("$ load-infrastructure-secrets", new LoadInfrastructureSecretsCommand());
-        // hidden alias of $ load-infrastructure-secrets, kept for backward compatibility
-        terminal.placeCommand("$ load-infr-secrets", new LoadInfrastructureSecretsCommand());
+        terminal.placeCommand("$ ld-infr-sec", new LoadInfrastructureSecretsCommand());
     }
 }

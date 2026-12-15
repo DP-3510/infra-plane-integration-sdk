@@ -154,8 +154,8 @@ Operational code should use the SDK request builders/adapters instead of hand-bu
 The SDK registers L1 commands on top of core terminal commands:
 
 ```text
-$ infrastructure-stats
-$ load-infrastructure-secrets
+$ infra-stats
+$ ld-infr-sec
 $ all-stats
 ```
 

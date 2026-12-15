@@ -13,7 +13,7 @@ Both environment loaders extend `BaseSecretsEnvLoader`, which owns the shared va
 lookup and the exception wrapper; each loader keeps only its skip rule and `tryToLoad`.
 `InfrastructureSecretsEnvLoader` is skipped while Vault usage is enabled, and
 `VaultSecretsEnvLoader` is skipped while it is disabled or the configurations module is
-missing. `InfrastructureSecretsEnvLoader` (called by `$ load-infrastructure-secrets` together
+missing. `InfrastructureSecretsEnvLoader` (called by `$ ld-infr-sec` together
 with the two above) reads both keys directly from env when
 `IS_CONNECTED_TO_INFRASTRUCTURE=true`. Every loader checks its preconditions and returns with
 a `SECURITY` warning when they are missing.

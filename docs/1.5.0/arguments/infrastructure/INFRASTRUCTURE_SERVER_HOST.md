@@ -31,7 +31,7 @@ export INFRASTRUCTURE_SERVER_HOST=infra-plane.internal
 | Class | Method |
 |-------|--------|
 | `InfrastructureConfigurationsBuilder` | `tryToLoad()` — via `Parse` |
-| `InfrastructureStatusCommand` | displays in `$ infrastructure-stats` |
+| `InfrastructureStatusCommand` | displays in `$ infra-stats` |
 
 ## Stored in
 

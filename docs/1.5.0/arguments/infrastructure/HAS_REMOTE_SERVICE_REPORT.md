@@ -31,7 +31,7 @@ export HAS_REMOTE_SERVICE_REPORT=false
 | Class | Method |
 |-------|--------|
 | `InfrastructureConfigurationsBuilder` | `tryToLoad()` — via `Parse` |
-| `InfrastructureStatusCommand` | displays in `$ infrastructure-stats` |
+| `InfrastructureStatusCommand` | displays in `$ infra-stats` |
 
 ## Stored in
 

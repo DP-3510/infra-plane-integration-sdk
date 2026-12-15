@@ -12,7 +12,7 @@ same pattern as core's configurations (final fields, no-arg defaults, `ARE_SET`)
 | `HAS_REMOTE_SERVICE_REPORT`, `REMOTE_SERVICE_REPORT_NAME` | remote service report document ownership |
 
 Stored as the additional module `"infrastructure-configurations"` and printed by
-`$ infrastructure-stats`.
+`$ infra-stats`.
 
 Known bug: the builder passes `HAS_REMOTE_CONFIG` into `HAS_REMOTE_SERVICE_REPORT` — see
 [known-issues](../known-issues.md).

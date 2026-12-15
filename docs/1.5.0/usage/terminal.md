@@ -4,8 +4,8 @@
 
 | Command | Purpose |
 |---------|---------|
-| `$ infrastructure-stats` | Show infrastructure configuration and colored module integration statuses |
-| `$ load-infrastructure-secrets` | Reload infrastructure secrets according to environment/Vault configuration |
+| `$ infra-stats` | Show infrastructure configuration and colored module integration statuses |
+| `$ ld-infr-sec` | Reload infrastructure secrets according to environment/Vault configuration |
 | `$ all-stats` | Show core status sections plus infrastructure status |
 
 ## Output format

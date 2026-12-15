@@ -15,12 +15,12 @@ were registered and `false` when registration was skipped.
 | Group method | Commands |
 |--------------|----------|
 | `setMainCommands` | replaces `$ help` with `L1HelpCommand` |
-| `setStatusCommands` | replaces `$ all-stats` with `L1AllCommandStatus`, places `$ infrastructure-stats` |
-| `setConfigurationsAndSecretsManagmentCommands` | places `$ load-infrastructure-secrets` |
+| `setStatusCommands` | replaces `$ all-stats` with `L1AllCommandStatus`, places `$ infra-stats` |
+| `setConfigurationsAndSecretsManagmentCommands` | places `$ ld-infr-sec` |
 
 `L1HelpCommand` prints core's grouped help (fetched from core's `HelpCommand`) followed by the
 SDK's own grouped section. `L1AllCommandStatus` chains core's `$ all-stats` with
-`$ infrastructure-stats`.
+`$ infra-stats`.
 
 A `null` terminal returns a `WARNING` result — `"Terminal module is null. L1 terminal command
 registration was skipped."` — with `false` data, so the setter is safe to call before
