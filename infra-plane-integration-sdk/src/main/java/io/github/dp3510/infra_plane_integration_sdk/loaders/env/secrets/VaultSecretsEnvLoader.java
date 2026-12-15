@@ -4,12 +4,12 @@ package io.github.dp3510.infra_plane_integration_sdk.loaders.env.secrets;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.tools.Environment;
-import io.github.dp3510.core.secrets.SecretManager;
-import io.github.dp3510.core.configs.VaultConfigurations;
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.modules.VaultModule;
+import io.github.dp3510.core.core.ModuleManager;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
 public class VaultSecretsEnvLoader extends BaseSecretsEnvLoader {
 
@@ -19,7 +19,7 @@ public class VaultSecretsEnvLoader extends BaseSecretsEnvLoader {
     }
 
     public VaultSecretsEnvLoader(
-        Environment environment
+        LxEnvironmentInt environment
     ) {
         super(environment);
     }
@@ -27,9 +27,9 @@ public class VaultSecretsEnvLoader extends BaseSecretsEnvLoader {
     // VALIDATORS
     @Override
     protected boolean isLoadingSkippedByVault(
-        VaultConfigurations vaultConfigurations
+        VaultModule vaultModule
     ) {
-        return vaultConfigurations == null || !vaultConfigurations.VAULT_USE;
+        return vaultModule == null || !vaultModule.VAULT_USE;
     }
 
     // TOOLS
@@ -45,11 +45,14 @@ public class VaultSecretsEnvLoader extends BaseSecretsEnvLoader {
 
     @Override
     protected ProcessingResult<Boolean> tryToLoad() {
-        SecretManager secretsManager = ModuleManager.getSecretManager();
+        LxSecretStoreInt secretsManager = ModuleManager.getSecretManager();
 
-        InfrastructureConfigurations infrastructureConfigurations = fetchInfrastructureConfigurations();
+        if (secretsManager == null)
+            return ProcessingResult.error(LogStatus.SECURITY, "Cannot load vault secrets cause, secret manager is null.");
 
-        if (infrastructureConfigurations == null || !infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE)
+        InfrastructureModule infrastructureModule = fetchInfrastructureModule();
+
+        if (infrastructureModule == null || !infrastructureModule.IS_CONNECTED_TO_INFRASTRUCTURE)
             return ProcessingResult.error(LogStatus.SECURITY, "Cannot load vault secrets cause, this application is not signed as connected to infrastructure.");
 
         ProcessingResult<char[]> vaultInfrSecretPathResult = environment.parseCharArray("INFR_VAULT_SECRET_PATH");
@@ -58,8 +61,15 @@ public class VaultSecretsEnvLoader extends BaseSecretsEnvLoader {
         if (!vaultInfrSecretPathResult.getSuccess() || !vaultInfrSecretTokenResult.getSuccess())
             return ProcessingResult.error(LogStatus.ERROR, "Failed load INFR_VAULT_SECRETS.");
 
-        secretsManager.put("INFR_VAULT_SECRET_PATH", vaultInfrSecretPathResult.getData());
-        secretsManager.put("INFR_VAULT_SECRET_TOKEN", vaultInfrSecretTokenResult.getData());
+        ProcessingResult<Boolean> putSecretPathResult = secretsManager.put("INFR_VAULT_SECRET_PATH", vaultInfrSecretPathResult.getData());
+
+        if (putSecretPathResult == null || !putSecretPathResult.getSuccess())
+            return ProcessingResult.error(LogStatus.SECURITY, "Cannot put secret [INFR_VAULT_SECRET_PATH] into secret manager.");
+
+        ProcessingResult<Boolean> putSecretTokenResult = secretsManager.put("INFR_VAULT_SECRET_TOKEN", vaultInfrSecretTokenResult.getData());
+
+        if (putSecretTokenResult == null || !putSecretTokenResult.getSuccess())
+            return ProcessingResult.error(LogStatus.SECURITY, "Cannot put secret [INFR_VAULT_SECRET_TOKEN] into secret manager.");
 
         return ProcessingResult.success(LogStatus.INFO, "Vault secrets were loaded from environment.", true);
     }

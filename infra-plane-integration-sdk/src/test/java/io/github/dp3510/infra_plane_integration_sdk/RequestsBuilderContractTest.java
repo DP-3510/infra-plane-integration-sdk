@@ -7,20 +7,22 @@ import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import io.github.dp3510.core.configs.MainConfigurations;
-import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.modules.MainModule;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.secrets.SecretManagerModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
+import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.EndPointConfigurations;
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.EndPointModule;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders.AdditionlRequestsBuilder;
 import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders.AnyDataRequestsBuilder;
 import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders.OwnedEntitesRequestsBuilder;
 
 public class RequestsBuilderContractTest {
 
-    private InfrastructureConfigurations infrastructureConfigurations() {
-        return new InfrastructureConfigurations(
+    private InfrastructureModule infrastructureModule() {
+        return new InfrastructureModule(
             true,
             false,
             true,
@@ -35,8 +37,8 @@ public class RequestsBuilderContractTest {
         );
     }
 
-    private SecretManager secretManager() {
-        SecretManager secretManager = new SecretManager();
+    private LxSecretStoreInt secretManager() {
+        LxSecretStoreInt secretManager = new SecretManagerModule();
         secretManager.put("APP_AUTH_CLEAR_KEY", "test-clear-key".toCharArray());
         return secretManager;
     }
@@ -48,8 +50,8 @@ public class RequestsBuilderContractTest {
         JsonNode document = mapper.createObjectNode().put("test", "value");
 
         AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -57,7 +59,7 @@ public class RequestsBuilderContractTest {
 
         assertTrue(requestResult.getSuccess());
         assertEquals("PUT", requestResult.getData().method());
-        assertTrue(requestResult.getData().uri().toString().contains(EndPointConfigurations.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT));
+        assertTrue(requestResult.getData().uri().toString().contains(EndPointModule.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT));
     }
 
     @Test
@@ -66,8 +68,8 @@ public class RequestsBuilderContractTest {
         JsonNode document = mapper.createObjectNode().put("test", "value");
 
         AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -81,8 +83,8 @@ public class RequestsBuilderContractTest {
     void approveAccessToEndPointSendsTokenHeadersInCorrectOrder() {
         // regression: 1.4.0 sent Token-Owner and Id swapped, making authorization impossible
         AdditionlRequestsBuilder builder = new AdditionlRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -103,8 +105,8 @@ public class RequestsBuilderContractTest {
         JsonNode id = mapper.readTree("\"doc-id\"");
 
         AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -120,8 +122,8 @@ public class RequestsBuilderContractTest {
     @Test
     void approveAccessEndPointParamIsUrlEncoded() {
         AdditionlRequestsBuilder builder = new AdditionlRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -136,8 +138,8 @@ public class RequestsBuilderContractTest {
     void nullBodyReturnsErrorResultInsteadOfThrowing() {
         // regression: request build failures must return ProcessingResult.error, not throw
         OwnedEntitesRequestsBuilder builder = new OwnedEntitesRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -150,8 +152,8 @@ public class RequestsBuilderContractTest {
     void nullTokenHeaderReturnsErrorResultInsteadOfThrowing() {
         // regression: header building happens inside the same try/catch as before the refactor
         AdditionlRequestsBuilder builder = new AdditionlRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -164,8 +166,8 @@ public class RequestsBuilderContractTest {
     void nullJsonNodeIdReturnsErrorResultInsteadOfThrowing() {
         // regression: eager argument evaluation (id.asString()) must stay inside try/catch
         AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 
@@ -177,7 +179,7 @@ public class RequestsBuilderContractTest {
     @Test
     void nullJsonNodeContentReturnsErrorResultInsteadOfThrowing() {
         // regression: eager argument evaluation (content.toString()) must stay inside try/catch
-        InfrastructureConfigurations configurations = new InfrastructureConfigurations(
+        InfrastructureModule infrastructureModule = new InfrastructureModule(
             true,
             false,
             true,
@@ -192,8 +194,8 @@ public class RequestsBuilderContractTest {
         );
 
         OwnedEntitesRequestsBuilder builder = new OwnedEntitesRequestsBuilder(
-            new MainConfigurations(),
-            configurations,
+            new MainModule(),
+            infrastructureModule,
             secretManager()
         );
 
@@ -203,10 +205,29 @@ public class RequestsBuilderContractTest {
     }
 
     @Test
+    void missingClearKeyPropagatesSecurityLogStatus() {
+        // regression: builder failures were flattened to ERROR, hiding the
+        // SECURITY status of a missing APP_AUTH_CLEAR_KEY secret
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode id = mapper.readTree("\"doc-id\"");
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            new SecretManagerModule()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.fetchById(id, "test-db", "test-collection");
+
+        assertFalse(requestResult.getSuccess());
+        assertEquals(LogStatus.SECURITY, requestResult.getLogStatus());
+    }
+
+    @Test
     void ownedEntityIdParamIsUrlEncoded() {
         OwnedEntitesRequestsBuilder builder = new OwnedEntitesRequestsBuilder(
-            new MainConfigurations(),
-            infrastructureConfigurations(),
+            new MainModule(),
+            infrastructureModule(),
             secretManager()
         );
 

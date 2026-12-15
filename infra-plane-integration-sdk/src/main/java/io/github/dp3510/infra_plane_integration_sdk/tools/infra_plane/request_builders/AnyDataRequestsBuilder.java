@@ -4,25 +4,25 @@ import java.net.http.HttpRequest;
 // mvn
 import tools.jackson.databind.JsonNode;
 // core
-import io.github.dp3510.core.configs.MainConfigurations;
-import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.modules.MainModule;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.EndPointConfigurations;
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.EndPointModule;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
 public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
     // CONSTRUCTORS
     public AnyDataRequestsBuilder(
-        MainConfigurations mainConfigurations,
-        InfrastructureConfigurations infrastructureConfigurations,
-        SecretManager secretManager
+        MainModule mainModule,
+        InfrastructureModule infrastructureModule,
+        LxSecretStoreInt secretManager
     ) {
         super(
-            mainConfigurations,
-            infrastructureConfigurations,
+            mainModule,
+            infrastructureModule,
             secretManager
         );
     }
@@ -36,9 +36,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_EXIST_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_EXIST_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -59,9 +59,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_EXIST_MANY_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_EXIST_MANY_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -82,9 +82,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_FETCH_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_FETCH_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -105,9 +105,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_FETCH_MANY_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_FETCH_MANY_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -128,9 +128,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_PLACE_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_PLACE_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -151,9 +151,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_PLACE_MANY_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_PLACE_MANY_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -174,9 +174,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_REPLACE_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_REPLACE_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -197,9 +197,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_REPLACE_MANY_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -220,9 +220,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_REMOVE_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_REMOVE_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );
@@ -243,9 +243,9 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
 
         try {
             uri = buildServerUrl(
-                EndPointConfigurations.ROOT_END_POINT +
-                EndPointConfigurations.UNIVERSAL_ROOT_ENDPOINT +
-                EndPointConfigurations.UNIVERSAL_REMOVE_MANY_BY_ID_END_POINT +
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_REMOVE_MANY_BY_ID_END_POINT +
                 "?dataBaseName=" + encodeQueryParam(dataBaseName) +
                 "&collectionName=" + encodeQueryParam(collectionName)
             );

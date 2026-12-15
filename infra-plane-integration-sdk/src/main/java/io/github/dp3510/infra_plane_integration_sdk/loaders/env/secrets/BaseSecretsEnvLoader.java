@@ -4,20 +4,20 @@ package io.github.dp3510.infra_plane_integration_sdk.loaders.env.secrets;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.tools.Environment;
-import io.github.dp3510.core.configs.VaultConfigurations;
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.modules.VaultModule;
+import io.github.dp3510.core.core.ModuleManager;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
 public abstract class BaseSecretsEnvLoader {
 
     // VARIABLES
-    protected final Environment environment;
+    protected final LxEnvironmentInt environment;
 
     // CONSTRUCTORS
     protected BaseSecretsEnvLoader(
-        Environment environment
+        LxEnvironmentInt environment
     ) {
         this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
@@ -25,9 +25,9 @@ public abstract class BaseSecretsEnvLoader {
     // OTHER
     public ProcessingResult<Boolean> processing() {
         try {
-            VaultConfigurations vaultConfigurations = ModuleManager.getVaultConfigurations();
+            VaultModule vaultModule = ModuleManager.getVaultModule();
 
-            if (isLoadingSkippedByVault(vaultConfigurations))
+            if (isLoadingSkippedByVault(vaultModule))
                 return ProcessingResult.success(LogStatus.INFO, getVaultSkipMessage(), true);
 
             return tryToLoad();
@@ -39,7 +39,7 @@ public abstract class BaseSecretsEnvLoader {
 
     // VALIDATORS
     protected abstract boolean isLoadingSkippedByVault(
-        VaultConfigurations vaultConfigurations
+        VaultModule vaultModule
     );
 
     // TOOLS
@@ -49,7 +49,7 @@ public abstract class BaseSecretsEnvLoader {
 
     protected abstract ProcessingResult<Boolean> tryToLoad();
 
-    protected InfrastructureConfigurations fetchInfrastructureConfigurations() {
-        return (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+    protected InfrastructureModule fetchInfrastructureModule() {
+        return (InfrastructureModule) ModuleManager.getAdditionalModules("infrastructure-module");
     }
 }

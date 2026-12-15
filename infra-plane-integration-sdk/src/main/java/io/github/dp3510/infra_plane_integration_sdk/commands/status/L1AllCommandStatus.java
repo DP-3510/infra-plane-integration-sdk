@@ -9,6 +9,7 @@ import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 
 public class L1AllCommandStatus implements LxNonInteractiveCommandInt {
+    @Override
     public void processing() {
         try {
             new AllStatusCommand().processing();

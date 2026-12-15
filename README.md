@@ -10,8 +10,8 @@ so L2 services can focus on domain logic instead of rewriting integration plumbi
 Historically, version `1.4.5` migrated the SDK onto core `1.4.5` and its modern API and fixed every
 then-known server-contract bug in the request builders.
 
-The current SDK development artifact is `1.5.1-beta-01-SNAPSHOT`. It is fully migrated onto the
-current core line: the POM declares `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT`, all sources
+The current SDK development artifact is `2.0.0-beta-01-SNAPSHOT`. It is fully migrated onto the
+current core line: the POM declares `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT`, all sources
 import `io.github.dp3510.core.*`, and the SDK uses the Spring Boot `4.2.0` BOM with Jackson 3
 `tools.jackson.core:jackson-databind` and Boot-managed JUnit.
 
@@ -22,7 +22,7 @@ the SDK's public signatures (`InfraPlaneAdapter`, the request builders, `Request
 Jackson 3 `ObjectMapper`.
 
 L1 bootstrap now reports progress through core's terminal progress module: `L1AppStarter` runs
-the six-step `l1-bootstrap` session via `TerminalProgressRunner` after the core layer finishes,
+the six-step `l1-bootstrap` session via `TerminalProgressRunnerModule` after the core layer finishes,
 so core (L0) and L1 progress never overlap. `processing()` remains `void` for compatibility, while
 the new `processingWithResult()` methods return `ProcessingResult<Boolean>` so callers can inspect
 the real bootstrap outcome. When the terminal is absent (non-interactive or not initialized),
@@ -31,8 +31,8 @@ command registration is warning-skipped instead of failing.
 ## Historical notes: what was new in 1.4.5
 
 - Migrated onto core's modern API: result-returning bootstrap,
-  `io.github.dp3510.core.tools.Environment` injection, corrected
-  `VaultServerAdapter`, and status-returning singular module registration.
+  `LxEnvironmentInt`/`EnvironmentModule` injection, corrected
+  `VaultServerAdapterModule`, and status-returning singular module registration.
 - Core bootstrap failures now stop the L1 layer instead of being silently ignored.
 - Configuration and secrets can be injected through `Environment`, so tests and upper layers
   are not forced to mutate process environment variables.
@@ -56,18 +56,30 @@ command registration is warning-skipped instead of failing.
 - `ResponseHandler` no longer fabricates `Throwable("null")` stack traces.
 
 The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
-[docs/1.5.0/known-issues.md](docs/1.5.0/known-issues.md).
+[docs/2.0.0/known-issues.md](docs/2.0.0/known-issues.md).
 
-## What is new in 1.5.0
+## What is new in 2.0.0
+
+- Migrated to core `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT`: module-orientation
+  contracts (`Module`-suffixed modules, `Lx*Int` role interfaces, typed `ModuleManager`
+  accessors), the `tools/network/` request sender and the Spring Boot `4.2.0` BOM.
+- SDK-internal `configs/` terminology renamed to `modules/` end-to-end:
+  `InfrastructureModule`, `EndPointModule`, `InfrastructureModuleBuilder`, the
+  `"infrastructure-module"` additional-module key and the `modules_secrets_management`
+  command group — mirroring core's configs→modules rename.
+- L1 terminal commands follow the `infr` scope code; the command registry lives in
+  [docs/2.0.0/terminal/](docs/2.0.0/terminal/README.md).
+
+## Historical notes: what was new in 1.5.0
 
 - No-argument environment consumers use the L0 runtime environment from `ModuleManager`, so values
   edited through `$ edit-env` are observed by secret reload operations.
 - L1 help and status commands are non-interactive terminal modules and remain available while an
   L0 command is active.
 
-## What is new in 1.5.1
+## Historical notes: what was new in 1.5.1
 
-- Migrated to current core `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` and the
+- Migrated to then-current core `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` and the
   `io.github.dp3510.core.*` packages; the legacy `DP-3510-frameworks:core` artifact is no longer
   supported.
 - Migrated to Jackson 3 (`tools.jackson.core:jackson-databind`); all `JsonNode`/`ObjectMapper`
@@ -85,7 +97,7 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
 
 - Java 21
 - Maven 3.8+ for building from source
-- Core dependency: `io.github.dp-3510:core:1.5.1-beta-01-SNAPSHOT` (installed locally until the
+- Core dependency: `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT` (installed locally until the
   artifacts are published)
 
 ## Build and test
@@ -103,7 +115,7 @@ The build treats compiler warnings as errors, runs JUnit tests, and produces a J
 The usage examples below use the migrated `io.github.dp3510.core.*` imports.
 
 ```java
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 ModuleManager.initTerminal();
@@ -114,7 +126,7 @@ ModuleManager.getTerminal().start();
 To inspect the bootstrap outcome, use the result-returning API:
 
 ```java
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
@@ -124,27 +136,26 @@ ProcessingResult<Boolean> result = new L1AppStarter().processingWithResult();
 Injectable configuration:
 
 ```java
-import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.tools.EnvironmentModule;
 
-new L1AppStarter(Environment.of(values)).processing();
+new L1AppStarter(EnvironmentModule.of(values)).processing();
 ```
 
-See the [integration guide](docs/1.5.0/integration/README.md) for boot contracts, environment
+See the [integration guide](docs/2.0.0/integration/README.md) for boot contracts, environment
 variables, and request-builder examples.
 
 ## Documentation
 
-Documentation for the unreleased `1.5.x` development line lives in
-[docs/1.5.0](docs/1.5.0/README.md) — the tree name is kept for path stability while the current
-version is `1.5.1-beta-01-SNAPSHOT`:
+Documentation for the `2.0.0` development line lives in
+[docs/2.0.0](docs/2.0.0/README.md):
 
-- [arguments/](docs/1.5.0/arguments/) — boot contracts, one file per environment variable
-- [components/](docs/1.5.0/components/) — class-by-class reference
-- [terminal/](docs/1.5.0/terminal/) — L1 terminal commands
-- [integration/](docs/1.5.0/integration/) — consumer integration guide
-- [known-issues.md](docs/1.5.0/known-issues.md) — surprising behaviour and its history
+- [arguments/](docs/2.0.0/arguments/) — boot contracts, one file per environment variable
+- [components/](docs/2.0.0/components/) — class-by-class reference
+- [terminal/](docs/2.0.0/terminal/) — L1 terminal commands
+- [integration/](docs/2.0.0/integration/) — consumer integration guide
+- [known-issues.md](docs/2.0.0/known-issues.md) — surprising behaviour and its history
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [GNU General Public License, version 2](LICENSE).
 Copyright 2026 Dmytro Pylypenko — see [NOTICE](NOTICE).

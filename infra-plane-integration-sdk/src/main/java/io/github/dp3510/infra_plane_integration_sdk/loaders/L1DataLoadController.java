@@ -4,22 +4,22 @@ package io.github.dp3510.infra_plane_integration_sdk.loaders;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.tools.Environment;
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.core.ModuleManager;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.loaders.remote.secrets.InfrastructureSecretsLoader;
 import io.github.dp3510.infra_plane_integration_sdk.loaders.env.secrets.*;
 
 public class L1DataLoadController {
 
-    private final Environment environment;
+    private final LxEnvironmentInt environment;
 
     public L1DataLoadController() {
         this(ModuleManager.getEnvironment());
     }
 
     public L1DataLoadController(
-        Environment environment
+        LxEnvironmentInt environment
     ) {
         this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }

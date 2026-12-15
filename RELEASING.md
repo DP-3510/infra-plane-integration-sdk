@@ -7,7 +7,7 @@ automation.
 
 ## Current status
 
-- The current artifact line is `io.github.dp-3510:infra-plane-integration-sdk:1.5.1-beta-01-SNAPSHOT`.
+- The current artifact line is `io.github.dp-3510:infra-plane-integration-sdk:2.0.0-beta-01-SNAPSHOT`.
 - Snapshot versions are development artifacts and are not published releases.
 - Publication, if ever performed, is a manual maintainer decision.
 

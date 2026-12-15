@@ -6,28 +6,28 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 // mvn
 // core
-import io.github.dp3510.core.configs.MainConfigurations;
-import io.github.dp3510.core.secrets.SecretManager;
+import io.github.dp3510.core.modules.MainModule;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
 public abstract class BaseRequestsBuilder {
 
     // VARIABLES
-    protected final MainConfigurations mainConfigurations;
-    protected final InfrastructureConfigurations infrastructureConfigurations;
-    protected final SecretManager secretManager;
+    protected final MainModule mainModule;
+    protected final InfrastructureModule infrastructureModule;
+    protected final LxSecretStoreInt secretManager;
 
     // CONSTRUCTORS
     protected BaseRequestsBuilder(
-        MainConfigurations mainConfigurations,
-        InfrastructureConfigurations infrastructureConfigurations,
-        SecretManager secretManager
+        MainModule mainModule,
+        InfrastructureModule infrastructureModule,
+        LxSecretStoreInt secretManager
     ) {
-        this.mainConfigurations = mainConfigurations;
-        this.infrastructureConfigurations = infrastructureConfigurations;
+        this.mainModule = mainModule;
+        this.infrastructureModule = infrastructureModule;
         this.secretManager = secretManager;
     }
 
@@ -35,7 +35,7 @@ public abstract class BaseRequestsBuilder {
     protected String buildServerUrl(
         String endPoint
     ) {
-        return this.infrastructureConfigurations.INFRASTRUCTURE_SERVER_ADDR + endPoint;
+        return this.infrastructureModule.INFRASTRUCTURE_SERVER_ADDR + endPoint;
     }
 
     protected String encodeQueryParam(
@@ -48,10 +48,15 @@ public abstract class BaseRequestsBuilder {
         String uri
     ) {
         try {
+            ProcessingResult<char[]> authClearKeyResult = this.secretManager.get("APP_AUTH_CLEAR_KEY");
+
+            if (authClearKeyResult == null || !authClearKeyResult.getSuccess() || authClearKeyResult.getData() == null)
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot proceed, secret [APP_AUTH_CLEAR_KEY] is missing.");
+
             HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(new URI(uri))
-                .header("Request-Maker-Id", this.mainConfigurations.APP_NAME)
-                .header("Auth-Clear-Key", new String(this.secretManager.get("APP_AUTH_CLEAR_KEY")));
+                .header("Request-Maker-Id", this.mainModule.APP_NAME)
+                .header("Auth-Clear-Key", new String(authClearKeyResult.getData()));
 
             return ProcessingResult.success(LogStatus.INFO, "Request builder created for uri [" + uri + "].", builder);
         }
@@ -70,6 +75,9 @@ public abstract class BaseRequestsBuilder {
     ) {
         try {
             if (headerNames != null) {
+                if (headerValues == null || headerNames.length != headerValues.length)
+                    return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], header names and header values count mismatch.");
+
                 for (int i = 0; i < headerNames.length; i++)
                     builder.header(headerNames[i], headerValues[i]);
             }
@@ -101,7 +109,10 @@ public abstract class BaseRequestsBuilder {
         ProcessingResult<HttpRequest.Builder> builderResult = newRequestBuilder(uri);
 
         if (!builderResult.getSuccess())
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build http request for uri [" + uri + "].");
+            return ProcessingResult.error(builderResult.getLogStatus(), builderResult.getMessage());
+
+        if (builderResult.getData() == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], request builder is null.");
 
         return buildRequest(uri, builderResult.getData(), "GET", null, null, null);
     }
@@ -113,7 +124,10 @@ public abstract class BaseRequestsBuilder {
         ProcessingResult<HttpRequest.Builder> builderResult = newRequestBuilder(uri);
 
         if (!builderResult.getSuccess())
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build http request for uri [" + uri + "].");
+            return ProcessingResult.error(builderResult.getLogStatus(), builderResult.getMessage());
+
+        if (builderResult.getData() == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], request builder is null.");
 
         return buildRequest(uri, builderResult.getData(), "POST", body, null, null);
     }
@@ -125,7 +139,10 @@ public abstract class BaseRequestsBuilder {
         ProcessingResult<HttpRequest.Builder> builderResult = newRequestBuilder(uri);
 
         if (!builderResult.getSuccess())
-            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build http request for uri [" + uri + "].");
+            return ProcessingResult.error(builderResult.getLogStatus(), builderResult.getMessage());
+
+        if (builderResult.getData() == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], request builder is null.");
 
         return buildRequest(uri, builderResult.getData(), "PUT", body, null, null);
     }

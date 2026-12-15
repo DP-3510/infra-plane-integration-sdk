@@ -6,12 +6,12 @@ import tools.jackson.databind.JsonNode;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.configs.VaultConfigurations;
-import io.github.dp3510.core.main.ModuleManager;
-import io.github.dp3510.core.secrets.SecretManager;
-import io.github.dp3510.core.tools.adapters.VaultServerAdapter;
+import io.github.dp3510.core.modules.VaultModule;
+import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.tools.adapters.VaultServerAdapterModule;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 import io.github.dp3510.infra_plane_integration_sdk.tools.clients.HttpClientsFallbackHandler;
 
 public class InfrastructureSecretsLoader {
@@ -50,10 +50,23 @@ public class InfrastructureSecretsLoader {
         String appAccessToken
     ) {
         try {
-            SecretManager secretManager = ModuleManager.getSecretManager();
+            if (appAuthClearKey == null || appAccessToken == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot put infrastructure secrets into secret manager, secret values are null.");
 
-            secretManager.put("APP_AUTH_CLEAR_KEY", appAuthClearKey.toCharArray());
-            secretManager.put("APP_ACCESS_TOKEN", appAccessToken.toCharArray());
+            LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
+
+            if (secretManager == null)
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot put infrastructure secrets into secret manager, secret manager is null.");
+
+            ProcessingResult<Boolean> putClearKeyResult = secretManager.put("APP_AUTH_CLEAR_KEY", appAuthClearKey.toCharArray());
+
+            if (putClearKeyResult == null || !putClearKeyResult.getSuccess())
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot put secret [APP_AUTH_CLEAR_KEY] into secret manager.");
+
+            ProcessingResult<Boolean> putAccessTokenResult = secretManager.put("APP_ACCESS_TOKEN", appAccessToken.toCharArray());
+
+            if (putAccessTokenResult == null || !putAccessTokenResult.getSuccess())
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot put secret [APP_ACCESS_TOKEN] into secret manager.");
 
             return ProcessingResult.success(LogStatus.INFO, "Infrastructure secrets were put into secret manager.", true);
         }
@@ -64,18 +77,21 @@ public class InfrastructureSecretsLoader {
 
     public ProcessingResult<Boolean> processing() {
         try {
-            InfrastructureConfigurations infrastructureConfigurations = 
-            (InfrastructureConfigurations) ModuleManager.getAdditionalModules("infrastructure-configurations");
+            InfrastructureModule infrastructureModule = 
+            (InfrastructureModule) ModuleManager.getAdditionalModules("infrastructure-module");
             
-            VaultConfigurations vaultConfigurations = ModuleManager.getVaultConfigurations();
+            VaultModule vaultModule = ModuleManager.getVaultModule();
 
-            if (infrastructureConfigurations == null || !infrastructureConfigurations.IS_CONNECTED_TO_INFRASTRUCTURE)
+            if (infrastructureModule == null || !infrastructureModule.IS_CONNECTED_TO_INFRASTRUCTURE)
                 return ProcessingResult.error(LogStatus.SECURITY, "Cannot load infrastructure secrets cause, this application is not signed as connected to infrastructure.");
                 
-            if (vaultConfigurations == null || !vaultConfigurations.VAULT_USE)
+            if (vaultModule == null || !vaultModule.VAULT_USE)
                 return ProcessingResult.success(LogStatus.INFO, "Vault usage is signed as false, skipping remote infrastructure secrets loading.", true);
 
-            SecretManager secretManager = ModuleManager.getSecretManager();
+            LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
+
+            if (secretManager == null)
+                return ProcessingResult.error(LogStatus.SECURITY, "Cannot load infrastructure secrets cause, secret manager is null.");
 
             if (!secretManager.exist("INFR_VAULT_SECRET_PATH") || !secretManager.exist("INFR_VAULT_SECRET_TOKEN"))
                 return ProcessingResult.error(LogStatus.SECURITY, "Cannot load infrastructure secrets cause, vault secrets are missing.");
@@ -85,7 +101,7 @@ public class InfrastructureSecretsLoader {
             if (!clientsFallbackHandler.existClients())
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot load infrastructure secrets cause, no http client is available.");
 
-            VaultServerAdapter vaultServerAdapter = new VaultServerAdapter();
+            VaultServerAdapterModule vaultServerAdapter = new VaultServerAdapterModule();
 
             ProcessingResult<JsonNode> fetchSecretResult = clientsFallbackHandler.executeWithFallback(new HttpClientsFallbackHandler.ClientOperationInt<JsonNode>() {
                 @Override
@@ -109,8 +125,12 @@ public class InfrastructureSecretsLoader {
             if (!putSecrets(appAuthClearKeyResult.getData(), appAccessTokenResult.getData()).getSuccess())
                 return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to put infrastructure secrets into secret manager.");
 
-            secretManager.remove("INFR_VAULT_SECRET_PATH");
-            secretManager.remove("INFR_VAULT_SECRET_TOKEN");
+            ProcessingResult<Boolean> removeSecretPathResult = secretManager.remove("INFR_VAULT_SECRET_PATH");
+            ProcessingResult<Boolean> removeSecretTokenResult = secretManager.remove("INFR_VAULT_SECRET_TOKEN");
+
+            if (removeSecretPathResult == null || !removeSecretPathResult.getSuccess()
+            || removeSecretTokenResult == null || !removeSecretTokenResult.getSuccess())
+                ProcessingResult.error(LogStatus.WARNING, "Infrastructure secrets were loaded, but vault secret cleanup failed.");
 
             return ProcessingResult.success(LogStatus.SECURITY, "Infrastructure secrets were loaded from vault.", true);
         }

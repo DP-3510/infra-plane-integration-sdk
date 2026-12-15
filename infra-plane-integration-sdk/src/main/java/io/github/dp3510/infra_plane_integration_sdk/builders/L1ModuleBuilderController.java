@@ -2,47 +2,47 @@ package io.github.dp3510.infra_plane_integration_sdk.builders;
 // java
 // mvn
 // core
-import io.github.dp3510.core.main.ModuleManager;
+import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.interfaces.LxEnvironmentInt;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.*;
+import io.github.dp3510.infra_plane_integration_sdk.modules.*;
 import io.github.dp3510.infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
-import io.github.dp3510.infra_plane_integration_sdk.builders.env.configurations.*;
+import io.github.dp3510.infra_plane_integration_sdk.builders.env.modules.*;
 
 public class L1ModuleBuilderController {
     
-    private final Environment environment;
+    private final LxEnvironmentInt environment;
 
     public L1ModuleBuilderController() {
         this(ModuleManager.getEnvironment());
     }
 
     public L1ModuleBuilderController(
-        Environment environment
+        LxEnvironmentInt environment
     ) {
         this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
     }
 
-    public ProcessingResult<Boolean> buildAdditionalConfigModules() {
+    public ProcessingResult<Boolean> buildAdditionalModules() {
         try {
             // infrastructure
-            InfrastructureConfigurationsBuilder infrastructureConfigurationsBuilder = new InfrastructureConfigurationsBuilder(environment);
-            ProcessingResult<InfrastructureConfigurations> infrastructureConfigurationsBuildResult = infrastructureConfigurationsBuilder.processing();
+            InfrastructureModuleBuilder infrastructureModuleBuilder = new InfrastructureModuleBuilder(environment);
+            ProcessingResult<InfrastructureModule> infrastructureModuleBuildResult = infrastructureModuleBuilder.processing();
 
-            if (!infrastructureConfigurationsBuildResult.getSuccess())
-                return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build INFRASTRUCTURE_CONFIGURATIONS module.");
+            if (!infrastructureModuleBuildResult.getSuccess())
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build INFRASTRUCTURE_MODULE.");
 
-            ModuleManager.addAdditionalModule("infrastructure-configurations", infrastructureConfigurationsBuildResult.getData());
+            ModuleManager.addAdditionalModule("infrastructure-module", infrastructureModuleBuildResult.getData());
         
             // response parser
             ModuleManager.addAdditionalModule("infra-plane-response-parser", new ResponseHandler());
 
-            return ProcessingResult.success(LogStatus.INFO, "L1 additional config modules were built successfully.", true);
+            return ProcessingResult.success(LogStatus.INFO, "L1 additional modules were built successfully.", true);
         }
         catch (Exception e) {
-            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building L1 additional config modules.", e);
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building L1 additional modules.", e);
         }
     }
 

@@ -7,22 +7,34 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
-import io.github.dp3510.core.configs.VaultConfigurations;
-import io.github.dp3510.core.main.ModuleManager;
-import io.github.dp3510.core.secrets.SecretManager;
-import io.github.dp3510.core.tools.Environment;
+import io.github.dp3510.core.modules.VaultModule;
+import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.tools.EnvironmentModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
-import io.github.dp3510.infra_plane_integration_sdk.configs.InfrastructureConfigurations;
+import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 import io.github.dp3510.infra_plane_integration_sdk.loaders.L1DataLoadController;
 
 public class L1DataLoadControllerTest {
 
+    private static final String INFRASTRUCTURE_MODULE_KEY = "infrastructure-module";
+
+    private VaultModule previousVaultModule;
+    private boolean infrastructureModuleExisted;
+    private Object previousInfrastructureModule;
+    private LxSecretStoreInt previousSecretManager;
+
     @BeforeEach
     void setUp() {
-        ModuleManager.setVaultConfigurations(new VaultConfigurations());
+        this.previousVaultModule = ModuleManager.getVaultModule();
+        this.infrastructureModuleExisted = ModuleManager.existAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
+        this.previousInfrastructureModule = ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
+        this.previousSecretManager = ModuleManager.getSecretManager();
 
-        SecretManager secretManager = ModuleManager.getSecretManager();
+        ModuleManager.setVaultModule(new VaultModule());
+
+        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
 
         if (secretManager.exist("APP_AUTH_CLEAR_KEY"))
             secretManager.remove("APP_AUTH_CLEAR_KEY");
@@ -30,7 +42,7 @@ public class L1DataLoadControllerTest {
         if (secretManager.exist("APP_ACCESS_TOKEN"))
             secretManager.remove("APP_ACCESS_TOKEN");
 
-        InfrastructureConfigurations infrastructureConfigurations = new InfrastructureConfigurations(
+        InfrastructureModule infrastructureModule = new InfrastructureModule(
             true,
             false,
             true,
@@ -44,21 +56,42 @@ public class L1DataLoadControllerTest {
             "test-report"
         );
 
-        if (ModuleManager.existAdditionalModules("infrastructure-configurations"))
-            ModuleManager.replaceAdditionalModule("infrastructure-configurations", infrastructureConfigurations);
+        if (ModuleManager.existAdditionalModules(INFRASTRUCTURE_MODULE_KEY))
+            ModuleManager.replaceAdditionalModule(INFRASTRUCTURE_MODULE_KEY, infrastructureModule);
         else
-            ModuleManager.addAdditionalModule("infrastructure-configurations", infrastructureConfigurations);
+            ModuleManager.addAdditionalModule(INFRASTRUCTURE_MODULE_KEY, infrastructureModule);
     }
 
     @AfterEach
     void tearDown() {
-        SecretManager secretManager = ModuleManager.getSecretManager();
+        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
 
-        if (secretManager.exist("APP_AUTH_CLEAR_KEY"))
-            secretManager.remove("APP_AUTH_CLEAR_KEY");
+        if (secretManager != null) {
+            if (secretManager.exist("APP_AUTH_CLEAR_KEY"))
+                secretManager.remove("APP_AUTH_CLEAR_KEY");
 
-        if (secretManager.exist("APP_ACCESS_TOKEN"))
-            secretManager.remove("APP_ACCESS_TOKEN");
+            if (secretManager.exist("APP_ACCESS_TOKEN"))
+                secretManager.remove("APP_ACCESS_TOKEN");
+        }
+
+        ModuleManager.setVaultModule(this.previousVaultModule);
+        restoreInfrastructureModule();
+        restoreSecretManager();
+    }
+
+    private void restoreInfrastructureModule() {
+        if (this.infrastructureModuleExisted)
+            ModuleManager.replaceAdditionalModule(INFRASTRUCTURE_MODULE_KEY, this.previousInfrastructureModule);
+        else
+            ModuleManager.removeAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
+    }
+
+    private void restoreSecretManager() {
+        if (this.previousSecretManager == null)
+            return;
+
+        if (ModuleManager.getSecretManager() != this.previousSecretManager)
+            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, this.previousSecretManager);
     }
 
     @Test
@@ -68,16 +101,16 @@ public class L1DataLoadControllerTest {
         values.put("APP_AUTH_CLEAR_KEY", "controller-clear-key");
         values.put("APP_ACCESS_TOKEN", "controller-access-token");
 
-        ProcessingResult<Boolean> loadResult = new L1DataLoadController(Environment.of(values)).loadEnvSecrets();
+        ProcessingResult<Boolean> loadResult = new L1DataLoadController(EnvironmentModule.of(values)).loadEnvSecrets();
 
         assertTrue(loadResult.getSuccess());
-        assertEquals("controller-clear-key", new String(ModuleManager.getSecretManager().get("APP_AUTH_CLEAR_KEY")));
-        assertEquals("controller-access-token", new String(ModuleManager.getSecretManager().get("APP_ACCESS_TOKEN")));
+        assertEquals("controller-clear-key", new String(ModuleManager.getSecretManager().get("APP_AUTH_CLEAR_KEY").getData()));
+        assertEquals("controller-access-token", new String(ModuleManager.getSecretManager().get("APP_ACCESS_TOKEN").getData()));
     }
 
     @Test
     void loadEnvSecretsFailsWhenSecretsAreMissing() {
-        ProcessingResult<Boolean> loadResult = new L1DataLoadController(Environment.of(new HashMap<String, String>())).loadEnvSecrets();
+        ProcessingResult<Boolean> loadResult = new L1DataLoadController(EnvironmentModule.of(new HashMap<String, String>())).loadEnvSecrets();
 
         assertFalse(loadResult.getSuccess());
     }
