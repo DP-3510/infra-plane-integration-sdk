@@ -1,6 +1,6 @@
 # InfraPlaneAdapter
 
-**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main` — `InfraPlaneAdapter`
+**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane` — `InfraPlaneAdapter`
 **Audience:** consumers calling the infra-plane API
 
 ## Purpose

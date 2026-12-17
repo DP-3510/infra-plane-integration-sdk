@@ -36,9 +36,9 @@ request builder uses as the base URL.
 
 ## Consumers
 
-- `tools.infra_plane.request_builders.*` — endpoint URLs and the
+- `tools.adapters.infra_plane.request_builders.*` — endpoint URLs and the
   `HAS_REMOTE_*` / `REMOTE_*_NAME` gates.
-- `tools.infra_plane.main.InfraPlaneAdapter` — `checkBeforeProcessing` gates.
+- `tools.adapters.infra_plane.InfraPlaneAdapter` — `checkBeforeProcessing` gates.
 - `commands.status.InfrastructureStatusCommand` — `$ infra-stats` output.
 - `loaders.env.secrets.InfrastructureSecretsEnvLoader` /
   `loaders.remote.secrets.InfrastructureSecretsLoader` —

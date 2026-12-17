@@ -53,7 +53,7 @@ import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.interfaces.lifecycle.LxAppStarterInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
-import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
+import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter;
 ```
 
 The old `DP-3510-frameworks` coordinates and `core.interfaces.*` flat imports are not source- or
@@ -88,7 +88,7 @@ owner. Do not start independent competing L1 bootstraps in one process.
 
 The full copy-and-adapt wiring example — L2 starter class, adapter lookup, and representative
 owned-entity and universal data calls — is provided as
-[l2-service-wiring.example.java](l2-service-wiring.example.java). It is review-verified documentation,
+[L2ServiceWiringExample.java](L2ServiceWiringExample.java). It is review-verified documentation,
 not compiled example code; adapt it inside the consuming service.
 
 ## Registered module keys

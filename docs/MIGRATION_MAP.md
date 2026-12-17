@@ -44,6 +44,31 @@ The canonical per-interface reference lives in the core repository's
 `docs/api/interfaces/` tree — the SDK's `api/interfaces.md` is a pointer page,
 not a copy.
 
+## SDK package renames (core-main-resync wave)
+
+The SDK's own `tools` packages were reorganized to mirror core's taxonomy —
+a **consumer-visible breaking change** for anyone importing SDK classes
+directly (the public starter/builder API is unaffected):
+
+| Old package | New package |
+|---|---|
+| `io.github.dp3510.infra_plane_integration_sdk.tools.clients` | `io.github.dp3510.infra_plane_integration_sdk.tools.network` |
+| `io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main` | `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane` |
+| `io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders` | `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.request_builders` |
+| `io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.recovery` | `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.recovery` |
+
+Affected classes: `HttpClientsFallbackHandler` (`tools.clients` →
+`tools.network`) and `InfraPlaneAdapter`, `BaseRequestsBuilder`,
+`AnyDataRequestsBuilder`, `OwnedEntitesRequestsBuilder`,
+`AdditionlRequestsBuilder`, `RequestBodyValidator`, `DocumentsRecover`
+(`tools.infra_plane.*` → `tools.adapters.infra_plane.*`; the old
+`...infra_plane.main` level was dropped — `InfraPlaneAdapter` now sits
+directly in `tools.adapters.infra_plane`). `tools.response_handlers` is
+unchanged. L2 consumers that import these classes must update their
+imports when upgrading; consumers that only wire modules through
+`ModuleManager`/`L1AppStarter` need no change. Paired with the core
+`interfaces.*` subpackage note above.
+
 ## New areas with no `docs/2.0.0/` source
 
 | Target | Content owner |

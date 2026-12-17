@@ -2,7 +2,7 @@
 
 This directory documents the SDK-domain "remote configuration" feature: an application that owns a
 configuration document stored inside infra-plane and fetches it through
-`io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter`.
+`io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter`.
 
 Core deliberately omits this example — remote config/report are SDK concepts built on top of
 core's bootstrap, not core features.

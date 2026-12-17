@@ -46,7 +46,7 @@ expl/
 │   └── vault-secrets.env.example
 ├── downstream/
 │   ├── integration-expectations.md
-│   ├── l2-service-wiring.example.java
+│   ├── L2ServiceWiringExample.java
 │   └── maven-dependency.example.xml
 ├── vault/
 │   ├── network-secret.example.json
@@ -123,7 +123,7 @@ only the copy, and then supply those variables through the selected runtime mech
 integration contract for L2 consumers: Maven coordinates and local install order, package roots,
 the L0 → L1 → L2 layer contract, the registered module keys, the eleven required infrastructure
 environment variables, the `VAULT_USE`-selected secret sources, the `InfraPlaneAdapter`
-preconditions, and the Jackson 3 alignment. [l2-service-wiring.example.java](downstream/l2-service-wiring.example.java)
+preconditions, and the Jackson 3 alignment. [L2ServiceWiringExample.java](downstream/L2ServiceWiringExample.java)
 is a copy-and-adapt L2 starter showing adapter lookup and representative calls, and
 [maven-dependency.example.xml](downstream/maven-dependency.example.xml) is the ready dependency
 snippet.

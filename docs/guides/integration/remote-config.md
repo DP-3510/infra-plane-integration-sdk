@@ -50,7 +50,7 @@ carry the `Request-Maker-Id` header (`MainModule.APP_NAME`) and the
 ```java
 import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
-import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
+import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter;
 import tools.jackson.databind.JsonNode;
 
 InfraPlaneAdapter adapter =

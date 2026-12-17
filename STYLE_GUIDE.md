@@ -234,7 +234,7 @@ package io.github.dp3510.infra_plane_integration_sdk.tools.example;
 // own
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.infra_plane_integration_sdk.tools.clients.HttpClientsFallbackHandler;
+import io.github.dp3510.infra_plane_integration_sdk.tools.network.HttpClientsFallbackHandler;
 
 public class ExampleHandler {
 

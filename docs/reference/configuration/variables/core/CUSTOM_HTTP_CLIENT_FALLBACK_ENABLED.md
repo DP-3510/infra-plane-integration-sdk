@@ -25,7 +25,7 @@ chains.
 
 ## SDK relevance
 
-`tools.clients.HttpClientsFallbackHandler.executeWithFallback` reads this
+`tools.network.HttpClientsFallbackHandler.executeWithFallback` reads this
 flag from the registered `ClientsModule` — but **only when
 `clientsModule != null && clientsModule.ARE_SET`**. With no module or an
 unconfigured one, the SDK applies secure defaults (`custom=true`,

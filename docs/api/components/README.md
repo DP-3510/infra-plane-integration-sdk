@@ -33,12 +33,12 @@ page (marked **group**).
 
 | Page | Classes | Role |
 |------|---------|------|
-| [HttpClientsFallbackHandler.md](HttpClientsFallbackHandler.md) | `tools.clients.HttpClientsFallbackHandler` | Flag-gated HTTP client fallback (custom → default → trust-all opt-in) |
-| [InfraPlaneAdapter.md](InfraPlaneAdapter.md) | `tools.infra_plane.main.InfraPlaneAdapter` | Facade over the infra-plane REST API |
-| [RequestBuilders.md](RequestBuilders.md) | `tools.infra_plane.request_builders.BaseRequestsBuilder`, `AnyDataRequestsBuilder`, `OwnedEntitesRequestsBuilder`, `AdditionlRequestsBuilder` (**group**) | `HttpRequest` builders for all endpoints |
-| [RequestBodyValidator.md](RequestBodyValidator.md) | `tools.infra_plane.request_builders.RequestBodyValidator` | Null/empty guard for request bodies |
+| [HttpClientsFallbackHandler.md](HttpClientsFallbackHandler.md) | `tools.network.HttpClientsFallbackHandler` | Flag-gated HTTP client fallback (custom → default → trust-all opt-in) |
+| [InfraPlaneAdapter.md](InfraPlaneAdapter.md) | `tools.adapters.infra_plane.InfraPlaneAdapter` | Facade over the infra-plane REST API |
+| [RequestBuilders.md](RequestBuilders.md) | `tools.adapters.infra_plane.request_builders.BaseRequestsBuilder`, `AnyDataRequestsBuilder`, `OwnedEntitesRequestsBuilder`, `AdditionlRequestsBuilder` (**group**) | `HttpRequest` builders for all endpoints |
+| [RequestBodyValidator.md](RequestBodyValidator.md) | `tools.adapters.infra_plane.request_builders.RequestBodyValidator` | Null/empty guard for request bodies |
 | [ResponseHandler.md](ResponseHandler.md) | `tools.response_handlers.ResponseHandler` | Parses infra-plane responses into `ProcessingResult` |
-| [DocumentsRecover.md](DocumentsRecover.md) | `tools.infra_plane.recovery.DocumentsRecover` | Extracts document `_id`s from request bodies |
+| [DocumentsRecover.md](DocumentsRecover.md) | `tools.adapters.infra_plane.recovery.DocumentsRecover` | Extracts document `_id`s from request bodies |
 
 ## How they fit together
 

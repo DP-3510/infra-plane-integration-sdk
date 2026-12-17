@@ -41,7 +41,7 @@ see [expl/downstream/integration-expectations.md](../../../expl/downstream/integ
 
 ```java
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
+import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter;
 
 InfraPlaneAdapter adapter =
     (InfraPlaneAdapter) ModuleManager.getAdditionalModules("infra-plane-adapter");

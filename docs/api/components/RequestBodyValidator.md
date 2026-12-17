@@ -1,6 +1,6 @@
 # RequestBodyValidator
 
-**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders` — `RequestBodyValidator`
+**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.request_builders` — `RequestBodyValidator`
 **Audience:** consumers extending the request pipeline
 
 ## Purpose

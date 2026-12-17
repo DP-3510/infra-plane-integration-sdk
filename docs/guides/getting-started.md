@@ -141,7 +141,7 @@ full command surface.
 - [integration/README.md](integration/README.md) — remote configuration,
   remote service report, access policy, and secrets/Vault usage.
 - [api/README.md](../api/README.md) — the public component reference.
-- [expl/downstream/l2-service-wiring.example.java](../../expl/downstream/l2-service-wiring.example.java)
+- [expl/downstream/L2ServiceWiringExample.java](../../expl/downstream/L2ServiceWiringExample.java)
   — a copy-and-adapt L2 starter.
 - Frozen 2.0.0 seed:
   [docs/2.0.0/getting-started.md](../2.0.0/getting-started.md).

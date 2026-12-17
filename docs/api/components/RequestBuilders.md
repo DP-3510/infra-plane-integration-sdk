@@ -1,6 +1,6 @@
 # Request builders
 
-**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.request_builders` — group page covering `BaseRequestsBuilder`, `AnyDataRequestsBuilder`, `OwnedEntitesRequestsBuilder`, `AdditionlRequestsBuilder`
+**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.request_builders` — group page covering `BaseRequestsBuilder`, `AnyDataRequestsBuilder`, `OwnedEntitesRequestsBuilder`, `AdditionlRequestsBuilder`
 **Audience:** consumers extending the request pipeline
 
 ## Purpose

@@ -26,12 +26,12 @@ sources under
 | [components/L1CommandSetter.md](components/L1CommandSetter.md) | `setters.L1CommandSetter` — L1 terminal command registration |
 | [components/Commands.md](components/Commands.md) | Command group: `L1HelpCommand`, `LoadInfrastructureSecretsCommand`, `InfrastructureStatusCommand`, `L1AllCommandStatus` |
 | [components/SecretLoaders.md](components/SecretLoaders.md) | Secret-loader group: `BaseSecretsEnvLoader`, `InfrastructureSecretsEnvLoader`, `VaultSecretsEnvLoader`, `InfrastructureSecretsLoader` |
-| [components/HttpClientsFallbackHandler.md](components/HttpClientsFallbackHandler.md) | `tools.clients.HttpClientsFallbackHandler` — flag-gated HTTP client fallback |
-| [components/InfraPlaneAdapter.md](components/InfraPlaneAdapter.md) | `tools.infra_plane.main.InfraPlaneAdapter` — infra-plane API facade |
+| [components/HttpClientsFallbackHandler.md](components/HttpClientsFallbackHandler.md) | `tools.network.HttpClientsFallbackHandler` — flag-gated HTTP client fallback |
+| [components/InfraPlaneAdapter.md](components/InfraPlaneAdapter.md) | `tools.adapters.infra_plane.InfraPlaneAdapter` — infra-plane API facade |
 | [components/RequestBuilders.md](components/RequestBuilders.md) | Request-builder group: `BaseRequestsBuilder`, `AnyDataRequestsBuilder`, `OwnedEntitesRequestsBuilder`, `AdditionlRequestsBuilder` |
-| [components/RequestBodyValidator.md](components/RequestBodyValidator.md) | `tools.infra_plane.request_builders.RequestBodyValidator` |
+| [components/RequestBodyValidator.md](components/RequestBodyValidator.md) | `tools.adapters.infra_plane.request_builders.RequestBodyValidator` |
 | [components/ResponseHandler.md](components/ResponseHandler.md) | `tools.response_handlers.ResponseHandler` — response envelope parser |
-| [components/DocumentsRecover.md](components/DocumentsRecover.md) | `tools.infra_plane.recovery.DocumentsRecover` — `_id` extraction |
+| [components/DocumentsRecover.md](components/DocumentsRecover.md) | `tools.adapters.infra_plane.recovery.DocumentsRecover` — `_id` extraction |
 | [interfaces.md](interfaces.md) | Pointer to core's `docs/api/interfaces/*` contract groups the SDK relies on |
 
 Every public class in `src/main` is covered by a page or a group page

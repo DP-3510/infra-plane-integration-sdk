@@ -22,7 +22,7 @@ This area covers only what the SDK adds on top.
 - Consumer-facing layer model: [guides/](../guides/) integration
   guides and the frozen
   [docs/2.0.0/integration/README.md](../2.0.0/integration/README.md).
-- Runnable wiring example: `expl/downstream/l2-service-wiring.example.java`
+- Runnable wiring example: `expl/downstream/L2ServiceWiringExample.java`
   under [expl/downstream/](../../expl/downstream/).
 
 ---

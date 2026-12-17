@@ -15,25 +15,21 @@ is `tools/docs/check-docs.sh`.
 
 ## Suite layout
 
-Tests live in a single flat package mirroring the artifact coordinates:
+Tests live under the artifact coordinates in subpackages that mirror the
+`src/main` package layout:
 
 ```text
 infra-plane-integration-sdk/src/test/java/io/github/dp3510/infra_plane_integration_sdk/
 ```
 
-The suite currently holds thirteen `*Test` classes plus one shared helper
-(`FailingPutSecretStore`) — fourteen files total. Classes are named after the class under test
-(`L1AppStarterTest`, `HttpClientsFallbackHandlerTest`,
-`RequestsBuilderContractTest`, ...); helpers do not carry the `Test` suffix.
-
-**Mirror-as-suite-grows rule (plan decision D9).** The flat package is
-deliberate for this wave: the suite is small enough that one directory is
-faster to scan than a mirrored tree. When the suite grows beyond what a flat
-listing stays readable — or when `src/main` gains enough surface that
-per-package grouping pays off — introduce test subpackages that mirror the
-production package layout (`builders/`, `commands/`, `loaders/`, `modules/`,
-`setters/`, `tools/`, `main/`) and move the affected classes in the same
-change. Do not create empty placeholder packages ahead of need.
+The suite currently holds seventeen `*Test` classes plus one shared helper
+(`FailingPutSecretStore`, kept at the root test package and `public` so
+subpackage tests can instantiate it) — eighteen files total. Classes are
+named after the class under test (`L1AppStarterTest`,
+`HttpClientsFallbackHandlerTest`, `RequestsBuilderContractTest`, ...);
+helpers do not carry the `Test` suffix. New test classes go into the
+subpackage matching the class under test's `src/main` package; do not create
+empty placeholder packages ahead of need.
 
 ## Test tiers
 

@@ -2,7 +2,7 @@
 
 This directory documents the SDK-domain access-policy operation: approving a token's access to an
 infra-plane endpoint through
-`io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter`.
+`io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter`.
 
 Core deliberately omits this example — token/endpoint access approval is an SDK concept built on
 top of core's bootstrap, not a core feature.

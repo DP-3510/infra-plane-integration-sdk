@@ -52,8 +52,8 @@ the secret document addressed by `INFR_VAULT_SECRET_PATH` — see
 |-------|--------|
 | `InfrastructureSecretsEnvLoader` | `tryToLoad()` — `environment.parseCharArray("APP_AUTH_CLEAR_KEY")` at `loaders/env/secrets/InfrastructureSecretsEnvLoader.java:62`, stored via `secretsManager.put` |
 | `InfrastructureSecretsLoader` | `requireText(dataNode, "APP_AUTH_CLEAR_KEY")` + `putSecrets()` — from the Vault response (`loaders/remote/secrets/InfrastructureSecretsLoader.java:56-74,120`) |
-| `BaseRequestsBuilder` | every infra-plane request — `Auth-Clear-Key` header (`tools/infra_plane/request_builders/BaseRequestsBuilder.java:51-59`) |
-| `InfraPlaneAdapter` | `checkBeforeProcessing` — refuses adapter use when the secret is absent (`tools/infra_plane/main/InfraPlaneAdapter.java:108-109`) |
+| `BaseRequestsBuilder` | every infra-plane request — `Auth-Clear-Key` header (`tools/adapters/infra_plane/request_builders/BaseRequestsBuilder.java:51-59`) |
+| `InfraPlaneAdapter` | `checkBeforeProcessing` — refuses adapter use when the secret is absent (`tools/adapters/infra_plane/InfraPlaneAdapter.java:108-109`) |
 
 ## Stored in
 

@@ -22,7 +22,7 @@ defined by [README.md](README.md); the frozen-snapshot migration record is
    success / error / `LogStatus` semantics (`INFO`, `MESSAGE`, `WARNING`,
    `ERROR`, `SECURITY`, `EXCEPTION`) and what each outcome means for the caller.
 4. **Every subsystem page links to its source package** (e.g.
-   `io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane`) and, where
+   `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane`) and, where
    the surface is public, to the API page under `api/`.
 5. **Markdown is canonical.** No HTML, no Javadoc-in-markdown duplication of
    source contracts — link to the interface page, the core contract page, or

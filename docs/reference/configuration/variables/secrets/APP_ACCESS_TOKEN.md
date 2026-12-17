@@ -53,7 +53,7 @@ the secret document addressed by `INFR_VAULT_SECRET_PATH` — see
 |-------|--------|
 | `InfrastructureSecretsEnvLoader` | `tryToLoad()` — `environment.parseCharArray("APP_ACCESS_TOKEN")` at `loaders/env/secrets/InfrastructureSecretsEnvLoader.java:72`, stored via `secretsManager.put` |
 | `InfrastructureSecretsLoader` | `requireText(dataNode, "APP_ACCESS_TOKEN")` + `putSecrets()` — from the Vault response (`loaders/remote/secrets/InfrastructureSecretsLoader.java:58-74,121`) |
-| `InfraPlaneAdapter` | `checkBeforeProcessing` — presence gate (`tools/infra_plane/main/InfraPlaneAdapter.java:113-114`) |
+| `InfraPlaneAdapter` | `checkBeforeProcessing` — presence gate (`tools/adapters/infra_plane/InfraPlaneAdapter.java:113-114`) |
 
 ## Stored in
 
