@@ -9,11 +9,11 @@ import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 
 // test stub: delegates every operation to a real secret store except put,
 // which always fails so secret-store result checks can be exercised
-class FailingPutSecretStore implements LxSecretStoreInt {
+public class FailingPutSecretStore implements LxSecretStoreInt {
 
     private final LxSecretStoreInt delegate;
 
-    FailingPutSecretStore(
+    public FailingPutSecretStore(
         LxSecretStoreInt delegate
     ) {
         this.delegate = delegate;

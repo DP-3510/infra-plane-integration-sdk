@@ -17,7 +17,7 @@ import io.github.dp3510.core.tools.progress.TerminalProgressRunnerModule;
 import io.github.dp3510.infra_plane_integration_sdk.builders.L1ModuleBuilderController;
 import io.github.dp3510.infra_plane_integration_sdk.loaders.L1DataLoadController;
 import io.github.dp3510.infra_plane_integration_sdk.setters.L1CommandSetter;
-import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
+import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter;
 
 public class L1AppStarter implements LxAppStarterInt {
     

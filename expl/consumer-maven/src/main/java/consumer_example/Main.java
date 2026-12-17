@@ -10,7 +10,7 @@ import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // sdk
 import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
-import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
+import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter;
 import io.github.dp3510.infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
 // own
 
