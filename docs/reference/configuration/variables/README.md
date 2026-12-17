@@ -65,13 +65,20 @@ documentation.
 | `HTTP_REQUESTS_RETRY_BACKOFF_MAX_MS` | clients | exponential-backoff cap for core HTTP sends | [core/HTTP_REQUESTS_RETRY_BACKOFF_MAX_MS.md](core/HTTP_REQUESTS_RETRY_BACKOFF_MAX_MS.md) |
 | `HTTP_REQUESTS_RETRY_JITTER_MS` | clients | retry jitter for core HTTP sends | [core/HTTP_REQUESTS_RETRY_JITTER_MS.md](core/HTTP_REQUESTS_RETRY_JITTER_MS.md) |
 | `HTTP_REQUESTS_RETRYABLE_FAILURE_STAGES` | clients | stage filter for core HTTP retries | [core/HTTP_REQUESTS_RETRYABLE_FAILURE_STAGES.md](core/HTTP_REQUESTS_RETRYABLE_FAILURE_STAGES.md) |
+| `HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS` | clients | opt-in retry for POST-built SDK calls (PUT/GET/DELETE keep full retry) | [core/HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS.md](core/HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS.md) |
+| `HTTP_BODY_READER_POOL_SIZE` | clients | bounds core's streaming body-reader pool on SDK sends | [core/HTTP_BODY_READER_POOL_SIZE.md](core/HTTP_BODY_READER_POOL_SIZE.md) |
+| `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE` | clients | build-time second opt-in gating the insecure client the SDK fallback may select | [core/TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE.md](core/TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE.md) |
 | `HTTP_RESPONSE_MAX_BODY_BYTES` | clients | per-response body cap on core HTTP sends | [core/HTTP_RESPONSE_MAX_BODY_BYTES.md](core/HTTP_RESPONSE_MAX_BODY_BYTES.md) |
 | `HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES` | clients | aggregate body cap on core HTTP sends | [core/HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES.md](core/HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES.md) |
 | `EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS` | execution | core execution cancellation bound | [core/EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS.md](core/EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS.md) |
 
-All other core variables (`MAIN_MODULE_*`, `DEBUGGING_MODULE_*`,
-`VAULT_*`, `NTW_VAULT_*`, keystore/truststore, file logging, ...) are owned
-and documented by core — see [core/README.md](core/README.md) for the policy.
+All other core variables (`MAIN_MODULE_*`, `ROOT_PROTECTION_*`,
+`DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
+`NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
+`FILE_LOGGING_CORE_*`, ...) are owned and documented by core — see
+[core/README.md](core/README.md) for the policy. The `ROOT_PROTECTION_*`,
+`DEBUGGING_MODULE_CORE_*`, and `FILE_LOGGING_CORE_*` groups have no SDK
+surface and are documented in core only.
 
 ## Frozen seed
 

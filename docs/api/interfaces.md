@@ -19,17 +19,32 @@ copy. Contract signatures below were verified against the SDK's imports under
 ## Contract groups the SDK does not use
 
 The remaining core groups — `modules`, `terminal`, `network`,
-`configuration`, `execution`, `performance`, `registry` — are not imported by
-SDK `src/main` classes. `ProcessingResult`/`LogStatus`, `Output`,
-`ModuleManager`, and the HTTP/Vault adapter modules the SDK calls are concrete
-core classes, not interfaces; their reference lives in core's
+`configuration`, `execution`, `performance`, `registry`, `security` — are
+not imported by SDK `src/main` classes. `ProcessingResult`/`LogStatus`,
+`Output`, `ModuleManager`, and the HTTP/Vault adapter modules the SDK calls
+are concrete core classes, not interfaces; their reference lives in core's
 `docs/api/components/` and `docs/api/README.md` trees.
+
+The `interfaces.security` group
+([security.md](https://github.com/DP-3510/core/blob/main/docs/api/interfaces/security.md))
+carries core's token infrastructure and root-protection contracts
+(`LxModuleSecInt`, `LxSecurityPolicyInt`, `LxTokenManagerInt`, `LxTokenInt`,
+`LxTokenScopeInt`, `LxTokenSecretInt`, `LxTokenTypeInt` plus the
+`ModuleProtectionState`/`SecurityOperationKind`/`SecurityTokenState` enums).
+The SDK neither implements nor consumes these contracts. Protection is
+opt-in — policy-less objects default to `UNPROTECTED` and permit-all
+`OpenSecurityPolicyModule` semantics — and SDK functional registration
+never enters the protected `core-root` path, so SDK modules ship
+unprotected and the SDK never mints or validates tokens.
+The canonical reference for the security subsystem lives in core's
+`docs/api/interfaces/security.md` and `docs/core/module-security.md`.
 
 ## Package-move note
 
 Core split the flat `io.github.dp3510.core.interfaces` package into role
 subpackages (lifecycle, environment, progress, commands, logging, execution,
-configuration, performance, modules, network, registry, terminal). There are
+configuration, performance, modules, network, registry, terminal, security).
+There are
 **no forwarding stubs**: consumers on an older core line must rewrite their
 `interfaces.*` imports when upgrading — see
 [MIGRATION_MAP.md](../MIGRATION_MAP.md).

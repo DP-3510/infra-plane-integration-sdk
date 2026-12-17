@@ -7,8 +7,14 @@ behavior depends on them:
 - `HttpClientsFallbackHandler` (used by `InfrastructureSecretsLoader` and
   `InfraPlaneAdapter`) resolves the three `*_HTTP_CLIENT_FALLBACK_ENABLED`
   flags from the registered `ClientsModule`.
+- The trust-every-one client that handler may select can only be built when
+  `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true` **and**
+  `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE=true` (core build-time double
+  opt-in).
 - Core HTTP sends honor the `HTTP_REQUESTS_RETRY_*` and
-  `HTTP_RESPONSE_*_MAX_BODY_BYTES` knobs.
+  `HTTP_RESPONSE_*_MAX_BODY_BYTES` knobs; `HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS`
+  decides whether POST-built SDK calls may retry at all, and
+  `HTTP_BODY_READER_POOL_SIZE` bounds streaming body reads.
 - `EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS` bounds core's execution
   cancellation, which the SDK's bootstrap and async work inherit.
 
@@ -20,10 +26,14 @@ behavior depends on them:
   verify against core source before relying on it.
 - **SDK-owned variables** live in the sibling groups
   [../infrastructure/](../infrastructure/) and [../secrets/](../secrets/).
-- **All other core variables** (`MAIN_MODULE_*`, `DEBUGGING_MODULE_*`,
-  `VAULT_*`, `NTW_VAULT_*`, keystore/truststore, file logging, ...) are
-  documented exclusively in core's
-  `docs/reference/configuration/variables/` tree — do not duplicate them here.
+- **All other core variables** (`MAIN_MODULE_*`, `ROOT_PROTECTION_*`,
+  `DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
+  `NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
+  `FILE_LOGGING_CORE_*`, ...) are documented exclusively in core's
+  `docs/reference/configuration/variables/` tree — do not duplicate them
+  here. The `ROOT_PROTECTION_*`, `DEBUGGING_MODULE_CORE_*`, and
+  `FILE_LOGGING_CORE_*` groups in particular have no SDK surface and are
+  documented in core only.
 
 ## Variables
 
@@ -35,6 +45,12 @@ behavior depends on them:
 | `DEFAULT_HTTP_CLIENT_FALLBACK_ENABLED` | `true` | [DEFAULT_HTTP_CLIENT_FALLBACK_ENABLED.md](DEFAULT_HTTP_CLIENT_FALLBACK_ENABLED.md) |
 | `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED` | `false` (opt-in) | [TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED.md](TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED.md) |
 
+### Trust-all build opt-in (clients)
+
+| Variable | Default (core) | File |
+|----------|----------------|------|
+| `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE` | `false` (build refused) | [TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE.md](TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE.md) |
+
 ### HTTP retry and body caps (clients)
 
 | Variable | Default (core) | File |
@@ -44,6 +60,8 @@ behavior depends on them:
 | `HTTP_REQUESTS_RETRY_BACKOFF_MAX_MS` | `0` (uncapped) | [HTTP_REQUESTS_RETRY_BACKOFF_MAX_MS.md](HTTP_REQUESTS_RETRY_BACKOFF_MAX_MS.md) |
 | `HTTP_REQUESTS_RETRY_JITTER_MS` | `0` (none) | [HTTP_REQUESTS_RETRY_JITTER_MS.md](HTTP_REQUESTS_RETRY_JITTER_MS.md) |
 | `HTTP_REQUESTS_RETRYABLE_FAILURE_STAGES` | empty (all stages) | [HTTP_REQUESTS_RETRYABLE_FAILURE_STAGES.md](HTTP_REQUESTS_RETRYABLE_FAILURE_STAGES.md) |
+| `HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS` | `false` (POST sent once) | [HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS.md](HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS.md) |
+| `HTTP_BODY_READER_POOL_SIZE` | `4` (clamped `1`–`64`) | [HTTP_BODY_READER_POOL_SIZE.md](HTTP_BODY_READER_POOL_SIZE.md) |
 | `HTTP_RESPONSE_MAX_BODY_BYTES` | `1073741824` (1 GiB) | [HTTP_RESPONSE_MAX_BODY_BYTES.md](HTTP_RESPONSE_MAX_BODY_BYTES.md) |
 | `HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES` | `1073741824` (1 GiB) | [HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES.md](HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES.md) |
 
