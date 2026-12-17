@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.modules.MainModule;
-import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
 import io.github.dp3510.core.secrets.SecretManagerModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;

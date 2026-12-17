@@ -5,7 +5,7 @@ import java.net.http.HttpRequest;
 import tools.jackson.databind.JsonNode;
 // core
 import io.github.dp3510.core.modules.MainModule;
-import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own

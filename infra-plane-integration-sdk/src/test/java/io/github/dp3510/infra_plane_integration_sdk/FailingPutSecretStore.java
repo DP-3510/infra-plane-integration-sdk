@@ -3,7 +3,7 @@ package io.github.dp3510.infra_plane_integration_sdk;
 import java.util.Set;
 // mvn
 // core
-import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 

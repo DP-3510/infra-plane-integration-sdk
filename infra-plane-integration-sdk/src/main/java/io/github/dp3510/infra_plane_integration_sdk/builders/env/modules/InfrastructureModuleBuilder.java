@@ -4,7 +4,7 @@ package io.github.dp3510.infra_plane_integration_sdk.builders.env.modules;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.interfaces.LxEnvironmentInt;
+import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
 import io.github.dp3510.core.core.ModuleManager;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;

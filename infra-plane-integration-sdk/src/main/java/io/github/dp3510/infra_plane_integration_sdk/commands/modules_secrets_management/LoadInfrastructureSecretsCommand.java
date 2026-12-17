@@ -2,7 +2,7 @@ package io.github.dp3510.infra_plane_integration_sdk.commands.modules_secrets_ma
 // java
 // mvn
 // core
-import io.github.dp3510.core.interfaces.LxCommandInt;
+import io.github.dp3510.core.interfaces.commands.LxCommandInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // sdk
