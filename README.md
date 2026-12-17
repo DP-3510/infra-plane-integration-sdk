@@ -68,7 +68,8 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
   `"infrastructure-module"` additional-module key and the `modules_secrets_management`
   command group — mirroring core's configs→modules rename.
 - L1 terminal commands follow the `infr` scope code; the command registry lives in
-  [docs/2.0.0/terminal/](docs/2.0.0/terminal/README.md).
+  [docs/operations/terminal.md](docs/operations/terminal.md) (frozen seed:
+  [docs/2.0.0/terminal/](docs/2.0.0/terminal/README.md)).
 
 ## Historical notes: what was new in 1.5.0
 
@@ -102,13 +103,21 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
 
 ## Build and test
 
+Run the canonical verification command from the repository root:
+
 ```bash
-cd infra-plane-integration-sdk
-mvn clean verify
+mvn -B -ntp -f infra-plane-integration-sdk/pom.xml clean verify
 ```
 
 The build treats compiler warnings as errors, runs JUnit tests, and produces a JaCoCo report at
 `infra-plane-integration-sdk/target/site/jacoco/index.html`.
+
+The `2.0.0-beta-01-SNAPSHOT` line depends on the equally-versioned
+`io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT`, which is not published to Maven Central yet —
+install it from the [core](https://github.com/DP-3510/core) source tree first
+(`mvn -B -ntp -f core/pom.xml clean install` run inside the core checkout). The full prerequisite
+list and the runnable consumer example are in the
+[getting-started guide](docs/guides/getting-started.md) and the [expl/](expl/README.md) examples.
 
 ## Usage
 
@@ -141,12 +150,26 @@ import io.github.dp3510.core.tools.EnvironmentModule;
 new L1AppStarter(EnvironmentModule.of(values)).processing();
 ```
 
-See the [integration guide](docs/2.0.0/integration/README.md) for boot contracts, environment
-variables, and request-builder examples.
+See the [integration guide](docs/guides/integration/README.md) for boot contracts, environment
+variables, and request-builder examples; runnable consumer examples live under
+[expl/](expl/README.md).
 
 ## Documentation
 
-Documentation for the `2.0.0` development line lives in
+Current-version documentation lives in the evergreen tree indexed by
+[docs/README.md](docs/README.md):
+
+- [Guides](docs/guides/) — getting started, configuration, and infra-plane integration
+  (remote config, remote report, access policy, secrets/Vault)
+- [API reference](docs/api/) — public component pages plus a pointer to core's `Lx*Int`
+  contract reference
+- [Operations](docs/operations/) — L1 terminal commands, known issues, platform support
+- [Reference](docs/reference/) — every SDK-owned environment variable, core-owned pointer pages,
+  and conventions
+- [Testing](docs/testing/) — suite layout, test tiers, and the guarantees registry
+- [Development](docs/development/) — onboarding, documentation versioning, and maintenance
+
+The frozen point-in-time snapshot of the `2.0.0` documentation line remains at
 [docs/2.0.0](docs/2.0.0/README.md):
 
 - [arguments/](docs/2.0.0/arguments/) — boot contracts, one file per environment variable
@@ -157,5 +180,5 @@ Documentation for the `2.0.0` development line lives in
 
 ## License
 
-Licensed under the [GNU General Public License, version 2](LICENSE).
+Licensed under the [Apache License, Version 2.0](LICENSE).
 Copyright 2026 Dmytro Pylypenko — see [NOTICE](NOTICE).

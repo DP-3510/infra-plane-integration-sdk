@@ -1,0 +1,13 @@
+{
+  "name": "sdk-docs-checks",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Documentation validation tooling for DP-3510/infra-plane-integration-sdk (blocking doc CI, ported from DP-3510/core tools/docs).",
+  "scripts": {
+    "check": "./check-docs.sh"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0",
+    "markdownlint-cli2": "0.24.2"
+  }
+}

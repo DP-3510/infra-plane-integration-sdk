@@ -33,9 +33,10 @@ The build enforces `-Xlint:all -Werror`, runs JUnit tests, and produces a JaCoCo
 ## Before submitting
 
 1. Run `mvn -B -ntp -f infra-plane-integration-sdk/pom.xml clean verify` from the SDK repository root.
-2. Check `git diff --check`.
-3. Confirm documentation still matches behavior.
-4. Confirm no secrets or environment-specific local files are included.
+2. Run `bash tools/docs/check-docs.sh` when documentation or examples changed.
+3. Check `git diff --check`.
+4. Confirm documentation still matches behavior.
+5. Confirm no secrets or environment-specific local files are included.
 
 ## Reporting issues
 

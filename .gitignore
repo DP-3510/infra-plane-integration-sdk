@@ -1,5 +1,6 @@
 # Compiled class file
 *.class
+**/target/
 
 # Log file
 *.log
@@ -26,3 +27,15 @@ replay_pid*
 # other
 .vscode/
 target/
+.m2/
+
+# Local environment and secrets
+.env
+*.env
+
+# Local pipeline planning artifacts
+plan/
+
+# Doc-check tooling dependencies (tools/docs)
+node_modules/
+__pycache__/

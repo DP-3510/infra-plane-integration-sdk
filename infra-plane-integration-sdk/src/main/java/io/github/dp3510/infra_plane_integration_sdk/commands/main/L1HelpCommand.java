@@ -3,7 +3,7 @@ package io.github.dp3510.infra_plane_integration_sdk.commands.main;
 import java.util.LinkedHashMap;
 // mvn
 // core
-import io.github.dp3510.core.interfaces.LxNonInteractiveCommandInt;
+import io.github.dp3510.core.interfaces.commands.LxNonInteractiveCommandInt;
 import io.github.dp3510.core.terminal.available_commands.main.HelpCommand;
 import io.github.dp3510.core.tools.Output;
 import io.github.dp3510.core.tools.debugging.LogOutputModule;

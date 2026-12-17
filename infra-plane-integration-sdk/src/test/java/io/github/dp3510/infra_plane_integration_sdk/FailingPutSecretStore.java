@@ -3,17 +3,17 @@ package io.github.dp3510.infra_plane_integration_sdk;
 import java.util.Set;
 // mvn
 // core
-import io.github.dp3510.core.interfaces.LxSecretStoreInt;
+import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 
 // test stub: delegates every operation to a real secret store except put,
 // which always fails so secret-store result checks can be exercised
-class FailingPutSecretStore implements LxSecretStoreInt {
+public class FailingPutSecretStore implements LxSecretStoreInt {
 
     private final LxSecretStoreInt delegate;
 
-    FailingPutSecretStore(
+    public FailingPutSecretStore(
         LxSecretStoreInt delegate
     ) {
         this.delegate = delegate;

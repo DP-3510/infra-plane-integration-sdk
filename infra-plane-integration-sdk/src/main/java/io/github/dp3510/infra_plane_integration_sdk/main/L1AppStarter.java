@@ -4,11 +4,11 @@ package io.github.dp3510.infra_plane_integration_sdk.main;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.interfaces.LxAppStarterInt;
-import io.github.dp3510.core.interfaces.LxEnvironmentInt;
-import io.github.dp3510.core.interfaces.LxProgressControllerInt;
-import io.github.dp3510.core.interfaces.LxProgressSessionInt;
-import io.github.dp3510.core.interfaces.LxProgressTaskInt;
+import io.github.dp3510.core.interfaces.lifecycle.LxAppStarterInt;
+import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
+import io.github.dp3510.core.interfaces.progress.LxProgressControllerInt;
+import io.github.dp3510.core.interfaces.progress.LxProgressSessionInt;
+import io.github.dp3510.core.interfaces.progress.LxProgressTaskInt;
 import io.github.dp3510.core.core.CoreStarterModule;
 import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.modules.MainModule;
@@ -17,7 +17,7 @@ import io.github.dp3510.core.tools.progress.TerminalProgressRunnerModule;
 import io.github.dp3510.infra_plane_integration_sdk.builders.L1ModuleBuilderController;
 import io.github.dp3510.infra_plane_integration_sdk.loaders.L1DataLoadController;
 import io.github.dp3510.infra_plane_integration_sdk.setters.L1CommandSetter;
-import io.github.dp3510.infra_plane_integration_sdk.tools.infra_plane.main.InfraPlaneAdapter;
+import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.InfraPlaneAdapter;
 
 public class L1AppStarter implements LxAppStarterInt {
     

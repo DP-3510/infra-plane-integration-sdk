@@ -15,8 +15,8 @@
 
     <licenses>
         <license>
-            <name>GNU General Public License, version 2</name>
-            <url>https://www.gnu.org/licenses/old-licenses/gpl-2.0.html</url>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
             <distribution>repo</distribution>
         </license>
     </licenses>
@@ -46,6 +46,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <spring-boot.version>4.2.0</spring-boot.version>
+        <!-- JUnit tag names excluded from the default test run.
+             No test carries these tags yet, so the default set is unchanged;
+             the *-tests profiles below re-include tiers on demand. -->
+        <test.excluded.groups>slow,concurrency,integration</test.excluded.groups>
     </properties>
 
     <dependencyManagement>
@@ -108,7 +112,7 @@
                         <configuration>
                             <rules>
                                 <requireJavaVersion>
-                                    <version>[21,22)</version>
+                                    <version>[21,)</version>
                                 </requireJavaVersion>
                                 <requireMavenVersion>
                                     <version>[3.8,)</version>
@@ -147,6 +151,7 @@
                 <version>3.6.1</version>
                 <configuration>
                     <useModulePath>false</useModulePath>
+                    <excludedGroups>${test.excluded.groups}</excludedGroups>
                 </configuration>
             </plugin>
 
@@ -179,10 +184,176 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                        <!-- Explicit formats — HTML for humans, XML/CSV as
+                             machine-readable coverage summaries. Advisory only,
+                             no coverage thresholds. -->
+                        <configuration>
+                            <formats>
+                                <format>HTML</format>
+                                <format>XML</format>
+                                <format>CSV</format>
+                            </formats>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Central Portal publishing configuration. Inert until a
+                 maintainer runs `deploy` with real credentials; mirrors
+                 core's release-readiness setup. -->
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>0.12.0</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>central</publishingServerId>
+                </configuration>
+            </plugin>
+
+            <!-- CycloneDX SBOM generated during the build so release
+                 artifacts carry an inventory of all dependencies.
+                 Report-only: never fails the build. -->
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>2.9.3</version>
+                <executions>
+                    <execution>
+                        <id>make-aggregate-bom</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Maintainer-only release profile: attaches sources, javadoc and
+             GPG signatures when publishing. Never run in CI — GPG signing
+             requires local maintainer keys. -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>3.4.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.12.0</version>
+                        <configuration>
+                            <doclint>none</doclint>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Test tiers: opt-in profiles that re-include the tag-excluded
+             tiers. Default `verify` skips tests tagged
+             @Tag("slow"), @Tag("concurrency"), @Tag("integration");
+             `all-tests` restores the full unfiltered run. -->
+        <profile>
+            <id>slow-tests</id>
+            <properties>
+                <test.excluded.groups>concurrency,integration</test.excluded.groups>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>concurrency-tests</id>
+            <properties>
+                <test.excluded.groups>slow,integration</test.excluded.groups>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>integration-tests</id>
+            <properties>
+                <test.excluded.groups>slow,concurrency</test.excluded.groups>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>all-tests</id>
+            <properties>
+                <test.excluded.groups></test.excluded.groups>
+            </properties>
+        </profile>
+
+        <!-- Opt-in dependency vulnerability scan.
+             NOT bound to the default lifecycle: plugin 13.x requires an
+             NVD API key (NVD_API_KEY env / -DnvdApiKey) and downloads
+             vulnerability data, so the scan runs only on demand:
+               mvn -f infra-plane-integration-sdk/pom.xml verify -Psecurity-scan
+             The GitHub-side scan (Dependabot + CI job) is configured
+             outside this pom. -->
+        <profile>
+            <id>security-scan</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>13.0.0</version>
+                        <configuration>
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                            <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>dependency-check</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>
