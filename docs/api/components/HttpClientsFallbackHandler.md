@@ -1,6 +1,6 @@
 # HttpClientsFallbackHandler
 
-**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.clients` — `HttpClientsFallbackHandler`
+**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.network` — `HttpClientsFallbackHandler`
 **Audience:** consumers calling the SDK HTTP path programmatically
 
 ## Purpose
@@ -41,6 +41,18 @@ This mirrors core's `NetworkSecretsLoaderModule` flag resolution verbatim.
 Duplicate client instances are deduplicated, and the pinned `workingClient`
 fast path is tried first on every call.
 
+The trust-all candidate is additionally gated by core's build-time double
+opt-in: `ModuleManager.getTrustEveryOneHttpClient()` returns a client only
+when core's `TrustEveryOneHttpClientBuilder` accepted the build, which it
+refuses unless **both** `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true` and
+`TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE=true` are set (enforced in every
+environment — core has no production indicator). The handler does not
+consult `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE` at the use site; without the
+two build-time flags the trust-all client simply does not exist, so
+`TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED=true` alone cannot make it
+reachable. Effective chain: OVERRIDE + BUILD (client exists) →
+FALLBACK_ENABLED (handler may select it).
+
 ## Behavior notes
 
 - `existClients()` reports whether any client object exists — it does **not**
@@ -75,7 +87,10 @@ registered `CLIENTS_MODULE`. See [InfraPlaneAdapter.md](InfraPlaneAdapter.md).
   `ClientsModuleBuilder` from `CUSTOM_HTTP_CLIENT_FALLBACK_ENABLED`,
   `DEFAULT_HTTP_CLIENT_FALLBACK_ENABLED`,
   `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED` (core-owned env vars — see
-  the planned `docs/reference/configuration/variables/core/` pages)
+  [../../reference/configuration/variables/core/TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED.md](../../reference/configuration/variables/core/TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED.md));
+  the trust-all client itself is gated by core's build-time
+  `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT` + `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE`
+  double opt-in
 
 ---
 

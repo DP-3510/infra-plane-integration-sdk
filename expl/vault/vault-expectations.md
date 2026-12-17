@@ -57,9 +57,12 @@ tries the available secure clients before any insecure fallback, in this order:
 2. the built default secure JDK HTTP client, when present;
 3. the trust-all HTTP client only when it was explicitly built.
 
-The trust-all fallback is insecure and opt-in only (`BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true`). It
-trusts any certificate and disables hostname verification; prefer adding the Vault server CA or
-certificate chain to the truststore and do not use the trust-all fallback in production.
+The trust-all fallback is insecure and opt-in only. Core builds the trust-all client only
+under a double build-time opt-in (`BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true` together with
+`TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE=true`), and the SDK's `HttpClientsFallbackHandler` selects
+it only when `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED=true`. It trusts any certificate and
+disables hostname verification; prefer adding the Vault server CA or certificate chain to the
+truststore and do not use the trust-all fallback in production.
 
 ## Secret lifecycle expectations
 

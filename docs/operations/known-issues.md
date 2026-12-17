@@ -90,8 +90,12 @@ caveat applies when the consuming application enables core file logging.
 `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED`) only when the installed
 `ClientsModule` has `ARE_SET=true`; otherwise secure defaults apply
 (custom + default enabled, trust-all disabled). Trust-all is therefore
-**opt-in**: it requires both `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true` and the
-matching fallback flag, and its use emits a `LogStatus.SECURITY` notice. See
+**opt-in** through the full chain: the client itself exists only when core's
+build-time double opt-in is satisfied (`BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true`
+plus `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE=true`, enforced by core's
+`TrustEveryOneHttpClientBuilder`), and the handler may select it only when the
+matching `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED=true` fallback flag is
+set. Serving a request through it emits a `LogStatus.SECURITY` notice. See
 [api/components/HttpClientsFallbackHandler.md](../api/components/HttpClientsFallbackHandler.md).
 
 ### Terminal command interruption is cooperative

@@ -139,7 +139,10 @@ Every public `InfraPlaneAdapter` method runs `checkBeforeProcessing` first and f
 1. At least one core HTTP client is built (`ModuleManager.getCustomHttpClient()`,
    `getDefaultHttpClient()`, or `getTrustEveryOneHttpClient()`). The build flags are core-owned
    (`BUILD_CUSTOM_HTTP_CLIENT`, `BUILD_DEFAULT_HTTP_CLIENT`,
-   `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT`); the trust-all client is insecure and opt-in only.
+   `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT`); the trust-all client is insecure and opt-in only, and
+   requires the additional build-time opt-in `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE=true` before
+   core can build it. The SDK's fallback handler selects it only when
+   `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED=true`.
 2. `mainModule`, `infrastructureModule`, and `secretManager` are non-null.
 3. `infrastructureModule.IS_CONNECTED_TO_INFRASTRUCTURE` is `true`.
 4. `APP_AUTH_CLEAR_KEY` and `APP_ACCESS_TOKEN` exist in the secret manager.

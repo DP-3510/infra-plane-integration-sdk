@@ -33,6 +33,16 @@ client exists, it is tried last in the fallback order; a successful request
 through it emits a `LogStatus.SECURITY` notice ("insecure
 TRUST_EVERY_ONE_HTTP_CLIENT fallback").
 
+The client itself is gated upstream by core's build-time double opt-in:
+`TrustEveryOneHttpClientBuilder` refuses the build unless both
+`BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true` and
+`TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE=true` are set, in every environment.
+Without that pair `ModuleManager.getTrustEveryOneHttpClient()` returns
+`null`, so this flag alone cannot make the insecure client reachable — the
+effective chain is OVERRIDE + BUILD (client exists) → FALLBACK_ENABLED
+(handler may select it). The handler does not consult OVERRIDE at the use
+site.
+
 ## Canonical documentation
 
 - Core page:
