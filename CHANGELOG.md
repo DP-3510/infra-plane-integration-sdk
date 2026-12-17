@@ -4,8 +4,40 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
 
 ## [2.0.0-beta-01-SNAPSHOT] - Unreleased
 
+### Added
+
+- Evergreen documentation tree under `docs/` — guides (getting-started,
+  configuration, integration), API component reference, operations
+  (terminal commands, known issues, platform support), configuration-variable
+  reference, testing guarantees registry, and development docs — enforced by
+  the `tools/docs/check-docs.sh` markdownlint/link/Mermaid/freshness gate. The
+  frozen `docs/2.0.0/` snapshot is unchanged.
+- Runnable and documentation examples under `expl/`: environment
+  `.env.example` templates, downstream and Vault expectations,
+  SDK-domain remote-config/remote-report/access-policy notes, and a
+  compilable `expl/consumer-maven` consumer example.
+- Repository governance files: `AGENTS.md` and an SDK-adapted `STYLE_GUIDE.md`.
+- Maven quality profiles: opt-in test tiers (`slow-tests`,
+  `concurrency-tests`, `integration-tests`, `all-tests`), a `-Psecurity-scan`
+  OWASP dependency-check profile, CycloneDX SBOM generation, a maintainer-only
+  `-Prelease` profile (sources/Javadoc/GPG), and Maven Central publishing
+  metadata.
+- CI coverage for the `dev` branch, a patch-whitespace gate, a blocking docs
+  check job, and a weekly vulnerability scan (Trivy plus the gated OWASP lane).
+
 ### Changed
 
+- All core `interfaces.*` imports migrated to core's role subpackages
+  (`interfaces.lifecycle`, `interfaces.environment`, `interfaces.progress`,
+  `interfaces.commands`, `interfaces.logging`).
+- `HttpClientsFallbackHandler` now honors the core `ClientsModule`
+  `*_HTTP_CLIENT_FALLBACK_ENABLED` flags with core's `ARE_SET` guard: the
+  insecure trust-every-one client is used only when
+  `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED=true`; a missing or
+  unconfigured `ClientsModule` applies the secure defaults (custom and
+  default enabled, trust-all disabled).
+- Tests isolate `ModuleManager` state through core's
+  `ModuleManager.resetForTests()` instead of hand-rolled snapshot/restore.
 - Migrated the SDK artifact to `2.0.0-beta-01-SNAPSHOT` for the coordinated `2.0.0`
   beta line.
 - Migrated to core `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT` and its renamed

@@ -21,10 +21,12 @@ Do not include real secrets, private keys, tokens, certificates, or production d
 
 ## Security notes for users
 
-- `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true` creates a client that disables certificate validation
-  and allows Vault secret loading to use it as a final fallback after secure clients fail. It is
-  intended only for controlled local development or tightly isolated networks and must not be used
-  in production. Prefer adding a custom Vault CA/certificate to the truststore.
+- `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT=true` creates a client that disables certificate validation.
+  It is used for Vault secret loading as a final fallback only when
+  `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED=true` is also set on the core `ClientsModule`;
+  both default to `false`, so the insecure client is opt-in only. It is intended only for
+  controlled local development or tightly isolated networks and must not be used in production.
+  Prefer adding a custom Vault CA/certificate to the truststore.
 - Core loads secrets into memory as `char[]` values and removes temporary Vault coordinates after
   successful remote loading. Avoid passing secret-bearing objects to logging or output utilities.
 - The interactive terminal can take ownership of process console streams. Enable it only in
