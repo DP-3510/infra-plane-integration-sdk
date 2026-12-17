@@ -77,6 +77,44 @@ public class RequestsBuilderContractTest {
     }
 
     @Test
+    void placeUsesPostAsServerExpects() {
+        // pins the non-idempotent surface: core's retry gate collapses POST
+        // sends to a single attempt unless HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS is set
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode document = mapper.createObjectNode().put("test", "value");
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.place(document, "test-db", "test-collection");
+
+        assertTrue(requestResult.getSuccess());
+        assertEquals("POST", requestResult.getData().method());
+    }
+
+    @Test
+    void placeManyUsesPostAsServerExpects() {
+        // pins the non-idempotent surface: core's retry gate collapses POST
+        // sends to a single attempt unless HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS is set
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode documents = mapper.createArrayNode().add(mapper.createObjectNode().put("test", "value"));
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.placeMany(documents, "test-db", "test-collection");
+
+        assertTrue(requestResult.getSuccess());
+        assertEquals("POST", requestResult.getData().method());
+    }
+
+    @Test
     void approveAccessToEndPointSendsTokenHeadersInCorrectOrder() {
         // regression: 1.4.0 sent Token-Owner and Id swapped, making authorization impossible
         AdditionlRequestsBuilder builder = new AdditionlRequestsBuilder(
