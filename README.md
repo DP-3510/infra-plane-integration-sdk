@@ -180,5 +180,5 @@ The frozen point-in-time snapshot of the `2.0.0` documentation line remains at
 
 ## License
 
-Licensed under the [GNU General Public License, version 2](LICENSE).
+Licensed under the [Apache License, Version 2.0](LICENSE).
 Copyright 2026 Dmytro Pylypenko — see [NOTICE](NOTICE).

@@ -27,6 +27,7 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
 
 ### Changed
 
+- Relicensed from GPLv2 to the Apache License, Version 2.0.
 - All core `interfaces.*` imports migrated to core's role subpackages
   (`interfaces.lifecycle`, `interfaces.environment`, `interfaces.progress`,
   `interfaces.commands`, `interfaces.logging`).

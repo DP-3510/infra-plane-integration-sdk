@@ -26,7 +26,7 @@ git clone https://github.com/DP-3510/infra-plane-integration-sdk.git
 cd infra-plane-integration-sdk
 ```
 
-The repository is public under GPLv2. Local build output under
+The repository is public under the Apache License, Version 2.0. Local build output under
 `*/target/` is gitignored build output — never commit it.
 
 ## 2. Install the core SNAPSHOT
@@ -159,7 +159,8 @@ subsystem pages, [templates/subsystem-page.md](../templates/subsystem-page.md).
 
 ## 9. First contribution
 
-1. **Work on `dev`, never `main`.** This repository is public GPLv2 and all
+1. **Work on `dev`, never `main`.** This repository is public under the Apache
+   License, Version 2.0 and all
    changes land on `dev` first; promotion to `main` happens only after the
    GitHub CI run on `dev` is green (see [AGENTS.md](../../AGENTS.md)). Branch
    your work from `dev`.
