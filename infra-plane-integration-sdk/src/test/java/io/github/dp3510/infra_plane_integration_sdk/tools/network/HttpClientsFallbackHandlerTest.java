@@ -279,6 +279,24 @@ public class HttpClientsFallbackHandlerTest {
     }
 
     @Test
+    void skipsDisabledTrustEveryOneClient() {
+        // mirror of core's NetworkSecretsLoaderModule: under an ARE_SET module the
+        // trust-every-one candidate is gated only by TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED;
+        // TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE is enforced by core's builder at build time
+        installClientsModule(true, true, false);
+        ModuleManager.setCustomHttpClient(customClient);
+        ModuleManager.setDefaultHttpClient(defaultClient);
+        ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
+
+        ProcessingResult<String> result = new HttpClientsFallbackHandler().executeWithFallback(failingUntil(trustEveryOneClient));
+
+        assertFalse(result.getSuccess());
+        assertEquals(2, invocationOrder.size());
+        assertSame(customClient, invocationOrder.get(0));
+        assertSame(defaultClient, invocationOrder.get(1));
+    }
+
+    @Test
     void appliesSecureDefaultsForNonConfiguredClientsModule() {
         // a ClientsModule without ARE_SET (the no-arg constructor) must not enable
         // the insecure trust-every-one fallback
