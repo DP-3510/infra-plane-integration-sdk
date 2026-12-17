@@ -21,45 +21,17 @@ public class VaultSecretsEnvLoaderTest {
 
     private static final String INFRASTRUCTURE_MODULE_KEY = "infrastructure-module";
 
-    private VaultModule previousVaultModule;
-    private boolean infrastructureModuleExisted;
-    private Object previousInfrastructureModule;
-    private LxSecretStoreInt previousSecretManager;
-
     @BeforeEach
     void setUp() {
-        this.previousVaultModule = ModuleManager.getVaultModule();
-        this.infrastructureModuleExisted = ModuleManager.existAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.previousInfrastructureModule = ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.previousSecretManager = ModuleManager.getSecretManager();
+        ModuleManager.resetForTests();
 
         ModuleManager.setVaultModule(new VaultModule());
         setInfrastructureModule(connectedModule());
-
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager.exist("INFR_VAULT_SECRET_PATH"))
-            secretManager.remove("INFR_VAULT_SECRET_PATH");
-
-        if (secretManager.exist("INFR_VAULT_SECRET_TOKEN"))
-            secretManager.remove("INFR_VAULT_SECRET_TOKEN");
     }
 
     @AfterEach
     void tearDown() {
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager != null) {
-            if (secretManager.exist("INFR_VAULT_SECRET_PATH"))
-                secretManager.remove("INFR_VAULT_SECRET_PATH");
-
-            if (secretManager.exist("INFR_VAULT_SECRET_TOKEN"))
-                secretManager.remove("INFR_VAULT_SECRET_TOKEN");
-        }
-
-        ModuleManager.setVaultModule(this.previousVaultModule);
-        restoreInfrastructureModule();
-        restoreSecretManager();
+        ModuleManager.resetForTests();
     }
 
     private InfrastructureModule connectedModule() {
@@ -85,21 +57,6 @@ public class VaultSecretsEnvLoaderTest {
             ModuleManager.replaceAdditionalModule(INFRASTRUCTURE_MODULE_KEY, infrastructureModule);
         else
             ModuleManager.addAdditionalModule(INFRASTRUCTURE_MODULE_KEY, infrastructureModule);
-    }
-
-    private void restoreInfrastructureModule() {
-        if (this.infrastructureModuleExisted)
-            ModuleManager.replaceAdditionalModule(INFRASTRUCTURE_MODULE_KEY, this.previousInfrastructureModule);
-        else
-            ModuleManager.removeAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
-    }
-
-    private void restoreSecretManager() {
-        if (this.previousSecretManager == null)
-            return;
-
-        if (ModuleManager.getSecretManager() != this.previousSecretManager)
-            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, this.previousSecretManager);
     }
 
     private HashMap<String, String> vaultSecretsEnvironment() {
@@ -196,18 +153,12 @@ public class VaultSecretsEnvLoaderTest {
             8200
         ));
 
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
         ModuleManager.removeModule(LxSecretStoreInt.class);
 
-        try {
-            ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
 
-            assertFalse(loadResult.getSuccess());
-            assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
-        }
-        finally {
-            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, secretManager);
-        }
+        assertFalse(loadResult.getSuccess());
+        assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
     }
 
     @Test
@@ -222,14 +173,9 @@ public class VaultSecretsEnvLoaderTest {
         LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
         ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, new FailingPutSecretStore(secretManager));
 
-        try {
-            ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
 
-            assertFalse(loadResult.getSuccess());
-            assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
-        }
-        finally {
-            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, secretManager);
-        }
+        assertFalse(loadResult.getSuccess());
+        assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
     }
 }

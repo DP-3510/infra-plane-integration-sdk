@@ -20,27 +20,11 @@ public class L1DataLoadControllerTest {
 
     private static final String INFRASTRUCTURE_MODULE_KEY = "infrastructure-module";
 
-    private VaultModule previousVaultModule;
-    private boolean infrastructureModuleExisted;
-    private Object previousInfrastructureModule;
-    private LxSecretStoreInt previousSecretManager;
-
     @BeforeEach
     void setUp() {
-        this.previousVaultModule = ModuleManager.getVaultModule();
-        this.infrastructureModuleExisted = ModuleManager.existAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.previousInfrastructureModule = ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.previousSecretManager = ModuleManager.getSecretManager();
+        ModuleManager.resetForTests();
 
         ModuleManager.setVaultModule(new VaultModule());
-
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager.exist("APP_AUTH_CLEAR_KEY"))
-            secretManager.remove("APP_AUTH_CLEAR_KEY");
-
-        if (secretManager.exist("APP_ACCESS_TOKEN"))
-            secretManager.remove("APP_ACCESS_TOKEN");
 
         InfrastructureModule infrastructureModule = new InfrastructureModule(
             true,
@@ -64,34 +48,7 @@ public class L1DataLoadControllerTest {
 
     @AfterEach
     void tearDown() {
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager != null) {
-            if (secretManager.exist("APP_AUTH_CLEAR_KEY"))
-                secretManager.remove("APP_AUTH_CLEAR_KEY");
-
-            if (secretManager.exist("APP_ACCESS_TOKEN"))
-                secretManager.remove("APP_ACCESS_TOKEN");
-        }
-
-        ModuleManager.setVaultModule(this.previousVaultModule);
-        restoreInfrastructureModule();
-        restoreSecretManager();
-    }
-
-    private void restoreInfrastructureModule() {
-        if (this.infrastructureModuleExisted)
-            ModuleManager.replaceAdditionalModule(INFRASTRUCTURE_MODULE_KEY, this.previousInfrastructureModule);
-        else
-            ModuleManager.removeAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
-    }
-
-    private void restoreSecretManager() {
-        if (this.previousSecretManager == null)
-            return;
-
-        if (ModuleManager.getSecretManager() != this.previousSecretManager)
-            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, this.previousSecretManager);
+        ModuleManager.resetForTests();
     }
 
     @Test

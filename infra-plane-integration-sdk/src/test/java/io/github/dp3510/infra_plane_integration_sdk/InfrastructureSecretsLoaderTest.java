@@ -31,16 +31,10 @@ public class InfrastructureSecretsLoaderTest {
     private HttpServer vaultServer;
     private String vaultResponseBody;
 
-    private VaultModule previousVaultModule;
-    private ClientsModule previousClientsModule;
-    private ObjectMapper previousObjectMapper;
-    private HttpClient previousDefaultHttpClient;
-    private boolean infrastructureModuleExisted;
-    private Object previousInfrastructureModule;
-    private LxSecretStoreInt previousSecretManager;
-
     @BeforeEach
     void setUp() throws IOException {
+        ModuleManager.resetForTests();
+
         this.vaultResponseBody = "{\"data\":{\"data\":{\"APP_AUTH_CLEAR_KEY\":\"vault-clear-key\",\"APP_ACCESS_TOKEN\":\"vault-access-token\"}}}";
 
         this.vaultServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -55,14 +49,6 @@ public class InfrastructureSecretsLoaderTest {
             }
         });
         this.vaultServer.start();
-
-        this.previousVaultModule = ModuleManager.getVaultModule();
-        this.previousClientsModule = ModuleManager.getClientsModule();
-        this.previousObjectMapper = ModuleManager.getObjectMapper();
-        this.previousDefaultHttpClient = ModuleManager.getDefaultHttpClient();
-        this.infrastructureModuleExisted = ModuleManager.existAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.previousInfrastructureModule = ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.previousSecretManager = ModuleManager.getSecretManager();
 
         ModuleManager.setVaultModule(new VaultModule(
             true,
@@ -114,43 +100,7 @@ public class InfrastructureSecretsLoaderTest {
         if (this.vaultServer != null)
             this.vaultServer.stop(0);
 
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager != null) {
-            String[] keys = new String[] {
-                "APP_AUTH_CLEAR_KEY",
-                "APP_ACCESS_TOKEN",
-                "INFR_VAULT_SECRET_PATH",
-                "INFR_VAULT_SECRET_TOKEN"
-            };
-
-            for (int i = 0; i < keys.length; i++) {
-                if (secretManager.exist(keys[i]))
-                    secretManager.remove(keys[i]);
-            }
-        }
-
-        ModuleManager.setDefaultHttpClient(this.previousDefaultHttpClient);
-        ModuleManager.setObjectMapper(this.previousObjectMapper);
-        ModuleManager.setClientsModule(this.previousClientsModule);
-        ModuleManager.setVaultModule(this.previousVaultModule);
-        restoreInfrastructureModule();
-        restoreSecretManager();
-    }
-
-    private void restoreInfrastructureModule() {
-        if (this.infrastructureModuleExisted)
-            ModuleManager.replaceAdditionalModule(INFRASTRUCTURE_MODULE_KEY, this.previousInfrastructureModule);
-        else
-            ModuleManager.removeAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
-    }
-
-    private void restoreSecretManager() {
-        if (this.previousSecretManager == null)
-            return;
-
-        if (ModuleManager.getSecretManager() != this.previousSecretManager)
-            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, this.previousSecretManager);
+        ModuleManager.resetForTests();
     }
 
     @Test
@@ -183,18 +133,12 @@ public class InfrastructureSecretsLoaderTest {
 
     @Test
     void failsWithSecurityWhenSecretManagerIsMissing() {
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
         ModuleManager.removeModule(LxSecretStoreInt.class);
 
-        try {
-            ProcessingResult<Boolean> loadResult = new InfrastructureSecretsLoader().processing();
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsLoader().processing();
 
-            assertFalse(loadResult.getSuccess());
-            assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
-        }
-        finally {
-            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, secretManager);
-        }
+        assertFalse(loadResult.getSuccess());
+        assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
     }
 
     @Test
@@ -207,13 +151,8 @@ public class InfrastructureSecretsLoaderTest {
 
         ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, new FailingPutSecretStore(isolatedSecretManager));
 
-        try {
-            ProcessingResult<Boolean> loadResult = new InfrastructureSecretsLoader().processing();
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsLoader().processing();
 
-            assertFalse(loadResult.getSuccess());
-        }
-        finally {
-            ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, this.previousSecretManager);
-        }
+        assertFalse(loadResult.getSuccess());
     }
 }

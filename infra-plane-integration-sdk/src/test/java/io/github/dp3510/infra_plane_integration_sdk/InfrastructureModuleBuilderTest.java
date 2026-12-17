@@ -3,11 +3,12 @@ package io.github.dp3510.infra_plane_integration_sdk;
 import java.util.HashMap;
 import java.util.Map;
 // mvn
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
 import io.github.dp3510.core.tools.EnvironmentModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
@@ -15,6 +16,16 @@ import io.github.dp3510.infra_plane_integration_sdk.builders.env.modules.Infrast
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
 public class InfrastructureModuleBuilderTest {
+
+    @BeforeEach
+    void setUp() {
+        ModuleManager.resetForTests();
+    }
+
+    @AfterEach
+    void tearDown() {
+        ModuleManager.resetForTests();
+    }
 
     private Map<String, String> fullValues() {
         HashMap<String, String> values = new HashMap<>();
@@ -61,19 +72,13 @@ public class InfrastructureModuleBuilderTest {
 
     @Test
     void buildsModuleFromRuntimeEnvironment() {
-        LxEnvironmentInt previousEnvironment = ModuleManager.getEnvironment();
         ModuleManager.setEnvironment(EnvironmentModule.of(fullValues()));
 
-        try {
-            ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder().processing();
+        ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder().processing();
 
-            assertTrue(buildResult.getSuccess());
-            assertNotNull(buildResult.getData());
-            assertEquals("http://localhost:8080", buildResult.getData().INFRASTRUCTURE_SERVER_ADDR);
-        }
-        finally {
-            ModuleManager.setEnvironment(previousEnvironment);
-        }
+        assertTrue(buildResult.getSuccess());
+        assertNotNull(buildResult.getData());
+        assertEquals("http://localhost:8080", buildResult.getData().INFRASTRUCTURE_SERVER_ADDR);
     }
 
     @Test

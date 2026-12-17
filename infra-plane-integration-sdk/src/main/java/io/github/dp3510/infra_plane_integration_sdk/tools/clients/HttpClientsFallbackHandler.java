@@ -4,6 +4,7 @@ import java.net.http.HttpClient;
 // mvn
 // core
 import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.modules.ClientsModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
@@ -51,23 +52,37 @@ public class HttpClientsFallbackHandler {
             HttpClient defaultHttpClient = ModuleManager.getDefaultHttpClient();
             HttpClient trustEveryOneHttpClient = ModuleManager.getTrustEveryOneHttpClient();
 
+            // a missing or unconfigured CLIENTS_MODULE applies the secure defaults:
+            // custom+default enabled, the insecure trust-every-one fallback disabled
+            ClientsModule clientsModule = ModuleManager.getClientsModule();
+
+            boolean customFallbackEnabled = true;
+            boolean defaultFallbackEnabled = true;
+            boolean trustEveryOneFallbackEnabled = false;
+
+            if (clientsModule != null && clientsModule.ARE_SET) {
+                customFallbackEnabled = clientsModule.CUSTOM_HTTP_CLIENT_FALLBACK_ENABLED;
+                defaultFallbackEnabled = clientsModule.DEFAULT_HTTP_CLIENT_FALLBACK_ENABLED;
+                trustEveryOneFallbackEnabled = clientsModule.TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED;
+            }
+
             HttpClient[] clients = new HttpClient[3];
             String[] clientNames = new String[3];
             int clientCount = 0;
 
-            if (customHttpClient != null) {
+            if (customFallbackEnabled && customHttpClient != null) {
                 clients[clientCount] = customHttpClient;
                 clientNames[clientCount] = "CUSTOM_HTTP_CLIENT";
                 clientCount++;
             }
 
-            if (defaultHttpClient != null && defaultHttpClient != customHttpClient) {
+            if (defaultFallbackEnabled && defaultHttpClient != null && defaultHttpClient != customHttpClient) {
                 clients[clientCount] = defaultHttpClient;
                 clientNames[clientCount] = "DEFAULT_HTTP_CLIENT";
                 clientCount++;
             }
 
-            if (trustEveryOneHttpClient != null && trustEveryOneHttpClient != customHttpClient && trustEveryOneHttpClient != defaultHttpClient) {
+            if (trustEveryOneFallbackEnabled && trustEveryOneHttpClient != null && trustEveryOneHttpClient != customHttpClient && trustEveryOneHttpClient != defaultHttpClient) {
                 clients[clientCount] = trustEveryOneHttpClient;
                 clientNames[clientCount] = "TRUST_EVERY_ONE_HTTP_CLIENT";
                 clientCount++;

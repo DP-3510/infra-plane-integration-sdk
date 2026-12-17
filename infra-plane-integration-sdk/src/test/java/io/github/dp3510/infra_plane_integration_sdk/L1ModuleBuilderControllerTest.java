@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 // mvn
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
@@ -20,33 +21,14 @@ public class L1ModuleBuilderControllerTest {
     private static final String INFRASTRUCTURE_MODULE_KEY = "infrastructure-module";
     private static final String INFRA_PLANE_RESPONSE_PARSER_KEY = "infra-plane-response-parser";
 
-    private boolean infrastructureModuleExisted;
-    private Object previousInfrastructureModule;
-    private boolean responseParserExisted;
-    private Object previousResponseParser;
+    @BeforeEach
+    void setUp() {
+        ModuleManager.resetForTests();
+    }
 
     @AfterEach
     void tearDown() {
-        restoreAdditionalModule(INFRASTRUCTURE_MODULE_KEY, this.infrastructureModuleExisted, this.previousInfrastructureModule);
-        restoreAdditionalModule(INFRA_PLANE_RESPONSE_PARSER_KEY, this.responseParserExisted, this.previousResponseParser);
-    }
-
-    private void snapshotAdditionalModules() {
-        this.infrastructureModuleExisted = ModuleManager.existAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.previousInfrastructureModule = ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY);
-        this.responseParserExisted = ModuleManager.existAdditionalModules(INFRA_PLANE_RESPONSE_PARSER_KEY);
-        this.previousResponseParser = ModuleManager.getAdditionalModules(INFRA_PLANE_RESPONSE_PARSER_KEY);
-    }
-
-    private void restoreAdditionalModule(
-        String key,
-        boolean existed,
-        Object previousModule
-    ) {
-        if (existed)
-            ModuleManager.replaceAdditionalModule(key, previousModule);
-        else
-            ModuleManager.removeAdditionalModule(key);
+        ModuleManager.resetForTests();
     }
 
     private Map<String, String> fullValues() {
@@ -69,8 +51,6 @@ public class L1ModuleBuilderControllerTest {
 
     @Test
     void buildsAdditionalModulesIntoModuleManager() {
-        snapshotAdditionalModules();
-
         ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(fullValues())).buildAdditionalModules();
 
         assertTrue(buildResult.getSuccess());
@@ -80,8 +60,6 @@ public class L1ModuleBuilderControllerTest {
 
     @Test
     void failsWhenEnvironmentVariablesAreMissing() {
-        snapshotAdditionalModules();
-
         ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(new HashMap<String, String>())).buildAdditionalModules();
 
         assertFalse(buildResult.getSuccess());

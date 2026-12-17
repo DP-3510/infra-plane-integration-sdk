@@ -8,7 +8,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
+import io.github.dp3510.core.interfaces.logging.LxLogSinkInt;
+import io.github.dp3510.core.modules.ClientsModule;
 import io.github.dp3510.core.core.ModuleManager;
+import io.github.dp3510.core.tools.debugging.LogOutputModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
@@ -21,21 +24,56 @@ public class HttpClientsFallbackHandlerTest {
     private HttpClient trustEveryOneClient;
 
     private ArrayList<HttpClient> invocationOrder;
+    private final StringBuilder capturedLog = new StringBuilder();
 
     @BeforeEach
     void setUp() {
+        ModuleManager.resetForTests();
+
         customClient = HttpClient.newBuilder().build();
         defaultClient = HttpClient.newBuilder().build();
         trustEveryOneClient = HttpClient.newBuilder().build();
 
         invocationOrder = new ArrayList<>();
+
+        LogOutputModule.getInstance().setSink(new LxLogSinkInt() {
+            @Override
+            public void print(
+                String output,
+                boolean isErrorStream
+            ) {
+                HttpClientsFallbackHandlerTest.this.capturedLog.append(output);
+            }
+        });
     }
 
     @AfterEach
     void tearDown() {
-        ModuleManager.setCustomHttpClient(null);
-        ModuleManager.setDefaultHttpClient(null);
-        ModuleManager.setTrustEveryOneHttpClient(null);
+        LogOutputModule.getInstance().resetSink();
+        ModuleManager.resetForTests();
+    }
+
+    private void installClientsModule(
+        boolean customFallbackEnabled,
+        boolean defaultFallbackEnabled,
+        boolean trustEveryOneFallbackEnabled
+    ) {
+        ModuleManager.setClientsModule(new ClientsModule(
+            0,
+            "not-set",
+            false,
+            0,
+            "not-set",
+            false,
+            0,
+            "not-set",
+            false,
+            30000,
+            ClientsModule.DEFAULT_HTTP_RESPONSE_MAX_BODY_BYTES,
+            customFallbackEnabled,
+            defaultFallbackEnabled,
+            trustEveryOneFallbackEnabled
+        ));
     }
 
     private HttpClientsFallbackHandler.ClientOperationInt<String> failingUntil(
@@ -58,6 +96,7 @@ public class HttpClientsFallbackHandlerTest {
     void fallsBackThroughClientsUntilOneSucceeds() {
         // regression: in sdk 1.4.5 the first non-null client was used without fallback,
         // so an untrusted vault certificate on the default client blocked the trust-everyone client
+        installClientsModule(true, true, true);
         ModuleManager.setCustomHttpClient(customClient);
         ModuleManager.setDefaultHttpClient(defaultClient);
         ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
@@ -74,6 +113,7 @@ public class HttpClientsFallbackHandlerTest {
 
     @Test
     void reusesEstablishedClientWithoutReprobing() {
+        installClientsModule(true, true, true);
         ModuleManager.setDefaultHttpClient(defaultClient);
         ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
 
@@ -150,6 +190,7 @@ public class HttpClientsFallbackHandlerTest {
 
     @Test
     void pinnedClientFailureClearsPinAndFallsBack() {
+        installClientsModule(true, true, true);
         ModuleManager.setDefaultHttpClient(defaultClient);
         ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
 
@@ -175,5 +216,83 @@ public class HttpClientsFallbackHandlerTest {
         assertTrue(thirdResult.getSuccess());
         assertEquals(1, invocationOrder.size());
         assertSame(trustEveryOneClient, invocationOrder.get(0));
+    }
+
+    @Test
+    void skipsTrustEveryOneClientByDefault() {
+        // secure defaults: a missing CLIENTS_MODULE leaves the insecure fallback disabled
+        ModuleManager.setCustomHttpClient(customClient);
+        ModuleManager.setDefaultHttpClient(defaultClient);
+        ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
+
+        ProcessingResult<String> result = new HttpClientsFallbackHandler().executeWithFallback(failingUntil(trustEveryOneClient));
+
+        assertFalse(result.getSuccess());
+        assertEquals(2, invocationOrder.size());
+        assertSame(customClient, invocationOrder.get(0));
+        assertSame(defaultClient, invocationOrder.get(1));
+    }
+
+    @Test
+    void usesTrustEveryOneClientOnlyWhenEnabled() {
+        installClientsModule(true, true, true);
+        ModuleManager.setCustomHttpClient(customClient);
+        ModuleManager.setDefaultHttpClient(defaultClient);
+        ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
+
+        ProcessingResult<String> result = new HttpClientsFallbackHandler().executeWithFallback(failingUntil(trustEveryOneClient));
+
+        assertTrue(result.getSuccess());
+        assertEquals("done", result.getData());
+        assertEquals(3, invocationOrder.size());
+        assertSame(customClient, invocationOrder.get(0));
+        assertSame(defaultClient, invocationOrder.get(1));
+        assertSame(trustEveryOneClient, invocationOrder.get(2));
+        assertTrue(capturedLog.toString().contains("TRUST_EVERY_ONE_HTTP_CLIENT"));
+    }
+
+    @Test
+    void skipsDisabledCustomClient() {
+        installClientsModule(false, true, false);
+        ModuleManager.setCustomHttpClient(customClient);
+        ModuleManager.setDefaultHttpClient(defaultClient);
+        ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
+
+        ProcessingResult<String> result = new HttpClientsFallbackHandler().executeWithFallback(failingUntil(defaultClient));
+
+        assertTrue(result.getSuccess());
+        assertEquals(1, invocationOrder.size());
+        assertSame(defaultClient, invocationOrder.get(0));
+    }
+
+    @Test
+    void skipsDisabledDefaultClient() {
+        installClientsModule(true, false, false);
+        ModuleManager.setCustomHttpClient(customClient);
+        ModuleManager.setDefaultHttpClient(defaultClient);
+        ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
+
+        ProcessingResult<String> result = new HttpClientsFallbackHandler().executeWithFallback(failingUntil(customClient));
+
+        assertTrue(result.getSuccess());
+        assertEquals(1, invocationOrder.size());
+        assertSame(customClient, invocationOrder.get(0));
+    }
+
+    @Test
+    void appliesSecureDefaultsForNonConfiguredClientsModule() {
+        // a ClientsModule without ARE_SET (the no-arg constructor) must not enable
+        // the insecure trust-every-one fallback
+        ModuleManager.setClientsModule(new ClientsModule());
+        ModuleManager.setCustomHttpClient(customClient);
+        ModuleManager.setDefaultHttpClient(defaultClient);
+        ModuleManager.setTrustEveryOneHttpClient(trustEveryOneClient);
+
+        ProcessingResult<String> result = new HttpClientsFallbackHandler().executeWithFallback(failingUntil(trustEveryOneClient));
+
+        assertFalse(result.getSuccess());
+        assertEquals(2, invocationOrder.size());
+        assertSame(customClient, invocationOrder.get(0));
+        assertSame(defaultClient, invocationOrder.get(1));
     }
 }

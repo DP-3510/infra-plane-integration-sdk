@@ -1,12 +1,10 @@
 package io.github.dp3510.infra_plane_integration_sdk;
 // java
 import java.lang.reflect.Method;
-import java.net.http.HttpClient;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 // mvn
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,13 +12,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.interfaces.lifecycle.LxAppActivityInt;
-import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
 import io.github.dp3510.core.interfaces.logging.LxLogSinkInt;
 import io.github.dp3510.core.interfaces.progress.LxProgressControllerInt;
 import io.github.dp3510.core.interfaces.progress.LxProgressSessionInt;
 import io.github.dp3510.core.interfaces.lifecycle.LxStoppableInt;
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
 import io.github.dp3510.core.tools.EnvironmentModule;
 import io.github.dp3510.core.tools.debugging.LogOutputModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
@@ -33,21 +29,8 @@ import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
 
 public class L1AppStarterTest {
 
-    private static final String INFRASTRUCTURE_MODULE_KEY = "infrastructure-module";
-    private static final String INFRA_PLANE_RESPONSE_PARSER_KEY = "infra-plane-response-parser";
-    private static final String INFRA_PLANE_ADAPTER_KEY = "infra-plane-adapter";
-
     private RecordingProgressController progressController;
     private final StringBuilder capturedLog = new StringBuilder();
-
-    private LxEnvironmentInt previousEnvironment;
-    private HttpClient previousCustomHttpClient;
-    private HttpClient previousDefaultHttpClient;
-    private HttpClient previousTrustEveryOneHttpClient;
-    private LxProgressControllerInt previousProgressController;
-    private final Map<Class<?>, Object> previousTypedModules = new HashMap<>();
-    private final Map<String, Object> previousAdditionalModules = new HashMap<>();
-    private final Map<String, char[]> previousSecrets = new HashMap<>();
 
     private static class RecordingProgress implements LxProgressSessionInt {
 
@@ -296,8 +279,7 @@ public class L1AppStarterTest {
 
     @BeforeEach
     void setUp() {
-        snapshotSharedState();
-        cleanupSharedState();
+        ModuleManager.resetForTests();
 
         ModuleManager.setCustomHttpClient(null);
         ModuleManager.setDefaultHttpClient(null);
@@ -319,119 +301,9 @@ public class L1AppStarterTest {
 
     @AfterEach
     void tearDown() {
-        LogOutputModule.getInstance().resetSink();
-        restoreSharedState();
-    }
-
-    private void snapshotSharedState() {
-        this.previousEnvironment = ModuleManager.getEnvironment();
-        this.previousCustomHttpClient = ModuleManager.getCustomHttpClient();
-        this.previousDefaultHttpClient = ModuleManager.getDefaultHttpClient();
-        this.previousTrustEveryOneHttpClient = ModuleManager.getTrustEveryOneHttpClient();
-        this.previousProgressController = ModuleManager.getTerminalProgressController();
-
-        snapshotTypedModules();
-        snapshotAdditionalModules();
-        snapshotSecrets();
-    }
-
-    private void snapshotTypedModules() {
-        this.previousTypedModules.clear();
-
-        Set<Class<?>> moduleTypes = ModuleManager.getTypedModuleTypes();
-        List<Class<?>> moduleTypeList = new ArrayList<>(moduleTypes);
-
-        for (int i = 0; i < moduleTypeList.size(); i++) {
-            Class<?> moduleType = moduleTypeList.get(i);
-            this.previousTypedModules.put(moduleType, ModuleManager.getModule(moduleType));
-        }
-    }
-
-    private void snapshotAdditionalModules() {
-        this.previousAdditionalModules.clear();
-
-        snapshotAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
-        snapshotAdditionalModule(INFRA_PLANE_RESPONSE_PARSER_KEY);
-        snapshotAdditionalModule(INFRA_PLANE_ADAPTER_KEY);
-    }
-
-    private void snapshotAdditionalModule(
-        String key
-    ) {
-        Object module = ModuleManager.getAdditionalModules(key);
-
-        if (module != null)
-            this.previousAdditionalModules.put(key, module);
-    }
-
-    private void snapshotSecrets() {
-        this.previousSecrets.clear();
-
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager == null)
-            return;
-
-        Set<String> keys = secretManager.keySet();
-        List<String> keyList = new ArrayList<>(keys);
-
-        for (int i = 0; i < keyList.size(); i++) {
-            String key = keyList.get(i);
-            ProcessingResult<char[]> secretResult = secretManager.get(key);
-
-            if (secretResult.getSuccess() && secretResult.getData() != null)
-                this.previousSecrets.put(key, secretResult.getData());
-        }
-    }
-
-    private void restoreSharedState() {
         stopAppActivityWatchdog();
-        cleanupSharedState();
-        restoreTypedModules();
-        restoreAdditionalModules();
-        restoreSecrets();
-
-        ModuleManager.setEnvironment(this.previousEnvironment);
-        ModuleManager.setCustomHttpClient(this.previousCustomHttpClient);
-        ModuleManager.setDefaultHttpClient(this.previousDefaultHttpClient);
-        ModuleManager.setTrustEveryOneHttpClient(this.previousTrustEveryOneHttpClient);
-        ModuleManager.setTerminalProgressController(this.previousProgressController);
-    }
-
-    private void restoreTypedModules() {
-        // drop typed modules registered while the test ran
-        Set<Class<?>> currentTypes = ModuleManager.getTypedModuleTypes();
-        List<Class<?>> addedTypes = new ArrayList<>();
-
-        for (Class<?> moduleType : currentTypes) {
-            if (!this.previousTypedModules.containsKey(moduleType))
-                addedTypes.add(moduleType);
-        }
-
-        for (int i = 0; i < addedTypes.size(); i++)
-            ModuleManager.removeModule(addedTypes.get(i));
-
-        // restore the previous typed module instances; storeModule removes
-        // the entry when the previous module was absent
-        List<Map.Entry<Class<?>, Object>> entries = new ArrayList<>(this.previousTypedModules.entrySet());
-
-        for (int i = 0; i < entries.size(); i++) {
-            Map.Entry<Class<?>, Object> entry = entries.get(i);
-            Class<?> moduleType = entry.getKey();
-            Object previousModule = entry.getValue();
-
-            if (ModuleManager.getModule(moduleType) == previousModule)
-                continue;
-
-            restoreTypedModule(moduleType, previousModule);
-        }
-    }
-
-    private <T> void restoreTypedModule(
-        Class<T> moduleType,
-        Object module
-    ) {
-        ModuleManager.getModuleRegistry().storeModule(moduleType, moduleType.cast(module));
+        LogOutputModule.getInstance().resetSink();
+        ModuleManager.resetForTests();
     }
 
     private void stopAppActivityWatchdog() {
@@ -442,42 +314,6 @@ public class L1AppStarterTest {
 
         if (appActivity instanceof LxStoppableInt)
             ((LxStoppableInt) appActivity).stop();
-    }
-
-    private void restoreAdditionalModules() {
-        List<Map.Entry<String, Object>> entries = new ArrayList<>(this.previousAdditionalModules.entrySet());
-
-        for (int i = 0; i < entries.size(); i++) {
-            Map.Entry<String, Object> entry = entries.get(i);
-            ModuleManager.addAdditionalModule(entry.getKey(), entry.getValue());
-        }
-    }
-
-    private void restoreSecrets() {
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager == null)
-            return;
-
-        secretManager.clear();
-
-        List<Map.Entry<String, char[]>> entries = new ArrayList<>(this.previousSecrets.entrySet());
-
-        for (int i = 0; i < entries.size(); i++) {
-            Map.Entry<String, char[]> entry = entries.get(i);
-            secretManager.put(entry.getKey(), entry.getValue());
-        }
-    }
-
-    private void cleanupSharedState() {
-        ModuleManager.removeAdditionalModule(INFRASTRUCTURE_MODULE_KEY);
-        ModuleManager.removeAdditionalModule(INFRA_PLANE_RESPONSE_PARSER_KEY);
-        ModuleManager.removeAdditionalModule(INFRA_PLANE_ADAPTER_KEY);
-
-        LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
-
-        if (secretManager != null)
-            secretManager.clear();
     }
 
     private Map<String, String> baseEnvironmentValues() {

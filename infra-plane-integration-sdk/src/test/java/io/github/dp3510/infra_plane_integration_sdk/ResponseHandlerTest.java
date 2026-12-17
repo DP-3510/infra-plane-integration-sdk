@@ -24,17 +24,15 @@ public class ResponseHandlerTest {
     private final ObjectMapper mapper = new ObjectMapper();
     private final ResponseHandler responseHandler = new ResponseHandler();
 
-    private ObjectMapper previousObjectMapper;
-
     @BeforeEach
     void setUp() {
-        this.previousObjectMapper = ModuleManager.getObjectMapper();
+        ModuleManager.resetForTests();
         ModuleManager.setObjectMapper(this.mapper);
     }
 
     @AfterEach
     void tearDown() {
-        ModuleManager.setObjectMapper(this.previousObjectMapper);
+        ModuleManager.resetForTests();
     }
 
     private HttpResponse<String> response(
