@@ -24,6 +24,16 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   metadata.
 - CI coverage for the `dev` branch, a patch-whitespace gate, a blocking docs
   check job, and a weekly vulnerability scan (Trivy plus the gated OWASP lane).
+- Core environment-variable reference pointer pages for
+  `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE`, `HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS`
+  and `HTTP_BODY_READER_POOL_SIZE` under
+  `docs/reference/configuration/variables/core/`, plus an `interfaces.security`
+  record in the unused-contract-groups list of `docs/api/interfaces.md`.
+- Package-mirrored test tree under `src/test` (13 test classes moved into
+  directories matching their production packages) and new coverage for the
+  trust-all flag matrix, the POST-method retry pinning and the previously
+  uncovered `L1HelpCommand`, `EndPointModule`, `InfrastructureModule` and
+  `LoadInfrastructureSecretsCommand` classes — 93 tests in total.
 
 ### Changed
 
@@ -59,6 +69,31 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
 - Secret loaders (`InfrastructureSecretsLoader`, `InfrastructureSecretsEnvLoader`,
   `VaultSecretsEnvLoader`) check `LxSecretStoreInt` put/remove results and require
   the vault secret keys to be present instead of silently storing empty secrets.
+- Rebuilt against core `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT` installed
+  from core `origin/main` `e9de3c8` (dev tree verified equal to `origin/main`
+  before the build); the core version is unchanged — this is a SNAPSHOT
+  replacement resync, not a version bump.
+- `tools.clients` renamed to `tools.network` and `tools.infra_plane.*` reorganized
+  under `tools.adapters.infra_plane.*` (the old `.main` level was dropped) — a
+  consumer-visible import change for direct SDK class consumers, recorded in
+  `docs/MIGRATION_MAP.md`.
+- The insecure trust-every-one HTTP client is now a documented three-flag opt-in:
+  core's build-time `BUILD_TRUST_EVERY_ONE_HTTP_CLIENT` and
+  `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE` gates plus the SDK-side
+  `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED` selector. The fallback handler
+  consults only the fallback flag at use site, mirroring core semantics.
+- Non-idempotent SDK calls — every request the builders emit as POST (all
+  `AnyDataRequestsBuilder` methods except the PUT-built `replace*` pair,
+  including `place`/`placeMany` and the POST-shaped
+  fetch/checkExistance/remove calls) — now run as a single attempt under core's
+  retry/idempotency gate; PUT, GET and DELETE keep full retry. Consumers can opt
+  back in via core's `HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS=true`.
+- All 10 GitHub Actions `uses:` references in CI are pinned to commit SHAs, and
+  the Maven Enforcer Java range widened from `[21,22)` to `[21,)`.
+- Docs and `expl/` examples updated for the package renames, the trust-all
+  double opt-in and the retry env surface, including the rename of
+  `expl/downstream/l2-service-wiring.example.java` to
+  `expl/downstream/L2ServiceWiringExample.java`.
 
 ## [1.5.1-beta-01-SNAPSHOT] - Unreleased
 
