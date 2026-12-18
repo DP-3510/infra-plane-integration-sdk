@@ -108,6 +108,25 @@ and returns `SECURITY`-status results — success logs `"Successfully approved
 access to endpoint [...]"`, a `false` body returns an `ERROR` result with the
 same token details.
 
+### Body-reader queue saturation (core-owned)
+
+Core's `NetworkRequestSenderModule` reads streaming response bodies on a
+bounded per-sender queue. When that queue is saturated, core fails the send
+with `ProcessingResult.error` carrying `LogStatus.WARNING` and a
+`body-reader-queue-full` local cause — a normal failed result, never an
+exception — and `sendRequest` propagates the status and message to the caller
+unchanged.
+
+Through `InfraPlaneAdapter` this rejection is practically unreachable:
+`sendRequest` builds a fresh `NetworkRequestSenderModule` inside the fallback
+operation for every request, so each send owns a fresh reader queue. The bound
+becomes reachable only if core later shares sender instances across sends.
+The controlling knobs are core-owned — `HTTP_BODY_READER_QUEUE_CAPACITY`
+(default `256`), `HTTP_BODY_READER_WAIT_ENABLED` (default `false`) and
+`HTTP_BODY_READER_WAIT_MILLIS` (default `0`) — alongside the already-surfaced
+`HTTP_BODY_READER_POOL_SIZE`; canonical detail lives in core's clients
+variable docs.
+
 ## Behavior notes
 
 - `JsonNode` bodies that are `null`, missing, empty containers, or empty
@@ -129,4 +148,4 @@ same token details.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

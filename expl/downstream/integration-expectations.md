@@ -69,8 +69,11 @@ implements core's `LxAppStarterInt` (`void processing()`); `L1AppStarter` additi
 use so it can inspect bootstrap success before continuing.
 
 `L1AppStarter` performs, in order: the L0 core bootstrap, the `l1-bootstrap` progress session, the
-`InfrastructureModule` build, L1 terminal command registration, `infra-plane-adapter` registration,
-environment secrets loading, and remote (Vault) secrets loading. It only runs the L1 steps when
+core config-module wiring (`L1ModuleBuilderController.buildCoreConfigModules()` builds core's
+`SecurityModule`, `ProgressModule` and `ExecutionModule` through core's env builders and upserts
+them into the typed module registry), the `InfrastructureModule` build, L1 terminal command
+registration, `infra-plane-adapter` registration, environment secrets loading, and remote (Vault)
+secrets loading. It only runs the L1 steps when
 `MAIN_MODULE_CORE_AUTO_START=true`; with auto-start disabled it completes after the L0 bootstrap and
 reports success without building SDK modules.
 

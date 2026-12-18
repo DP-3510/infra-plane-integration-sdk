@@ -16,12 +16,12 @@ use is decided by what the operation did:
 - **`ProcessingResult.success(LogStatus.WARNING, ...)`** — the operation
   reached its end-state but the result is degraded.
 - Real SDK example of `error(WARNING)`: `InfrastructureSecretsLoader`
-  completes the Vault load and secret-store writes, then reports
+  completes the Vault load and secret-store writes, then logs
   `error(WARNING, "Infrastructure secrets were loaded, but vault secret
   cleanup failed.")` when removing the transient `INFR_VAULT_SECRET_*`
-  entries fails — the cleanup step failed even though the load succeeded, so
-  the refusal fabric is correct and the caller sees `getSuccess() == false`
-  for that sub-result while the overall load still returns success.
+  entries fails — the cleanup step failed even though the load succeeded,
+  so the refusal fabric is correct; the result is constructed for its log
+  entry and discarded, and the overall load still returns success.
 
 ## Status usage in the SDK
 
@@ -61,4 +61,4 @@ use is decided by what the operation did:
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

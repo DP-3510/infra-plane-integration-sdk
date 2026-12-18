@@ -34,6 +34,13 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   trust-all flag matrix, the POST-method retry pinning and the previously
   uncovered `L1HelpCommand`, `EndPointModule`, `InfrastructureModule` and
   `LoadInfrastructureSecretsCommand` classes — 93 tests in total.
+- L1 bootstrap now explicitly builds and registers core's `SecurityModule`,
+  `ProgressModule` and `ExecutionModule` through core's own env builders and
+  `ModuleManager.getModuleRegistry().storeModule`, so the SDK owns the wiring
+  of the `SECURITY_*`, `TERMINAL_PROGRESS_*` and `EXECUTION_MODULE_*`
+  configuration surfaces instead of relying on the L0 auto-build alone. The
+  `l1-bootstrap` progress session now runs seven steps, and three new unit
+  tests bring the suite to 96 tests in total.
 
 ### Changed
 
@@ -94,6 +101,31 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   double opt-in and the retry env surface, including the rename of
   `expl/downstream/l2-service-wiring.example.java` to
   `expl/downstream/L2ServiceWiringExample.java`.
+- Resynced to core `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT` installed
+  from core `origin/main` `d8510f2` (security/reliability hardening wave);
+  the core version is unchanged — this is a SNAPSHOT replacement resync, not
+  a version bump.
+- Core's HTTP body-reader backpressure is now inherited: when a sender's
+  bounded body-reader queue is saturated, core rejects the send with a
+  `WARNING` `ProcessingResult` instead of blocking, tunable through core's
+  `HTTP_BODY_READER_QUEUE_CAPACITY` (default 256),
+  `HTTP_BODY_READER_WAIT_ENABLED` and `HTTP_BODY_READER_WAIT_MILLIS`
+  variables. The SDK creates one sender per request, so the queue bound is
+  per-send and rejection is practically unreachable for SDK traffic.
+- Core added two abstract `parseBytes` methods to `LxEnvironmentInt` —
+  breaking-adjacent for consumers: any third-party implementation of that
+  interface must now implement them or fail to compile. The SDK implements
+  nothing of that interface and is unaffected. Core's
+  `HTTP_RESPONSE_MAX_BODY_BYTES` and `HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES`
+  variables now accept decimal `KB`/`MB`/`GB` suffixes.
+- Build and CI aligned with core: `jackson-bom` `3.3.1`, Surefire `3.7.0` and
+  OWASP dependency-check `13.1.0`, and all GitHub Actions `uses:` references
+  re-pinned to the new commit SHAs (checkout `v7.0.1`, setup-java `v6.3.0`,
+  setup-node `v7.2.0`, upload-artifact `v7.0.2`).
+- Documentation updated for the explicit core config-module wiring, the
+  HTTP body-reader queue saturation semantics, the `KB`/`MB`/`GB` suffix
+  parsing of `HTTP_RESPONSE_*_BODY_BYTES`, and the new `HTTP_BODY_READER_*`
+  variables in `expl/environment/vault-mtls.env.example`.
 
 ## [1.5.1-beta-01-SNAPSHOT] - Unreleased
 

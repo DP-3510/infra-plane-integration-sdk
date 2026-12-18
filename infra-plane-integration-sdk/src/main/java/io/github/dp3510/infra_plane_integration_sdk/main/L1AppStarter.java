@@ -52,7 +52,7 @@ public class L1AppStarter implements LxAppStarterInt {
 
             TerminalProgressRunnerModule progressRunner = new TerminalProgressRunnerModule(progressController);
 
-            return progressRunner.processing("l1-bootstrap", 6, new LxProgressTaskInt() {
+            return progressRunner.processing("l1-bootstrap", 7, new LxProgressTaskInt() {
                 @Override
                 public ProcessingResult<Boolean> processing(
                     LxProgressSessionInt progress
@@ -69,7 +69,19 @@ public class L1AppStarter implements LxAppStarterInt {
                         if (!mainModule.CORE_AUTO_START)
                             return ProcessingResult.success(LogStatus.MESSAGE, "L1 bootstrap completed successfully. Full bootstrap is disabled.", true);
 
-                        ProcessingResult<Boolean> additionalModulesResult = new L1ModuleBuilderController(environment).buildAdditionalModules();
+                        L1ModuleBuilderController l1ModuleBuilderController = new L1ModuleBuilderController(environment);
+
+                        // core config modules are wired before the L1
+                        // additional modules because SDK modules and tools
+                        // may consume them (execution engine, security
+                        // token issuance, terminal progress rendering)
+                        ProcessingResult<Boolean> coreConfigModulesResult = l1ModuleBuilderController.buildCoreConfigModules();
+                        progress.advanceStep();
+
+                        if (!coreConfigModulesResult.getSuccess())
+                            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed, failed to build core config modules.", false);
+
+                        ProcessingResult<Boolean> additionalModulesResult = l1ModuleBuilderController.buildAdditionalModules();
                         progress.advanceStep();
 
                         if (!additionalModulesResult.getSuccess())

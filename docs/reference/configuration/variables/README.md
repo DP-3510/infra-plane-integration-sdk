@@ -75,7 +75,10 @@ documentation.
 All other core variables (`MAIN_MODULE_*`, `ROOT_PROTECTION_*`,
 `DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
 `NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
-`FILE_LOGGING_CORE_*`, ...) are owned and documented by core — see
+`FILE_LOGGING_CORE_*`, `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*`,
+`EXECUTION_MODULE_*` beyond the surfaced cancellation timeout,
+`HTTP_BODY_READER_QUEUE_*` / `HTTP_BODY_READER_WAIT_*`, ...) are owned and
+documented by core — see
 [core/README.md](core/README.md) for the policy. The `ROOT_PROTECTION_*`,
 `DEBUGGING_MODULE_CORE_*`, and `FILE_LOGGING_CORE_*` groups have no SDK
 surface and are documented in core only.
@@ -89,4 +92,4 @@ and are re-verified against current source (see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

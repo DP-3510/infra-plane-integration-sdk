@@ -7,7 +7,8 @@
 
 The L1 entry point. `L1AppStarter` implements core's `LxAppStarterInt`: it first
 boots the whole core (L0) layer through `CoreStarterModule`, then — inside a
-six-step `l1-bootstrap` progress session — builds the L1 modules, registers
+seven-step `l1-bootstrap` progress session — wires the core config modules,
+builds the L1 modules, registers
 the terminal commands, registers the `"infra-plane-adapter"` additional module,
 and loads environment and remote secrets.
 
@@ -35,7 +36,7 @@ new L1AppStarter().processingWithResult();  // ProcessingResult<Boolean>
 
 ## Bootstrap sequence
 
-Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 6, task)`:
+Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 7, task)`:
 
 1. `new CoreStarterModule(null, environment).processingWithResult()` — L0
    bootstrap; on failure the L1 layer stops with an `ERROR` result.
@@ -44,24 +45,38 @@ Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 6, task)`:
 3. Log `<=== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ===>` and advance step 1.
 4. When `MainModule.CORE_AUTO_START` is `false`, return success immediately —
    the progress runner still finalizes at 100%.
-5. `L1ModuleBuilderController.buildAdditionalModules()` — builds
+5. `L1ModuleBuilderController.buildCoreConfigModules()` — builds core's
+   `SecurityModule`, `ProgressModule` and `ExecutionModule` through core's own
+   env builders and upserts them into the typed module registry via
+   `ModuleManager.getModuleRegistry().storeModule(...)`; on failure the L1
+   layer stops with an `ERROR` result. This step runs before the L1 additional
+   modules because SDK modules and tools may consume them (execution engine,
+   security token issuance, terminal progress rendering).
+6. `L1ModuleBuilderController.buildAdditionalModules()` — builds
    `InfrastructureModule` and registers `"infra-plane-response-parser"`.
-6. `L1CommandSetter.processingWithResult()` — registers L1 terminal commands
+7. `L1CommandSetter.processingWithResult()` — registers L1 terminal commands
    (warning-skipped when the terminal module is absent).
-7. Register `"infra-plane-adapter"` via `ModuleManager.addAdditionalModule` —
+8. Register `"infra-plane-adapter"` via `ModuleManager.addAdditionalModule` —
    an already-registered adapter is a `WARNING`, not a failure.
-8. `L1DataLoadController` — `loadEnvSecrets()` then `loadRemoteSecrets()`,
+9. `L1DataLoadController` — `loadEnvSecrets()` then `loadRemoteSecrets()`,
    advancing the progress after each step.
-9. On success, log
+10. On success, log
    `<=== L1 INFRA-PLANE-INTEGRATION-SDK LAYER LOGS ENDS HERE ===>` — printed
    only when every integration step succeeded.
 
 ## Behavior notes
 
 - `ProcessingResult<Boolean>` reports `true` only when every integration step
-  succeeded; a failed secret load, command registration, or adapter
-  registration produces `false` with an `ERROR` result while the runner still
-  finalizes progress (`FAILED` state, not `INTERRUPTED`).
+  succeeded; a failed core-config-module build, secret load, command
+  registration, or adapter registration produces `false` with an `ERROR`
+  result while the runner still finalizes progress (`FAILED` state, not
+  `INTERRUPTED`).
+- The three core config modules are retrievable as typed modules after
+  bootstrap — for example
+  `ModuleManager.getModule(SecurityModule.class)` — each with `ARE_SET=true`.
+  They are registered in core's typed module registry, not in the
+  additional-module map, so they do not appear under
+  `ModuleManager.getAdditionalModules(...)`.
 - If the terminal progress controller is absent the starter fails cleanly —
   core's OOM-degraded mode (no live progress sessions) therefore yields an
   `ERROR` result, not a crash.
@@ -81,4 +96,4 @@ Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 6, task)`:
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

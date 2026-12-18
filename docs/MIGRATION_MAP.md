@@ -22,13 +22,13 @@ tree is complete.
 
 | Source (`docs/2.0.0/`) | Target | Notes | Status |
 |---|---|---|---|
-| `arguments/` (11 infrastructure var pages + 2 secrets var pages + group READMEs) | `reference/configuration/variables/{infrastructure,secrets}/` | Per-var pages re-verified against `InfrastructureModuleBuilder` and the secrets loaders; core-owned vars the SDK surfaces get pointer pages under `reference/configuration/variables/core/` | pending — `docs-reference-vars` |
-| `components/` (11 pages: `DocumentsRecover`, `EndPointModule`, `InfraPlaneAdapter`, `InfrastructureModule`, `L1AppStarter`, `L1CommandSetter`, `L1DataLoadController`, `L1ModuleBuilderController`, `RequestBodyValidator`, `RequestBuilders`, `ResponseHandler`) | `api/components/` | Public-contract pages covering every public class in `src/main`; the `ClientsModule`-registered precondition for programmatic adapter use is recorded per the ca-05 outcome | pending — `docs-api-components` |
-| `getting-started.md` | `guides/getting-started.md` | Consumer bootstrap guide; links the `expl/consumer-maven` example | pending — `docs-guides` |
-| `integration/README.md` | `guides/integration/` + `expl/` | L1 integration contract; SDK-domain remote-config/remote-report/access-policy content pairs with the `expl/` examples | pending — `docs-guides` |
-| `known-issues.md` | `operations/known-issues.md` | Evergreen known issues; covers core-runtime caveats the SDK inherits (OOM degraded mode, async file-logging tail loss) | pending — `docs-operations` |
-| `terminal/README.md` | `operations/terminal.md` | L1 command surface (`$ infra-stats`, `$ ld-infr-sec`, `$ help`/`$ all-stats` replacement); new core commands documented as core-provided | pending — `docs-operations` |
-| root `usage/` (README + `configuration-and-secrets.md`, `http-integration.md`, `terminal.md`) | `guides/` | Task-oriented pages keep names where they still fit; `terminal.md` usage content folds into `operations/terminal.md` | pending — `docs-guides` |
+| `arguments/` (11 infrastructure var pages + 2 secrets var pages + group READMEs) | `reference/configuration/variables/{infrastructure,secrets}/` | Per-var pages re-verified against `InfrastructureModuleBuilder` and the secrets loaders; core-owned vars the SDK surfaces get pointer pages under `reference/configuration/variables/core/` | landed — `docs-reference-vars` |
+| `components/` (11 pages: `DocumentsRecover`, `EndPointModule`, `InfraPlaneAdapter`, `InfrastructureModule`, `L1AppStarter`, `L1CommandSetter`, `L1DataLoadController`, `L1ModuleBuilderController`, `RequestBodyValidator`, `RequestBuilders`, `ResponseHandler`) | `api/components/` | Public-contract pages covering every public class in `src/main`; the `ClientsModule`-registered precondition for programmatic adapter use is recorded per the ca-05 outcome | landed — `docs-api-components` |
+| `getting-started.md` | `guides/getting-started.md` | Consumer bootstrap guide; links the `expl/consumer-maven` example | landed — `docs-guides` |
+| `integration/README.md` | `guides/integration/` + `expl/` | L1 integration contract; SDK-domain remote-config/remote-report/access-policy content pairs with the `expl/` examples | landed — `docs-guides` |
+| `known-issues.md` | `operations/known-issues.md` | Evergreen known issues; covers core-runtime caveats the SDK inherits (OOM degraded mode, async file-logging tail loss) | landed — `docs-operations` |
+| `terminal/README.md` | `operations/terminal.md` | L1 command surface (`$ infra-stats`, `$ ld-infr-sec`, `$ help`/`$ all-stats` replacement); new core commands documented as core-provided | landed — `docs-operations` |
+| root `usage/` (README + `configuration-and-secrets.md`, `http-integration.md`, `terminal.md`) | `guides/` | Task-oriented pages keep names where they still fit; `terminal.md` usage content folds into `operations/terminal.md` | landed — `docs-guides` |
 | root `README.md` | superseded by [README.md](README.md) | Doc map ported into the evergreen index; the frozen `docs/2.0.0/README.md` stays as the snapshot's own index | superseded — this step |
 
 ## Core interfaces migration note
@@ -36,7 +36,7 @@ tree is complete.
 Core commit `384e1b9` split the flat `io.github.dp3510.core.interfaces`
 package into role subpackages (`lifecycle`, `environment`, `progress`,
 `commands`, `logging`, `execution`, `configuration`, `performance`, `modules`,
-`network`, `registry`, `terminal`) with no forwarding stubs. The SDK's own
+`network`, `registry`, `terminal`, `security`) with no forwarding stubs. The SDK's own
 imports were migrated in place (see `sections/core-adoption.md` §1.3 of the
 plan tree); **L2 consumers on an older core line must perform the same
 import migration** when they upgrade to a core build containing the split.
@@ -71,14 +71,14 @@ imports when upgrading; consumers that only wire modules through
 
 ## New areas with no `docs/2.0.0/` source
 
-| Target | Content owner |
-|---|---|
-| `api/interfaces.md` pointer page to core `docs/api/interfaces/*` | `docs-api-components` |
-| `reference/configuration/variables/core/` core-owned var pointers | `docs-reference-vars` |
-| `reference/conventions/` adapted from core conventions | `docs-reference-vars` |
-| `testing/guarantees-registry.md` (Status enum: covered / partial / documented-limitation) | `docs-testing-development` |
-| `development/` onboarding, versioning, maintenance | `docs-testing-development` |
+| Target | Content owner | Status |
+|---|---|---|
+| `api/interfaces.md` pointer page to core `docs/api/interfaces/*` | `docs-api-components` | landed |
+| `reference/configuration/variables/core/` core-owned var pointers | `docs-reference-vars` | landed |
+| `reference/conventions/` adapted from core conventions | `docs-reference-vars` | landed |
+| `testing/guarantees-registry.md` (Status enum: covered / partial / documented-limitation) | `docs-testing-development` | landed |
+| `development/` onboarding, versioning, maintenance | `docs-testing-development` | landed |
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

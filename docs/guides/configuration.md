@@ -34,7 +34,7 @@ on as pointer pages under
 |-------|-------|-----------|-----------|
 | Infrastructure | 11 | `InfrastructureModuleBuilder` | [variables/infrastructure/](../reference/configuration/variables/infrastructure/) |
 | Secrets | 4 | `InfrastructureSecretsEnvLoader`, `VaultSecretsEnvLoader`, `InfrastructureSecretsLoader` | [variables/secrets/](../reference/configuration/variables/secrets/) |
-| Core-owned pointers | 11 surfaced | core builders/loaders | [variables/core/](../reference/configuration/variables/core/) |
+| Core-owned pointers | 14 surfaced | core builders/loaders | [variables/core/](../reference/configuration/variables/core/) |
 
 The full index with types, requirements, and parse-source citations is
 [reference/configuration/variables/README.md](../reference/configuration/variables/README.md).
@@ -96,4 +96,4 @@ see [operations/terminal.md](../operations/terminal.md).
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

@@ -34,7 +34,7 @@ or override this variable.
 - Core page:
   <https://github.com/DP-3510/core/blob/main/docs/reference/configuration/variables/execution/EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS.md>
 - Core parsing source: `core/builders/env/modules/ExecutionModuleBuilder.java`
-  (`environment.parseLong("EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS", 0)` at line 110)
+  (`environment.parseLong("EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS", 0)` in core's `ExecutionModuleBuilder`)
 
 ## Related variables
 
@@ -43,4 +43,4 @@ or override this variable.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
