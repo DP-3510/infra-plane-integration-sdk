@@ -27,6 +27,12 @@ behavior depends on them:
   so the `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*` and `EXECUTION_MODULE_*`
   env surfaces tune SDK-observable bootstrap behavior — terminal progress
   rendering and execution admission — while remaining core-owned.
+- Each of those three modules also honors a core-owned `*_IS_CUSTOM`
+  boolean flag (`SECURITY_MODULE_IS_CUSTOM`, `TERMINAL_PROGRESS_IS_CUSTOM`,
+  `EXECUTION_MODULE_IS_CUSTOM`, default `true`). Setting one to `false`
+  rebuilds that module against an empty environment — pure defaults, all
+  sibling `*_IS_CUSTOM`-gated variables ignored; an invalid value fails the
+  build and therefore fails L1 bootstrap.
 
 ## Policy
 
@@ -40,7 +46,8 @@ behavior depends on them:
   `DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
   `NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
   `FILE_LOGGING_CORE_*`, `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*`,
-  `EXECUTION_MODULE_*` beyond the surfaced cancellation timeout,
+  `EXECUTION_MODULE_*` beyond the surfaced cancellation timeout and the
+  three `*_IS_CUSTOM` flags of the modules the SDK wires,
   `HTTP_BODY_READER_QUEUE_*` / `HTTP_BODY_READER_WAIT_*`, ...) are documented
   exclusively in core's
   `docs/reference/configuration/variables/` tree — do not duplicate them
@@ -83,6 +90,19 @@ behavior depends on them:
 | Variable | Default (core) | File |
 |----------|----------------|------|
 | `EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS` | `0` (disabled) | [EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS.md](EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS.md) |
+
+### Module customization flags (IS_CUSTOM)
+
+These flags gate the `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*` and
+`EXECUTION_MODULE_*` surfaces above: `false` forces pure defaults and
+ignores every sibling variable of that module; an invalid non-empty value
+fails the module build and therefore fails L1 bootstrap.
+
+| Variable | Default (core) | File |
+|----------|----------------|------|
+| `SECURITY_MODULE_IS_CUSTOM` | `true` | [SECURITY_MODULE_IS_CUSTOM.md](SECURITY_MODULE_IS_CUSTOM.md) |
+| `TERMINAL_PROGRESS_IS_CUSTOM` | `true` | [TERMINAL_PROGRESS_IS_CUSTOM.md](TERMINAL_PROGRESS_IS_CUSTOM.md) |
+| `EXECUTION_MODULE_IS_CUSTOM` | `true` | [EXECUTION_MODULE_IS_CUSTOM.md](EXECUTION_MODULE_IS_CUSTOM.md) |
 
 ## Related
 
