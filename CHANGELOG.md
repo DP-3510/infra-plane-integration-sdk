@@ -126,6 +126,23 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   HTTP body-reader queue saturation semantics, the `KB`/`MB`/`GB` suffix
   parsing of `HTTP_RESPONSE_*_BODY_BYTES`, and the new `HTTP_BODY_READER_*`
   variables in `expl/environment/vault-mtls.env.example`.
+- Resynced to core `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT` installed
+  from core `origin/main` `fb9c09e`; the core version is unchanged — this is
+  a SNAPSHOT replacement resync, not a version bump.
+- Core's per-module `*_IS_CUSTOM` env-builder flags are now inherited: each of
+  the twelve core module env builders parses a `<MODULE>_IS_CUSTOM` boolean
+  (default `true`); `false` rebuilds the module against an empty environment —
+  pure defaults, ignoring every sibling module variable — and an invalid
+  non-empty value fails the module build. No SDK code change was required:
+  L1's explicit wiring reuses the same core builders, so the SDK-owned
+  `SECURITY_MODULE_IS_CUSTOM`, `TERMINAL_PROGRESS_IS_CUSTOM` and
+  `EXECUTION_MODULE_IS_CUSTOM` flags gate the three L1-wired config modules
+  (`SecurityModule`, `ProgressModule`, `ExecutionModule`), and an invalid
+  value fails L1 bootstrap; the other nine flags are core-only.
+- Documentation updated for the three SDK-visible `*_IS_CUSTOM` flags: pointer
+  pages under `docs/reference/configuration/variables/core/` plus the
+  configuration index and `expl/environment/sdk-bootstrap.env.example`
+  updates.
 
 ## [1.5.1-beta-01-SNAPSHOT] - Unreleased
 
