@@ -71,12 +71,16 @@ documentation.
 | `HTTP_RESPONSE_MAX_BODY_BYTES` | clients | per-response body cap on core HTTP sends | [core/HTTP_RESPONSE_MAX_BODY_BYTES.md](core/HTTP_RESPONSE_MAX_BODY_BYTES.md) |
 | `HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES` | clients | aggregate body cap on core HTTP sends | [core/HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES.md](core/HTTP_RESPONSE_AGGREGATE_MAX_BODY_BYTES.md) |
 | `EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS` | execution | core execution cancellation bound | [core/EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS.md](core/EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS.md) |
+| `SECURITY_MODULE_IS_CUSTOM` | security | `false` forces pure defaults for the SDK-wired `SecurityModule` (all `SECURITY_TOKEN_*` ignored) | [core/SECURITY_MODULE_IS_CUSTOM.md](core/SECURITY_MODULE_IS_CUSTOM.md) |
+| `TERMINAL_PROGRESS_IS_CUSTOM` | progress | `false` forces pure defaults for the SDK-wired `ProgressModule` (all `TERMINAL_PROGRESS_*` ignored) | [core/TERMINAL_PROGRESS_IS_CUSTOM.md](core/TERMINAL_PROGRESS_IS_CUSTOM.md) |
+| `EXECUTION_MODULE_IS_CUSTOM` | execution | `false` forces pure defaults for the SDK-wired `ExecutionModule` (all `EXECUTION_MODULE_*` ignored) | [core/EXECUTION_MODULE_IS_CUSTOM.md](core/EXECUTION_MODULE_IS_CUSTOM.md) |
 
 All other core variables (`MAIN_MODULE_*`, `ROOT_PROTECTION_*`,
 `DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
 `NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
 `FILE_LOGGING_CORE_*`, `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*`,
-`EXECUTION_MODULE_*` beyond the surfaced cancellation timeout,
+`EXECUTION_MODULE_*` beyond the surfaced cancellation timeout and the three
+surfaced `*_IS_CUSTOM` flags,
 `HTTP_BODY_READER_QUEUE_*` / `HTTP_BODY_READER_WAIT_*`, ...) are owned and
 documented by core — see
 [core/README.md](core/README.md) for the policy. The `ROOT_PROTECTION_*`,
