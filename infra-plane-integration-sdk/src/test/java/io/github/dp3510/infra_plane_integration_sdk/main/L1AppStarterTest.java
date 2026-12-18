@@ -24,6 +24,9 @@ import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 import io.github.dp3510.core.tools.progress.TerminalProgressMode;
 import io.github.dp3510.core.tools.progress.TerminalProgressState;
 import io.github.dp3510.core.tools.progress.TerminalProgressStatus;
+import io.github.dp3510.core.modules.ExecutionModule;
+import io.github.dp3510.core.modules.ProgressModule;
+import io.github.dp3510.core.modules.SecurityModule;
 // own
 
 public class L1AppStarterTest {
@@ -368,7 +371,7 @@ public class L1AppStarterTest {
 
         RecordingProgress l1Session = this.progressController.fetchSession("l1-bootstrap");
         assertNotNull(l1Session);
-        assertEquals(6, l1Session.totalSteps);
+        assertEquals(7, l1Session.totalSteps);
         assertEquals(1, l1Session.advanceStepCalls);
         assertEquals(TerminalProgressStatus.COMPLETED, l1Session.fetchState().getStatus());
         assertEquals(100, l1Session.fetchState().getPercent());
@@ -385,14 +388,28 @@ public class L1AppStarterTest {
 
         RecordingProgress l1Session = this.progressController.fetchSession("l1-bootstrap");
         assertNotNull(l1Session);
-        assertEquals(6, l1Session.totalSteps);
-        assertEquals(6, l1Session.advanceStepCalls);
+        assertEquals(7, l1Session.totalSteps);
+        assertEquals(7, l1Session.advanceStepCalls);
         assertEquals(TerminalProgressStatus.COMPLETED, l1Session.fetchState().getStatus());
         assertEquals(100, l1Session.fetchState().getPercent());
         assertFalse(l1Session.fetchState().getInterrupted());
 
         assertTrue(this.capturedLog.toString().contains("L1 terminal command registration was skipped"));
         assertTrue(this.capturedLog.toString().contains("L1 bootstrap completed successfully."));
+
+        // the SDK bootstrap wires the core config modules explicitly:
+        // all three are retrievable as typed modules with ARE_SET=true
+        SecurityModule securityModule = ModuleManager.getModule(SecurityModule.class);
+        assertNotNull(securityModule);
+        assertTrue(securityModule.ARE_SET);
+
+        ProgressModule progressModule = ModuleManager.getModule(ProgressModule.class);
+        assertNotNull(progressModule);
+        assertTrue(progressModule.ARE_SET);
+
+        ExecutionModule executionModule = ModuleManager.getModule(ExecutionModule.class);
+        assertNotNull(executionModule);
+        assertTrue(executionModule.ARE_SET);
     }
 
     @Test
@@ -411,7 +428,7 @@ public class L1AppStarterTest {
         assertEquals(TerminalProgressStatus.FAILED, l1Session.fetchState().getStatus());
         assertNotEquals(TerminalProgressStatus.INTERRUPTED, l1Session.fetchState().getStatus());
         assertFalse(l1Session.fetchState().getInterrupted());
-        assertEquals(6, l1Session.advanceStepCalls);
+        assertEquals(7, l1Session.advanceStepCalls);
 
         String log = this.capturedLog.toString();
         int envSecretsFailureIndex = log.indexOf("APP_AUTH_CLEAR_KEY");
