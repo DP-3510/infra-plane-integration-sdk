@@ -10,7 +10,7 @@ page (marked **group**).
 | Page | Classes | Role |
 |------|---------|------|
 | [L1AppStarter.md](L1AppStarter.md) | `main.L1AppStarter` | L1 entry point — starts core, then the SDK layer |
-| [L1ModuleBuilderController.md](L1ModuleBuilderController.md) | `builders.L1ModuleBuilderController` | Builds `InfrastructureModule`, registers `"infra-plane-response-parser"` |
+| [L1ModuleBuilderController.md](L1ModuleBuilderController.md) | `builders.L1ModuleBuilderController` | Wires the core config modules (`SecurityModule`/`ProgressModule`/`ExecutionModule`), builds `InfrastructureModule`, registers `"infra-plane-response-parser"` |
 | [InfrastructureModule.md](InfrastructureModule.md) | `modules.InfrastructureModule` | The L1 infrastructure module (final fields, `ARE_SET`) |
 | [InfrastructureModuleBuilder.md](InfrastructureModuleBuilder.md) | `builders.env.modules.InfrastructureModuleBuilder` | Parses the 11 infrastructure env vars into `InfrastructureModule` |
 | [EndPointModule.md](EndPointModule.md) | `modules.EndPointModule` | Static infra-plane REST endpoint constants |
@@ -45,8 +45,9 @@ page (marked **group**).
 ```text
 L1AppStarter
    ├─► CoreStarterModule (L0)
-   ├─► TerminalProgressRunnerModule ──► six-step "l1-bootstrap" progress
-   ├─► L1ModuleBuilderController ──► InfrastructureModuleBuilder ──► ModuleManager
+   ├─► TerminalProgressRunnerModule ──► seven-step "l1-bootstrap" progress
+   ├─► L1ModuleBuilderController ──► core config modules (Security/Progress/Execution)
+   │                                ──► InfrastructureModuleBuilder ──► ModuleManager
    ├─► L1CommandSetter ──► TerminalModule (replaces $ help / $ all-stats, adds L1 commands)
    ├─► L1DataLoadController ──► InfrastructureSecretsEnvLoader / VaultSecretsEnvLoader /
    │                             InfrastructureSecretsLoader ──► LxSecretStoreInt
@@ -66,4 +67,4 @@ InfraPlaneAdapter ──► request builders ──► HttpClientsFallbackHandle
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

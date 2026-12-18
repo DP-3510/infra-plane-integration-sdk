@@ -66,10 +66,11 @@ public class Main {
 ```
 
 `L1AppStarter.processingWithResult()` boots core (L0) first, then runs the L1
-steps in order: the `l1-bootstrap` progress session, the
-`InfrastructureModule` build, L1 terminal command registration, the
-`infra-plane-adapter` registration, environment secrets loading, and remote
-(Vault) secrets loading. It only builds SDK modules when
+steps in order inside the `l1-bootstrap` progress session: the core config
+modules (`SecurityModule`, `ProgressModule`, `ExecutionModule`) are built and
+registered, then the `InfrastructureModule` build, L1 terminal command
+registration, the `infra-plane-adapter` registration, environment secrets
+loading, and remote (Vault) secrets loading. It only builds SDK modules when
 `MAIN_MODULE_CORE_AUTO_START=true`.
 
 After a successful bootstrap the L1 layer has registered these
@@ -83,6 +84,11 @@ After a successful bootstrap the L1 layer has registered these
 
 Fetch them with a cast, for example
 `(InfraPlaneAdapter) ModuleManager.getAdditionalModules("infra-plane-adapter")`.
+
+The three core config modules are not additional modules — they live in
+core's typed module registry and are fetched by type, for example
+`ModuleManager.getModule(SecurityModule.class)` (same for `ProgressModule`
+and `ExecutionModule`), each with `ARE_SET=true` after bootstrap.
 
 ## Runnable example
 
@@ -148,4 +154,4 @@ full command surface.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

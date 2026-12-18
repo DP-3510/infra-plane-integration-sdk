@@ -23,7 +23,7 @@ contracts — `LxNonInteractiveCommandInt` or `LxCommandInt` — and keep the
 
 Commands are invoked through the core terminal — see
 [L1CommandSetter.md](L1CommandSetter.md) for registration and
-`docs/operations/terminal.md` (planned) for operator documentation.
+[../../operations/terminal.md](../../operations/terminal.md) for operator documentation.
 
 ## Behavior notes
 
@@ -49,4 +49,4 @@ Commands are invoked through the core terminal — see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

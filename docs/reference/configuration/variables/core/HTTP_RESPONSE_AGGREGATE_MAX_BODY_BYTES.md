@@ -6,7 +6,9 @@
 
 ## Type
 
-**Long (bytes)**; core-owned, parsed by core's `ClientsModuleBuilder`.
+**Long (bytes)**; core-owned, parsed by core's `ClientsModuleBuilder` via
+`parseBytes`, so values may carry a decimal `KB`/`MB`/`GB` suffix
+(1000-based; a suffix-less value is a strict byte count).
 
 ## Category
 
@@ -40,4 +42,4 @@ SDK does not parse or override this variable.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

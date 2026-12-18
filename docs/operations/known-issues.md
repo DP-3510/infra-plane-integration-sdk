@@ -11,7 +11,7 @@ core-runtime caveats the SDK inherits unchanged.
 ### Jackson 3 is a downstream API break
 
 The SDK uses Jackson 3 (`tools.jackson.core:jackson-databind`, managed by the
-imported `jackson-bom` `3.3.0` / Spring Boot `4.2.0` BOM).
+imported `jackson-bom` `3.3.1` / Spring Boot `4.2.0` BOM).
 `JsonNode` and `ObjectMapper` in SDK public signatures — `InfraPlaneAdapter`,
 the request builders, `RequestBodyValidator`, `DocumentsRecover` and
 `ResponseHandler` — are `tools.jackson.databind.*` types. Consumers must migrate
@@ -98,6 +98,21 @@ matching `TRUST_EVERY_ONE_HTTP_CLIENT_FALLBACK_ENABLED=true` fallback flag is
 set. Serving a request through it emits a `LogStatus.SECURITY` notice. See
 [api/components/HttpClientsFallbackHandler.md](../api/components/HttpClientsFallbackHandler.md).
 
+### HTTP body-reader queue saturation is a `WARNING` failure, not an exception
+
+Core's `NetworkRequestSenderModule` bounds the queue of streaming
+response-body read tasks per sender instance; a saturated queue fails the
+send with `ProcessingResult.error(LogStatus.WARNING, "...body-reader-queue-full...")`.
+`InfraPlaneAdapter.sendRequest` constructs a new sender per request, so each
+SDK send gets a fresh queue and the rejection is practically unreachable for
+SDK traffic today — but if core ever shares sender instances, callers observe
+a `WARNING`-status failed `ProcessingResult`, never a thrown exception. The
+core-owned knobs are `HTTP_BODY_READER_QUEUE_CAPACITY` (default `256`),
+`HTTP_BODY_READER_WAIT_ENABLED` (`false`) and `HTTP_BODY_READER_WAIT_MILLIS`
+(`0`); see [api/components/InfraPlaneAdapter.md](../api/components/InfraPlaneAdapter.md)
+for the SDK-side contract and core's clients variable docs for canonical
+detail.
+
 ### Terminal command interruption is cooperative
 
 `$ interrupt` interrupts the active command thread, but Java interruption is
@@ -137,4 +152,4 @@ context kept from the frozen
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

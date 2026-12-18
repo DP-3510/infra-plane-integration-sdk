@@ -84,7 +84,8 @@ server:
   process user needs read access to the configured stores.
 - Outbound HTTP timeouts and retry behaviour are core-owned
   (`HTTP_REQUESTS_RETRY_*`, `HTTP_RESPONSE_*_MAX_BODY_BYTES`); see the
-  [reference configuration](../reference/) area once populated.
+  [configuration variable reference](../reference/configuration/variables/)
+  for the SDK-surfaced core knobs.
 
 ## Out-of-memory behavior (inherited)
 
@@ -103,4 +104,4 @@ and in `DP-3510/core` for inherited runtime behaviour.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

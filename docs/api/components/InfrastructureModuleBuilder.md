@@ -28,9 +28,9 @@ Same constructor convention as the other SDK builders: no-arg uses
 
 All eleven are parsed with `parseBoolean`, `parseString`, or `parsePort`;
 none has an SDK-side default — a missing or unparsable value fails the whole
-build. Per-variable reference pages are planned under
-`docs/reference/configuration/variables/infrastructure/`; the frozen per-var
-pages are the current seed:
+build. Per-variable reference pages live under
+[../../reference/configuration/variables/infrastructure/](../../reference/configuration/variables/infrastructure/);
+the frozen per-var pages are the earlier seed:
 [../../2.0.0/arguments/infrastructure/](../../2.0.0/arguments/infrastructure/).
 
 | Variable | Parsed as | Feeds |
@@ -67,4 +67,4 @@ A runnable template covering all eleven is
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

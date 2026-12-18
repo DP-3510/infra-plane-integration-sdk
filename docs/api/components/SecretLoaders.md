@@ -29,8 +29,10 @@ secret manager through two paths: environment variables (default) and Vault
 | `INFR_VAULT_SECRET_PATH` | `VaultSecretsEnvLoader` → secret store → `VaultServerAdapterModule.fetchSecrets` | Vault KV path (core appends `/data/data`) |
 | `INFR_VAULT_SECRET_TOKEN` | same chain | Vault token (`X-Vault-Token` header) |
 
-Per-variable pages are planned under `docs/reference/configuration/variables/`;
-the frozen seeds are
+Per-variable reference pages live under
+[../../reference/configuration/variables/](../../reference/configuration/variables/)
+(`secrets/` for the four secret variables, `infrastructure/` for the module
+variables that gate loading); the frozen seeds are
 [../../2.0.0/arguments/secrets/](../../2.0.0/arguments/secrets/) and
 [../../2.0.0/arguments/infrastructure/](../../2.0.0/arguments/infrastructure/).
 
@@ -67,4 +69,4 @@ the frozen seeds are
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

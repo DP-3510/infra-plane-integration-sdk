@@ -46,8 +46,8 @@ append SDK output; `$ infra-stats` and `$ ld-infr-sec` are new placements.
 - [Commands.md](Commands.md)
 - [L1AppStarter.md](L1AppStarter.md) — invokes the setter during bootstrap
 - Frozen seed: [../../2.0.0/components/L1CommandSetter.md](../../2.0.0/components/L1CommandSetter.md)
-- Operations page (planned): `docs/operations/terminal.md`
+- Operations page: [../../operations/terminal.md](../../operations/terminal.md)
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

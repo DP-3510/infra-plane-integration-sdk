@@ -14,9 +14,19 @@ behavior depends on them:
 - Core HTTP sends honor the `HTTP_REQUESTS_RETRY_*` and
   `HTTP_RESPONSE_*_MAX_BODY_BYTES` knobs; `HTTP_REQUESTS_RETRY_NON_IDEMPOTENT_METHODS`
   decides whether POST-built SDK calls may retry at all, and
-  `HTTP_BODY_READER_POOL_SIZE` bounds streaming body reads.
+  `HTTP_BODY_READER_POOL_SIZE` bounds streaming body reads. The body-reader
+  queue/backpressure knobs (`HTTP_BODY_READER_QUEUE_CAPACITY`,
+  `HTTP_BODY_READER_WAIT_ENABLED`, `HTTP_BODY_READER_WAIT_MILLIS`) can reject
+  an SDK send with a `WARNING` `ProcessingResult` — see
+  [../../../../api/components/InfraPlaneAdapter.md](../../../../api/components/InfraPlaneAdapter.md).
 - `EXECUTION_MODULE_CANCELLATION_ABANDON_TIMEOUT_MS` bounds core's execution
   cancellation, which the SDK's bootstrap and async work inherit.
+- The L1 bootstrap explicitly builds and registers core's `SecurityModule`,
+  `ProgressModule` and `ExecutionModule` (see
+  [../../../../api/components/L1ModuleBuilderController.md](../../../../api/components/L1ModuleBuilderController.md)),
+  so the `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*` and `EXECUTION_MODULE_*`
+  env surfaces tune SDK-observable bootstrap behavior — terminal progress
+  rendering and execution admission — while remaining core-owned.
 
 ## Policy
 
@@ -29,7 +39,10 @@ behavior depends on them:
 - **All other core variables** (`MAIN_MODULE_*`, `ROOT_PROTECTION_*`,
   `DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
   `NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
-  `FILE_LOGGING_CORE_*`, ...) are documented exclusively in core's
+  `FILE_LOGGING_CORE_*`, `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*`,
+  `EXECUTION_MODULE_*` beyond the surfaced cancellation timeout,
+  `HTTP_BODY_READER_QUEUE_*` / `HTTP_BODY_READER_WAIT_*`, ...) are documented
+  exclusively in core's
   `docs/reference/configuration/variables/` tree — do not duplicate them
   here. The `ROOT_PROTECTION_*`, `DEBUGGING_MODULE_CORE_*`, and
   `FILE_LOGGING_CORE_*` groups in particular have no SDK surface and are
@@ -81,4 +94,4 @@ behavior depends on them:
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

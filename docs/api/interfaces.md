@@ -12,7 +12,7 @@ copy. Contract signatures below were verified against the SDK's imports under
 |-------------------------------|---------|-----------|
 | [lifecycle.md](https://github.com/DP-3510/core/blob/main/docs/api/interfaces/lifecycle.md) | `interfaces.lifecycle` | `L1AppStarter implements LxAppStarterInt` |
 | [environment.md](https://github.com/DP-3510/core/blob/main/docs/api/interfaces/environment.md) | `interfaces.environment` | `LxEnvironmentInt` (builders, controllers, loaders) and `LxSecretStoreInt` (secret loaders, `InfraPlaneAdapter`, request builders) |
-| [progress.md](https://github.com/DP-3510/core/blob/main/docs/api/interfaces/progress.md) | `interfaces.progress` | `LxProgressControllerInt`, `LxProgressSessionInt`, `LxProgressTaskInt` — the six-step `l1-bootstrap` session in `L1AppStarter` |
+| [progress.md](https://github.com/DP-3510/core/blob/main/docs/api/interfaces/progress.md) | `interfaces.progress` | `LxProgressControllerInt`, `LxProgressSessionInt`, `LxProgressTaskInt` — the seven-step `l1-bootstrap` session in `L1AppStarter` |
 | [commands.md](https://github.com/DP-3510/core/blob/main/docs/api/interfaces/commands.md) | `interfaces.commands` | `L1HelpCommand`, `InfrastructureStatusCommand`, `L1AllCommandStatus` implement `LxNonInteractiveCommandInt`; `LoadInfrastructureSecretsCommand` implements `LxCommandInt` |
 | [logging.md](https://github.com/DP-3510/core/blob/main/docs/api/interfaces/logging.md) | `interfaces.logging` | `LxLogSinkInt` consumed by tests for log capture (not used by `src/main`) |
 
@@ -57,4 +57,4 @@ There are
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18

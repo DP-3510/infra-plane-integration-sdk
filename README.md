@@ -22,7 +22,7 @@ the SDK's public signatures (`InfraPlaneAdapter`, the request builders, `Request
 Jackson 3 `ObjectMapper`.
 
 L1 bootstrap now reports progress through core's terminal progress module: `L1AppStarter` runs
-the six-step `l1-bootstrap` session via `TerminalProgressRunnerModule` after the core layer finishes,
+the seven-step `l1-bootstrap` session via `TerminalProgressRunnerModule` after the core layer finishes,
 so core (L0) and L1 progress never overlap. `processing()` remains `void` for compatibility, while
 the new `processingWithResult()` methods return `ProcessingResult<Boolean>` so callers can inspect
 the real bootstrap outcome. When the terminal is absent (non-interactive or not initialized),
@@ -70,6 +70,12 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
 - L1 terminal commands follow the `infr` scope code; the command registry lives in
   [docs/operations/terminal.md](docs/operations/terminal.md) (frozen seed:
   [docs/2.0.0/terminal/](docs/2.0.0/terminal/README.md)).
+- L1 bootstrap explicitly builds and registers core's `SecurityModule`,
+  `ProgressModule` and `ExecutionModule` through core's own env builders
+  (`L1ModuleBuilderController.buildCoreConfigModules()`), so the SDK owns the
+  `SECURITY_*`, `TERMINAL_PROGRESS_*` and `EXECUTION_MODULE_*` configuration
+  surfaces instead of relying on the L0 auto-build alone; the `l1-bootstrap`
+  progress session runs seven steps.
 
 ## Historical notes: what was new in 1.5.0
 
