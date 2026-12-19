@@ -47,6 +47,19 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   `remote-config` and `remote-config-report`, each a self-contained
   directory with per-file `.md` rationale. Core module env vars remain the
   L0 deployment's responsibility.
+- `L1AppStarter` now honors core's `MAIN_MODULE_FAILSAFE_MODE` on every
+  bootstrap failure exit (core-start failure, missing progress controller,
+  L1-step failure and the outer exception path): when enabled, a
+  non-daemon keep-alive terminal stays alive for operator access via
+  `TerminalKeepAliveModule.ensureNonDaemonTerminalAlive()` and the original
+  failure result is returned unchanged. The keep-alive terminal carries
+  core built-in commands only — L1 commands are not registered on it.
+- Documentation for core's survivable-mode and console-gating env surface:
+  pointer pages for `MAIN_MODULE_FAILSAFE_MODE`,
+  `MAIN_MODULE_NEVER_TERMINATE_MODE`, `CORE_DEFAULT_PRESET_FALLBACK`,
+  `DEBUGGING_MODULE_CORE_EVENT_OUT_PUT` and
+  `FILE_LOGGING_CORE_EVENT_OUT_PUT`, plus the new toggles and mode flags in
+  all five `expl/environment/*.env.example` templates.
 
 ### Changed
 

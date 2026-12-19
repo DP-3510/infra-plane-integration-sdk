@@ -63,6 +63,12 @@ Normally invoked by `L1AppStarter` — see [L1AppStarter.md](L1AppStarter.md).
   repeated bootstrap replaces the stored instance with an identical
   env-derived one — and an SDK-provided `LxEnvironmentInt` overrides the L0
   values exactly like any other consumer-provided environment.
+- `CORE_DEFAULT_PRESET_FALLBACK` is **not** applied here: the three modules
+  are built via direct `builder.build()` calls, which never consult the
+  flag (it is parsed only inside core's `ModuleBuilderControllerModule`
+  L0 group builds). A failed Security/Progress/Execution build still fails
+  L1 bootstrap with no default-preset fallback — pinned by the
+  `coreDefaultPresetFallbackDoesNotRescueDirectBuilds` test.
 - The registered module keys are part of the public contract — see
   [InfrastructureModule.md](InfrastructureModule.md) for the module itself.
 - Failures are caught and returned as `EXCEPTION` results; nothing throws.
@@ -76,4 +82,4 @@ Normally invoked by `L1AppStarter` — see [L1AppStarter.md](L1AppStarter.md).
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19

@@ -33,6 +33,19 @@ behavior depends on them:
   rebuilds that module against an empty environment — pure defaults, all
   sibling `*_IS_CUSTOM`-gated variables ignored; an invalid value fails the
   build and therefore fails L1 bootstrap.
+- `L1AppStarter` honors `MAIN_MODULE_FAILSAFE_MODE` on every L1 bootstrap
+  failure exit (keep-alive terminal for operator access), and the engaged
+  keep-alive also suppresses later `status != 0` shutdowns routed through
+  core's `ShutdownControllerModule`. `MAIN_MODULE_NEVER_TERMINATE_MODE`
+  suppresses failure-status shutdowns for the app lifetime — both govern
+  `ShutdownControllerModule`/terminal behavior only, never `System.exit`.
+- `CORE_DEFAULT_PRESET_FALLBACK` applies only to core's own L0 module-group
+  builds; it never reaches the SDK's direct `builder.build()` calls in
+  `L1ModuleBuilderController.buildCoreConfigModules()`.
+- `DEBUGGING_MODULE_CORE_EVENT_OUT_PUT` and
+  `FILE_LOGGING_CORE_EVENT_OUT_PUT` gate `LogEventCategory.CORE` audit
+  events on the console and on the dedicated core-events file channel —
+  the bootstrap/registry/token audit lines an SDK consumer sees.
 
 ## Policy
 
@@ -42,10 +55,13 @@ behavior depends on them:
   verify against core source before relying on it.
 - **SDK-owned variables** live in the sibling groups
   [../infrastructure/](../infrastructure/) and [../secrets/](../secrets/).
-- **All other core variables** (`MAIN_MODULE_*`, `ROOT_PROTECTION_*`,
-  `DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
-  `NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
-  `FILE_LOGGING_CORE_*`, `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*`,
+- **All other core variables** (`MAIN_MODULE_*` beyond the surfaced
+  failsafe/never-terminate pair, `ROOT_PROTECTION_*`,
+  `DEBUGGING_MODULE_*` beyond the surfaced `*_CORE_EVENT_OUT_PUT` toggle,
+  `VAULT_*`,
+  `NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` beyond the surfaced
+  `FILE_LOGGING_CORE_EVENT_OUT_PUT` toggle, `SECURITY_TOKEN_*`,
+  `TERMINAL_PROGRESS_*`,
   `EXECUTION_MODULE_*` beyond the surfaced cancellation timeout and the
   three `*_IS_CUSTOM` flags of the modules the SDK wires,
   `HTTP_BODY_READER_QUEUE_*` / `HTTP_BODY_READER_WAIT_*`, ...) are documented
@@ -104,6 +120,21 @@ fails the module build and therefore fails L1 bootstrap.
 | `TERMINAL_PROGRESS_IS_CUSTOM` | `true` | [TERMINAL_PROGRESS_IS_CUSTOM.md](TERMINAL_PROGRESS_IS_CUSTOM.md) |
 | `EXECUTION_MODULE_IS_CUSTOM` | `true` | [EXECUTION_MODULE_IS_CUSTOM.md](EXECUTION_MODULE_IS_CUSTOM.md) |
 
+### Survivable modes and console gating
+
+These flags govern bootstrap-failure keep-alive, failure-status shutdown
+suppression, L0 default-preset fallback, and the `LogEventCategory.CORE`
+console/file channels — all core-owned, all opt-in except the two
+`*_CORE_EVENT_OUT_PUT` toggles (default `true`).
+
+| Variable | Default (core) | File |
+|----------|----------------|------|
+| `MAIN_MODULE_FAILSAFE_MODE` | `false` | [MAIN_MODULE_FAILSAFE_MODE.md](MAIN_MODULE_FAILSAFE_MODE.md) |
+| `MAIN_MODULE_NEVER_TERMINATE_MODE` | `false` | [MAIN_MODULE_NEVER_TERMINATE_MODE.md](MAIN_MODULE_NEVER_TERMINATE_MODE.md) |
+| `CORE_DEFAULT_PRESET_FALLBACK` | `false` | [CORE_DEFAULT_PRESET_FALLBACK.md](CORE_DEFAULT_PRESET_FALLBACK.md) |
+| `DEBUGGING_MODULE_CORE_EVENT_OUT_PUT` | `true` | [DEBUGGING_MODULE_CORE_EVENT_OUT_PUT.md](DEBUGGING_MODULE_CORE_EVENT_OUT_PUT.md) |
+| `FILE_LOGGING_CORE_EVENT_OUT_PUT` | `true` | [FILE_LOGGING_CORE_EVENT_OUT_PUT.md](FILE_LOGGING_CORE_EVENT_OUT_PUT.md) |
+
 ## Related
 
 - [../README.md](../README.md) — variables index
@@ -114,4 +145,4 @@ fails the module build and therefore fails L1 bootstrap.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19

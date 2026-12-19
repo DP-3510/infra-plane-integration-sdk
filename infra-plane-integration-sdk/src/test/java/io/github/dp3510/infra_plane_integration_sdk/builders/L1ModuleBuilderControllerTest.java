@@ -125,4 +125,20 @@ public class L1ModuleBuilderControllerTest {
 
         assertFalse(buildResult.getSuccess());
     }
+
+    @Test
+    void coreDefaultPresetFallbackDoesNotRescueDirectBuilds() {
+        Map<String, String> values = fullValues();
+        // below the builder minimum of 16 chars — build() fails
+        values.put("SECURITY_TOKEN_SECRET_LENGTH_CHARS", "8");
+        // L0-only flag: parsed inside core's ModuleBuilderControllerModule,
+        // which this direct builder.build() path never reaches — pins that
+        // the fallback can never rescue the SDK's direct builds
+        values.put("CORE_DEFAULT_PRESET_FALLBACK", "true");
+
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(values)).buildCoreConfigModules();
+
+        assertFalse(buildResult.getSuccess());
+        assertNull(ModuleManager.getModule(SecurityModule.class));
+    }
 }

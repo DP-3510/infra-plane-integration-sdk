@@ -1,5 +1,7 @@
 package io.github.dp3510.infra_plane_integration_sdk.main;
 // java
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,6 +29,7 @@ import io.github.dp3510.core.tools.progress.TerminalProgressStatus;
 import io.github.dp3510.core.modules.ExecutionModule;
 import io.github.dp3510.core.modules.ProgressModule;
 import io.github.dp3510.core.modules.SecurityModule;
+import io.github.dp3510.core.terminal.TerminalModule;
 // own
 
 public class L1AppStarterTest {
@@ -304,6 +307,15 @@ public class L1AppStarterTest {
     @AfterEach
     void tearDown() {
         stopAppActivityWatchdog();
+
+        // a failsafe keep-alive leaves a NON-DAEMON terminal thread that
+        // pins the test JVM: resetForTests clears the latches but does not
+        // stop the thread, so it must be joined before the registry reset
+        TerminalModule terminal = ModuleManager.getTerminal();
+
+        if (terminal != null)
+            terminal.stopAndWait(5000);
+
         LogOutputModule.getInstance().resetSink();
         ModuleManager.resetForTests();
     }
@@ -437,5 +449,138 @@ public class L1AppStarterTest {
         assertTrue(envSecretsFailureIndex >= 0);
         assertTrue(remoteSecretsIndex >= 0);
         assertTrue(envSecretsFailureIndex < remoteSecretsIndex);
+    }
+
+    // FAILSAFE MODE (MAIN_MODULE_FAILSAFE_MODE) — the SDK path boots via
+    // CoreStarterModule directly, bypassing CoreBootstrapModule, so
+    // L1AppStarter owns the failsafe wiring itself; the flag is parsed
+    // from the constructor-injected environment at failure time. Flag-on
+    // tests replace System.in with an immediate-EOF stream so the
+    // NON-DAEMON terminal read loop cannot hang the test JVM, and the
+    // terminal is joined before System.in is restored.
+
+    @Test
+    void failsafeModeKeepsTerminalAliveOnCoreStartFailure() {
+        Map<String, String> values = failingCoreEnvironmentValues();
+        values.put("MAIN_MODULE_FAILSAFE_MODE", "true");
+
+        InputStream originalInput = System.in;
+        System.setIn(new ByteArrayInputStream(new byte[0]));
+
+        try {
+            L1AppStarter starter = new L1AppStarter(environmentWith(values));
+            ProcessingResult<Boolean> result = starter.processingWithResult();
+
+            assertFalse(result.getSuccess(), "failsafe mode must not convert the core start failure into a success");
+            assertEquals("Cannot proceed, failed to start core layer.", result.getMessage());
+            assertNotNull(ModuleManager.getTerminal(), "failsafe mode must initialize the TERMINAL module on core start failure");
+            assertTrue(ModuleManager.isKeepAliveTerminalEngaged());
+            assertTrue(this.capturedLog.toString().contains("kept the terminal alive for operator access"));
+        }
+        finally {
+            TerminalModule terminal = ModuleManager.getTerminal();
+
+            if (terminal != null)
+                terminal.stopAndWait(5000);
+
+            System.setIn(originalInput);
+        }
+    }
+
+    @Test
+    void failsafeModeKeepsTerminalAliveOnL1BootstrapFailure() {
+        Map<String, String> values = baseEnvironmentValues();
+        values.remove("APP_AUTH_CLEAR_KEY");
+        values.put("MAIN_MODULE_FAILSAFE_MODE", "true");
+
+        InputStream originalInput = System.in;
+        System.setIn(new ByteArrayInputStream(new byte[0]));
+
+        try {
+            L1AppStarter starter = new L1AppStarter(environmentWith(values));
+            ProcessingResult<Boolean> result = starter.processingWithResult();
+
+            assertFalse(result.getSuccess(), "failsafe mode must not convert the L1 bootstrap failure into a success");
+            assertNotNull(result.getMessage());
+            assertNotNull(ModuleManager.getTerminal(), "failsafe mode must initialize the TERMINAL module on L1 bootstrap failure");
+            assertTrue(ModuleManager.isKeepAliveTerminalEngaged());
+            assertTrue(this.capturedLog.toString().contains("kept the terminal alive for operator access"));
+        }
+        finally {
+            TerminalModule terminal = ModuleManager.getTerminal();
+
+            if (terminal != null)
+                terminal.stopAndWait(5000);
+
+            System.setIn(originalInput);
+        }
+    }
+
+    @Test
+    void failsafeModeAbsentLeavesTerminalUninitializedOnCoreStartFailure() {
+        L1AppStarter starter = new L1AppStarter(environmentWith(failingCoreEnvironmentValues()));
+        ProcessingResult<Boolean> result = starter.processingWithResult();
+
+        assertFalse(result.getSuccess());
+        assertNull(ModuleManager.getTerminal(), "failsafe off must not initialize the TERMINAL module on core start failure");
+        assertFalse(ModuleManager.isKeepAliveTerminalEngaged());
+    }
+
+    @Test
+    void failsafeModeFalseLeavesTerminalUninitializedOnL1BootstrapFailure() {
+        Map<String, String> values = baseEnvironmentValues();
+        values.remove("APP_AUTH_CLEAR_KEY");
+        values.put("MAIN_MODULE_FAILSAFE_MODE", "false");
+
+        L1AppStarter starter = new L1AppStarter(environmentWith(values));
+        ProcessingResult<Boolean> result = starter.processingWithResult();
+
+        assertFalse(result.getSuccess());
+        assertNull(ModuleManager.getTerminal(), "an explicit failsafe=false must not initialize the TERMINAL module on L1 bootstrap failure");
+        assertFalse(ModuleManager.isKeepAliveTerminalEngaged());
+    }
+
+    @Test
+    void failsafeModeUnparsableFallsBackToDisabled() {
+        Map<String, String> values = baseEnvironmentValues();
+        values.remove("APP_AUTH_CLEAR_KEY");
+        values.put("MAIN_MODULE_FAILSAFE_MODE", "not-a-boolean");
+
+        L1AppStarter starter = new L1AppStarter(environmentWith(values));
+        ProcessingResult<Boolean> result = starter.processingWithResult();
+
+        assertFalse(result.getSuccess());
+        assertNull(ModuleManager.getTerminal(), "an unparsable failsafe flag must fall back to the default (off)");
+        assertFalse(ModuleManager.isKeepAliveTerminalEngaged());
+    }
+
+    @Test
+    void failsafeModeDoesNotEngageOnAutoStartDisabledSuccess() {
+        Map<String, String> values = baseEnvironmentValues();
+        values.put("MAIN_MODULE_CORE_AUTO_START", "false");
+        values.put("MAIN_MODULE_FAILSAFE_MODE", "true");
+
+        L1AppStarter starter = new L1AppStarter(environmentWith(values));
+        ProcessingResult<Boolean> result = starter.processingWithResult();
+
+        assertTrue(result.getSuccess());
+        assertNull(ModuleManager.getTerminal(), "failsafe mode only affects the failure path; a successful bootstrap must not start the terminal");
+        assertFalse(ModuleManager.isKeepAliveTerminalEngaged());
+    }
+
+    // same failure injection as the core failsafe precedent
+    // (CoreBootstrapFailsafeModeTest): an unsupported TLS_VERSION fails
+    // inside the additional-modules build so CoreStarterModule returns a
+    // failure ProcessingResult; MAIN_MODULE_FAILSAFE_MODE is added by the
+    // caller
+    private Map<String, String> failingCoreEnvironmentValues() {
+        Map<String, String> values = baseEnvironmentValues();
+        values.put("SSL_ENABLED", "false");
+        values.put("VAULT_USE", "false");
+        values.put("BUILD_DEFAULT_HTTP_CLIENT", "false");
+        values.put("BUILD_CUSTOM_HTTP_CLIENT", "false");
+        values.put("BUILD_TRUST_EVERY_ONE_HTTP_CLIENT", "false");
+        values.put("TLS_VERSION", "TLSv1.0");
+        return values;
     }
 }
