@@ -74,11 +74,19 @@ documentation.
 | `SECURITY_MODULE_IS_CUSTOM` | security | `false` forces pure defaults for the SDK-wired `SecurityModule` (all `SECURITY_TOKEN_*` ignored) | [core/SECURITY_MODULE_IS_CUSTOM.md](core/SECURITY_MODULE_IS_CUSTOM.md) |
 | `TERMINAL_PROGRESS_IS_CUSTOM` | progress | `false` forces pure defaults for the SDK-wired `ProgressModule` (all `TERMINAL_PROGRESS_*` ignored) | [core/TERMINAL_PROGRESS_IS_CUSTOM.md](core/TERMINAL_PROGRESS_IS_CUSTOM.md) |
 | `EXECUTION_MODULE_IS_CUSTOM` | execution | `false` forces pure defaults for the SDK-wired `ExecutionModule` (all `EXECUTION_MODULE_*` ignored) | [core/EXECUTION_MODULE_IS_CUSTOM.md](core/EXECUTION_MODULE_IS_CUSTOM.md) |
+| `MAIN_MODULE_FAILSAFE_MODE` | main | `true` keeps a non-daemon terminal alive on any `L1AppStarter` bootstrap failure and suppresses `status != 0` shutdowns while the bootstrap window is open | [core/MAIN_MODULE_FAILSAFE_MODE.md](core/MAIN_MODULE_FAILSAFE_MODE.md) |
+| `MAIN_MODULE_NEVER_TERMINATE_MODE` | main | `true` suppresses every `status != 0` `ShutdownControllerModule.shutdown` for the app lifetime (never `System.exit`) | [core/MAIN_MODULE_NEVER_TERMINATE_MODE.md](core/MAIN_MODULE_NEVER_TERMINATE_MODE.md) |
+| `CORE_DEFAULT_PRESET_FALLBACK` | modules | L0 group builds only — never reaches the SDK's direct Security/Progress/Execution builds; can yield a degraded `CORE_AUTO_START=false` bootstrap reported as success | [core/CORE_DEFAULT_PRESET_FALLBACK.md](core/CORE_DEFAULT_PRESET_FALLBACK.md) |
+| `DEBUGGING_MODULE_CORE_EVENT_OUT_PUT` | debugging | gates CORE-category audit events on console, ANDed with the per-status `*_OUT_PUT` toggles | [core/DEBUGGING_MODULE_CORE_EVENT_OUT_PUT.md](core/DEBUGGING_MODULE_CORE_EVENT_OUT_PUT.md) |
+| `FILE_LOGGING_CORE_EVENT_OUT_PUT` | file-logging | gates CORE-category audit events into the dedicated `core-events.log` channel | [core/FILE_LOGGING_CORE_EVENT_OUT_PUT.md](core/FILE_LOGGING_CORE_EVENT_OUT_PUT.md) |
 
-All other core variables (`MAIN_MODULE_*`, `ROOT_PROTECTION_*`,
-`DEBUGGING_MODULE_*` incl. `DEBUGGING_MODULE_CORE_*`, `VAULT_*`,
-`NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` incl.
-`FILE_LOGGING_CORE_*`, `SECURITY_TOKEN_*`, `TERMINAL_PROGRESS_*`,
+All other core variables (`MAIN_MODULE_*` beyond the surfaced
+failsafe/never-terminate pair, `ROOT_PROTECTION_*`,
+`DEBUGGING_MODULE_*` beyond the surfaced `*_CORE_EVENT_OUT_PUT` toggle,
+`VAULT_*`,
+`NTW_VAULT_*`, keystore/truststore, `FILE_LOGGING_*` beyond the surfaced
+`FILE_LOGGING_CORE_EVENT_OUT_PUT` toggle, `SECURITY_TOKEN_*`,
+`TERMINAL_PROGRESS_*`,
 `EXECUTION_MODULE_*` beyond the surfaced cancellation timeout and the three
 surfaced `*_IS_CUSTOM` flags,
 `HTTP_BODY_READER_QUEUE_*` / `HTTP_BODY_READER_WAIT_*`, ...) are owned and
@@ -96,4 +104,4 @@ and are re-verified against current source (see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19

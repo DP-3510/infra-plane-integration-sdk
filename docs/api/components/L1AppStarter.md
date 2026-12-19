@@ -39,7 +39,8 @@ new L1AppStarter().processingWithResult();  // ProcessingResult<Boolean>
 Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 7, task)`:
 
 1. `new CoreStarterModule(null, environment).processingWithResult()` — L0
-   bootstrap; on failure the L1 layer stops with an `ERROR` result.
+   bootstrap; on failure the L1 layer stops with an `ERROR` result (the
+   failsafe below may still engage).
 2. `ModuleManager.getTerminalProgressController()` must be non-null, else an
    `ERROR` result.
 3. Log `<=== L1 INFRA-PLANE-INTEGRATION-SDK STARTED ===>` and advance step 1.
@@ -82,6 +83,35 @@ Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 7, task)`:
   `ERROR` result, not a crash.
 - Everything is wrapped in try/catch: failures return `EXCEPTION` results
   instead of throwing.
+- Failsafe mode (`MAIN_MODULE_FAILSAFE_MODE=true`, default `false`) is
+  honored on **every** failure exit of `processingWithResult()` — failed
+  core start, missing progress controller, any failed L1 step, and the
+  outer exception path. On failure the starter delegates to core's
+  `TerminalKeepAliveModule.ensureNonDaemonTerminalAlive()` before
+  returning: the `TERMINAL` module is initialized or upgraded **non-daemon**
+  and started so the non-daemon input loop pins JVM exit for operator
+  access, a `WARNING` is logged, and the original failure
+  `ProcessingResult` is returned unchanged. Limitations: the keep-alive
+  terminal carries **core built-in commands only** — L1 commands
+  (`$ infra-stats`, `$ ld-infr-sec`, …) are never registered on it because
+  bootstrap failed before `L1CommandSetter` ran — and a caller that
+  invokes `System.exit()` on the failure result still exits the process.
+  The flag is read from the constructor-injected `environment` at failure
+  time (not `ModuleManager.getEnvironment()`), so an SDK-provided
+  `LxEnvironmentInt` controls it; core's own shutdown suppression instead
+  reads `ModuleManager.getEnvironment()` — an asymmetry worth knowing when
+  injecting a custom environment. Once the keep-alive engages,
+  `ModuleManager.KEEP_ALIVE_TERMINAL_ENGAGED` latches and later
+  `status != 0` `ShutdownControllerModule.shutdown` calls are suppressed
+  (`MAIN_MODULE_NEVER_TERMINATE_MODE` suppresses them for the whole app
+  lifetime); `status == 0` is never suppressed.
+- Degraded-bootstrap caveat: `CORE_DEFAULT_PRESET_FALLBACK=true` can make
+  core's L0 `MainModule` build fall back to its factory default
+  (`CORE_AUTO_START=false`) and still report success — `L1AppStarter`
+  then returns a successful bootstrap that built no L1 modules. Watch for
+  the fallback `WARNING`; the flag never rescues the SDK's own direct
+  Security/Progress/Execution builds (see
+  [L1ModuleBuilderController.md](L1ModuleBuilderController.md)).
 - Progress rendering and the single final progress output are owned by core —
   see core's progress contract (pointer in [interfaces.md](../interfaces.md)).
 
@@ -96,4 +126,4 @@ Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 7, task)`:
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19

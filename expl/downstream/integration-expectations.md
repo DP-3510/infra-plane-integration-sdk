@@ -89,6 +89,33 @@ if (l1StartResult == null || !l1StartResult.getSuccess())
 `ModuleManager` is process-wide static state, so one application process must have one clear bootstrap
 owner. Do not start independent competing L1 bootstraps in one process.
 
+### Failure and termination contract
+
+Bootstrap failures never throw — `processingWithResult()` returns an error `ProcessingResult` and the
+consumer decides what to do. Three core-owned survivable-mode variables change what happens around that
+failure, and none of them governs `System.exit`:
+
+- `MAIN_MODULE_FAILSAFE_MODE=true` engages on **any** `L1AppStarter` failure exit — failed core start,
+  missing progress controller, any failed L1 step, or the outer exception path. The starter delegates to
+  core's `TerminalKeepAliveModule.ensureNonDaemonTerminalAlive()`: the `TERMINAL` module is initialized
+  or upgraded **non-daemon** and started so the input loop pins JVM exit for operator access, a
+  `WARNING` is logged, and the original failure result is returned unchanged. The keep-alive terminal
+  carries **core built-in commands only** — L1 commands (`$ infra-stats`, `$ ld-infr-sec`, …) are not
+  registered because bootstrap failed before `L1CommandSetter` ran. Once engaged,
+  `ModuleManager.KEEP_ALIVE_TERMINAL_ENGAGED` latches one-way, so later
+  `ShutdownControllerModule.shutdown(status != 0)` calls are suppressed while the bootstrap window stays
+  open. A consumer that calls `System.exit()` on the failure result still exits the process.
+- `MAIN_MODULE_NEVER_TERMINATE_MODE=true` suppresses every `status != 0`
+  `ShutdownControllerModule.shutdown` for the whole app lifetime; `status == 0` (`$ terminate`,
+  `stop()`, `GracefulStop`) is never suppressed. It governs only shutdowns routed through
+  `ShutdownControllerModule` — SDK and L2 exit paths such as raw `System.exit` bypass it entirely.
+- `CORE_DEFAULT_PRESET_FALLBACK=true` applies only to core's own L0 module-group builds; it never
+  reaches the SDK's direct `SecurityModule`/`ProgressModule`/`ExecutionModule` builds in
+  `L1ModuleBuilderController.buildCoreConfigModules()`, so a failed direct build still fails L1
+  bootstrap. Its one SDK-visible effect is indirect: a `MAIN_MODULE` L0 fallback yields
+  `CORE_AUTO_START=false`, which `L1AppStarter` reports as a successful bootstrap that built no L1
+  modules — a degraded bootstrap, signaled only by the fallback `WARNING`.
+
 The full copy-and-adapt wiring example — L2 starter class, adapter lookup, and representative
 owned-entity and universal data calls — is provided as
 [L2ServiceWiringExample.java](L2ServiceWiringExample.java). It is review-verified documentation,
