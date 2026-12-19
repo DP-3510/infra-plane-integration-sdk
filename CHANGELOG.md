@@ -41,12 +41,12 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   configuration surfaces instead of relying on the L0 auto-build alone. The
   `l1-bootstrap` progress session now runs seven steps, and three new unit
   tests bring the suite to 96 tests in total.
-- Deployable `.env` presets under `docker/env-presets/` covering only the
+- Deployable `.env` presets under `docker/<preset>/` covering only the
   SDK's own L1 env surface (the 11 infrastructure variables and the SDK
   secret variables): `minimal`, `env-secrets`, `vault-secrets`,
-  `remote-config` and `remote-config-report`, each with a `README.md`
-  catalog, quick-deploy steps and per-preset edit notes. Core module env
-  vars remain the L0 deployment's responsibility.
+  `remote-config` and `remote-config-report`, each a self-contained
+  directory with per-file `.md` rationale. Core module env vars remain the
+  L0 deployment's responsibility.
 
 ### Changed
 
