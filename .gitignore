@@ -33,7 +33,7 @@ target/
 .env
 *.env
 # Deployable SDK env presets are tracked intentionally (placeholder secrets only)
-!docker/env-presets/**/*.env
+!docker/*/*.env
 
 # Local pipeline planning artifacts
 plan/
