@@ -24,6 +24,8 @@ ProcessingResult<JsonNode> existDocById(JsonNode id, String dataBaseName, String
 ProcessingResult<JsonNode> existDocsById(JsonNode ids, String dataBaseName, String collectionName);
 ProcessingResult<JsonNode> fetchDocById(JsonNode id, String dataBaseName, String collectionName);
 ProcessingResult<JsonNode> fetchDocsById(JsonNode ids, String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> fetchIdsByTimeRange(JsonNode request, String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> fetchDocsByTimeRange(JsonNode request, String dataBaseName, String collectionName);
 ProcessingResult<JsonNode> placeDoc(JsonNode document, String dataBaseName, String collectionName);
 ProcessingResult<JsonNode> placeDocs(JsonNode documents, String dataBaseName, String collectionName);
 ProcessingResult<JsonNode> replaceDocById(JsonNode document, String dataBaseName, String collectionName);
@@ -127,6 +129,54 @@ The controlling knobs are core-owned — `HTTP_BODY_READER_QUEUE_CAPACITY`
 `HTTP_BODY_READER_POOL_SIZE`; canonical detail lives in core's clients
 variable docs.
 
+## Time-range scan methods
+
+`fetchIdsByTimeRange` and `fetchDocsByTimeRange` are the paged-scan variants
+of the universal read endpoints. They POST to
+`/infra-plane/universal/fetch-ids-by-time-range` and
+`/infra-plane/universal/fetch-docs-by-time-range` respectively, with
+`dataBaseName`/`collectionName` as URL-encoded query parameters. The server
+requires the `READ` permission on the target collection.
+
+The `request` argument is a `JsonNode` scan request:
+
+```json
+{
+  "timeField": "timestampUs",
+  "fromInclusive": 1735689600000000,
+  "toExclusive": 1735776000000000,
+  "limit": 1000,
+  "cursor": "<opaque token from a previous page's nextCursor>"
+}
+```
+
+- `timeField` — required; the top-level numeric field path holding the event
+  time in microseconds (long). `_id`, `..` segments and edge dots are
+  rejected server-side.
+- `fromInclusive` / `toExclusive` — required boxed longs; the scan covers
+  `timeField >= fromInclusive` and `timeField < toExclusive`.
+- `limit` — optional page size; absent falls back to the server default,
+  values above 10000 are clamped to the 10000 ceiling.
+- `cursor` — optional opaque continuation token (Base64-url
+  `"<lastTimeUs>:<lastId>"`); absent or empty starts at the first page, and
+  the token must be passed back verbatim — never construct or parse it.
+
+The response envelope's `data` payload is a page object: the ids variant
+returns `{ "ids": [...], "nextCursor": "...", "hasMore": bool }`, the docs
+variant returns `{ "documents": [...], "nextCursor": "...", "hasMore":
+bool }`. Loop while `hasMore` is `true`, feeding `nextCursor` into the next
+request's `cursor` field.
+
+**Transport boundary caveat:** the request body is deserialized by the
+server before its `ProcessingResult` envelope applies — malformed JSON or
+wrong JSON types (for example a string where a long is expected) produce an
+HTTP 4xx/5xx transport failure, not a `success=false` payload. Quoted
+numerics such as `"123"` are Jackson-coerced and accepted. Callers must
+tolerate HTTP-level failures in addition to envelope errors. Application
+errors inside the contract (missing bounds, bad `timeField`, malformed
+`cursor`, denied permission) still arrive as `ProcessingResult` results
+with their own `LogStatus`.
+
 ## Behavior notes
 
 - `JsonNode` bodies that are `null`, missing, empty containers, or empty
@@ -148,4 +198,4 @@ variable docs.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-21

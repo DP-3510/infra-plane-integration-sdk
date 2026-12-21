@@ -46,8 +46,9 @@ All methods return `ProcessingResult<HttpRequest>`:
 ```java
 // AnyDataRequestsBuilder — universal endpoints
 checkExistanceById / checkExistanceManyById / fetchById / fetchManyById /
+fetchIdsByTimeRange / fetchDocsByTimeRange /
 place / placeMany / replaceById / replaceManyById / removeById / removeManyById
-    (JsonNode id|ids|document|documents, String dataBaseName, String collectionName)
+    (JsonNode id|ids|request|document|documents, String dataBaseName, String collectionName)
 
 // OwnedEntitesRequestsBuilder — own documents (GET fetch, PUT replace)
 fetchOwnedConfigById() / fetchOwnedConfigById(String configId)
@@ -63,6 +64,14 @@ The no-arg `OwnedEntitesRequestsBuilder` fetch/replace overloads resolve the
 id from `InfrastructureModule.REMOTE_CONFIG_NAME` /
 `REMOTE_SERVICE_REPORT_NAME` and return a `WARNING` error when the matching
 `HAS_REMOTE_CONFIG` / `HAS_REMOTE_SERVICE_REPORT` flag is `false`.
+
+`fetchIdsByTimeRange` and `fetchDocsByTimeRange` are POST builders for the
+paged time-range scan endpoints (`/infra-plane/universal/fetch-ids-by-time-range`,
+`/infra-plane/universal/fetch-docs-by-time-range`). Their `request` argument
+is serialized verbatim as the JSON body — the scan-request contract
+(`timeField`, `fromInclusive`, `toExclusive`, optional `limit`/`cursor`) is
+documented on
+[InfraPlaneAdapter.md](InfraPlaneAdapter.md#time-range-scan-methods).
 
 ## Behavior notes
 
@@ -82,4 +91,4 @@ id from `InfrastructureModule.REMOTE_CONFIG_NAME` /
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-21
