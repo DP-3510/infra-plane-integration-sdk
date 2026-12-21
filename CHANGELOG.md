@@ -6,6 +6,18 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
 
 ### Added
 
+- `InfraPlaneAdapter` surface for the approved infra-plane universal API
+  expansion: GridFS binary-artifact methods (`placeBinaryArtifact` for
+  `InputStream` and `byte[]`, `fetchBinaryArtifact` returning a streamed
+  `BinaryArtifactContent`, `fetchBinaryArtifactMetadata`,
+  `existBinaryArtifactById`, `removeBinaryArtifactById`) backed by the new
+  `BinaryArtifactRequestsBuilder`, plus the JSON endpoints `createCollection`,
+  `upsertDocById` and `incrementDocField`. Binary payloads stream end to
+  end — `BodyPublishers.ofInputStream` uploads and
+  `HttpResponse.BodyHandlers.ofInputStream` downloads; payloads are never
+  buffered as `String`/`byte[]` envelopes. `fetch-binary` is a GET whose
+  `200` streams raw `application/octet-stream` while every non-2xx carries
+  the JSON error envelope, parsed by the new `ResponseHandler.handleBinary`.
 - Evergreen documentation tree under `docs/` — guides (getting-started,
   configuration, integration), API component reference, operations
   (terminal commands, known issues, platform support), configuration-variable

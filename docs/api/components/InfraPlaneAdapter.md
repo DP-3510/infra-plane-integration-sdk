@@ -14,7 +14,8 @@ constructor wires the HTTP fallback handler, `MainModule`,
 ## Contract
 
 All public methods return `ProcessingResult<JsonNode>` except
-`approveAccessToEndPoint`, which returns `ProcessingResult<Boolean>`.
+`approveAccessToEndPoint` (`ProcessingResult<Boolean>`) and
+`fetchBinaryArtifact` (`ProcessingResult<BinaryArtifactContent>`).
 `JsonNode` is the Jackson 3 `tools.jackson.databind.JsonNode` type, not the
 legacy `com.fasterxml.jackson` one.
 
@@ -32,6 +33,9 @@ ProcessingResult<JsonNode> replaceDocById(JsonNode document, String dataBaseName
 ProcessingResult<JsonNode> replaceDocsById(JsonNode documents, String dataBaseName, String collectionName);
 ProcessingResult<JsonNode> removeDocById(JsonNode id, String dataBaseName, String collectionName);
 ProcessingResult<JsonNode> removeDocsById(JsonNode ids, String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> upsertDocById(JsonNode document, String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> incrementDocField(JsonNode request, String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> createCollection(JsonNode indexes, String dataBaseName, String collectionName);
 
 // OWNED ENTITIES — the application's own remote documents
 ProcessingResult<JsonNode> fetchOwnedConfigById(String id);
@@ -43,6 +47,22 @@ ProcessingResult<JsonNode> replaceOwnedReportContentById(JsonNode content); // u
 
 // ADDITIONAL
 ProcessingResult<Boolean> approveAccessToEndPoint(String tokenId, String tokenOwner, String endPoint);
+
+// BINARY ARTIFACTS — GridFS endpoints, streamed end to end
+ProcessingResult<JsonNode> placeBinaryArtifact(InputStream content, String artifactId,
+    String contentType, String sha256, JsonNode metadata, boolean overwrite,
+    String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> placeBinaryArtifact(byte[] content, String artifactId,
+    String contentType, String sha256, JsonNode metadata, boolean overwrite,
+    String dataBaseName, String collectionName);
+ProcessingResult<BinaryArtifactContent> fetchBinaryArtifact(String artifactId,
+    String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> fetchBinaryArtifactMetadata(String artifactId,
+    String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> existBinaryArtifactById(String artifactId,
+    String dataBaseName, String collectionName);
+ProcessingResult<JsonNode> removeBinaryArtifactById(String artifactId,
+    String dataBaseName, String collectionName);
 ```
 
 The no-argument `fetchOwnedConfigById()` / `fetchOwnedReportById()` /
@@ -177,13 +197,56 @@ errors inside the contract (missing bounds, bad `timeField`, malformed
 `cursor`, denied permission) still arrive as `ProcessingResult` results
 with their own `LogStatus`.
 
+## Binary artifact methods
+
+The `*BinaryArtifact*` family targets the approved GridFS endpoints under
+`/infra-plane/universal`. All of them take the **caller-facing artifact id**
+(e.g. `ma-model-7`) as a `String` — the server resolves it through the
+GridFS file's `metadata.artifactId`. Payloads stream end to end:
+
+- `placeBinaryArtifact` POSTs `application/octet-stream` through
+  `BodyPublishers.ofInputStream` (chunked, unknown length — the payload is
+  never buffered as a `String`/`byte[]` envelope). `contentType`, `sha256`,
+  `metadata` (a `JsonNode` serialized into the query param) and `overwrite`
+  are optional; the `InputStream` overload consumes the stream exactly
+  once. The `byte[]` overload wraps the array for the same streaming wire
+  shape.
+- `fetchBinaryArtifact` is a **GET** (the one deliberate exception to the
+  all-POST universal convention) returning
+  `ProcessingResult<BinaryArtifactContent>` — `getContent()` is an open
+  `InputStream` the **caller MUST close**, plus `getContentLength()`
+  (`-1` when absent) and `getContentType()`. A `200` streams raw
+  octet-stream with no envelope; every non-2xx response carries the JSON
+  `ProcessingResult` error envelope, which `ResponseHandler.handleBinary`
+  parses like `handle`.
+- `fetchBinaryArtifactMetadata`, `existBinaryArtifactById` and
+  `removeBinaryArtifactById` are no-body POSTs returning
+  `ProcessingResult<JsonNode>` like the other universal methods.
+
+## Atomic / provisioning methods
+
+- `upsertDocById(document, db, coll)` — POST `/universal/upsert-by-id`; the
+  document MUST contain `_id`; one `replaceOne(upsert=true)` round trip.
+- `incrementDocField(request, db, coll)` — POST `/universal/increment-field`;
+  `request` serializes verbatim as `{"id","field","delta"}` and `delta`
+  must be integral; the response `data` is the new value as a long.
+- `createCollection(indexes, db, coll)` — POST `/universal/create-collection`;
+  `indexes` may be `null` (no-body POST) or a JSON array wrapped as
+  `{"indexes":[...]}`. Server-side this endpoint is gated by the
+  `INFRA_PLANE_ADMIN_DATABASES` env allowlist, not the per-collection ACL.
+
 ## Behavior notes
 
 - `JsonNode` bodies that are `null`, missing, empty containers, or empty
   strings are rejected with `WARNING` before any request is sent.
-- `ResponseHandler` requires HTTP 200; non-200 responses produce `ERROR`
-  results carrying a 200-char-truncated body excerpt. Bodies missing the
-  result-envelope fields are rejected the same way.
+- Binary arguments are validated by `RequestBodyValidator`'s dedicated
+  checks: `artifactId` must be non-blank and the payload stream/bytes must
+  be present — rejections happen before anything is sent.
+- `ResponseHandler` requires HTTP 200 on the JSON surface; non-200
+  responses produce `ERROR` results carrying a 200-char-truncated body
+  excerpt. Bodies missing the result-envelope fields are rejected the same
+  way. `handleBinary` inverts that for `fetch-binary`: `200` returns the
+  stream, non-200 parses the error envelope.
 - Exceptions are caught into `EXCEPTION` results; nothing throws.
 
 ## Related

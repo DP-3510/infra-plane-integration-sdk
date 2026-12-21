@@ -1,6 +1,6 @@
 # Request builders
 
-**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.request_builders` — group page covering `BaseRequestsBuilder`, `AnyDataRequestsBuilder`, `OwnedEntitesRequestsBuilder`, `AdditionlRequestsBuilder`
+**Source:** `io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.request_builders` — group page covering `BaseRequestsBuilder`, `AnyDataRequestsBuilder`, `BinaryArtifactRequestsBuilder`, `OwnedEntitesRequestsBuilder`, `AdditionlRequestsBuilder`
 **Audience:** consumers extending the request pipeline
 
 ## Purpose
@@ -14,8 +14,9 @@ built request through `HttpClientsFallbackHandler` /
 
 | Class | Extends | Covers |
 |-------|---------|--------|
-| `BaseRequestsBuilder` | — (`abstract`) | Shared plumbing: `buildServerUrl`, `encodeQueryParam`, `newRequestBuilder`, `buildRequest`, `buildGetRequest`, `buildJsonPostRequest`, `buildJsonPutRequest` |
-| `AnyDataRequestsBuilder` | `BaseRequestsBuilder` | Universal endpoints — exist / fetch / place / replace / remove, single and many, for any database/collection |
+| `BaseRequestsBuilder` | — (`abstract`) | Shared plumbing: `buildServerUrl`, `encodeQueryParam`, `newRequestBuilder`, `buildRequest`, `buildGetRequest`, `buildJsonPostRequest`, `buildJsonPutRequest`, `buildNoBodyPostRequest`, `buildStreamingPostRequest` |
+| `AnyDataRequestsBuilder` | `BaseRequestsBuilder` | Universal endpoints — exist / fetch / place / replace / remove, single and many, for any database/collection, plus `upsertById` / `incrementField` / `createCollection` |
+| `BinaryArtifactRequestsBuilder` | `BaseRequestsBuilder` | Universal GridFS binary endpoints — `placeBinary` (streaming octet-stream POST), `fetchBinary` (GET), `fetchBinaryMetadata` / `checkBinaryExistanceById` / `removeBinary` (no-body POSTs) |
 | `OwnedEntitesRequestsBuilder` | `BaseRequestsBuilder` | The application's own remote config / service report documents |
 | `AdditionlRequestsBuilder` | `BaseRequestsBuilder` | Special endpoints — currently only `approveAccessToEndPoint` |
 
@@ -47,8 +48,16 @@ All methods return `ProcessingResult<HttpRequest>`:
 // AnyDataRequestsBuilder — universal endpoints
 checkExistanceById / checkExistanceManyById / fetchById / fetchManyById /
 fetchIdsByTimeRange / fetchDocsByTimeRange /
-place / placeMany / replaceById / replaceManyById / removeById / removeManyById
-    (JsonNode id|ids|request|document|documents, String dataBaseName, String collectionName)
+place / placeMany / replaceById / replaceManyById / removeById / removeManyById /
+upsertById / incrementField / createCollection
+    (JsonNode id|ids|request|document|documents|indexes, String dataBaseName, String collectionName)
+
+// BinaryArtifactRequestsBuilder — GridFS binary endpoints
+placeBinary(InputStream|byte[] content, String artifactId, String contentType,
+    String sha256, JsonNode metadata, boolean overwrite,
+    String dataBaseName, String collectionName)
+fetchBinary / fetchBinaryMetadata / checkBinaryExistanceById / removeBinary
+    (String artifactId, String dataBaseName, String collectionName)
 
 // OwnedEntitesRequestsBuilder — own documents (GET fetch, PUT replace)
 fetchOwnedConfigById() / fetchOwnedConfigById(String configId)
@@ -73,12 +82,35 @@ is serialized verbatim as the JSON body — the scan-request contract
 documented on
 [InfraPlaneAdapter.md](InfraPlaneAdapter.md#time-range-scan-methods).
 
+`upsertById`, `incrementField` and `createCollection` are the POST builders
+for the approved atomic/provisioning endpoints
+(`/universal/upsert-by-id`, `/universal/increment-field`,
+`/universal/create-collection`). `upsertById` and `incrementField` serialize
+their `JsonNode` argument verbatim as the body; `createCollection` wraps a
+non-null `indexes` array as `{"indexes":[...]}` and sends a **no-body** POST
+when `indexes` is `null` (the server body is optional).
+
+`BinaryArtifactRequestsBuilder` covers the GridFS endpoints. `placeBinary`
+streams the payload through `BodyPublishers.ofInputStream` with
+`Content-Type: application/octet-stream` — the publisher reports an unknown
+content length, so the request goes out chunked and the payload is never
+materialized as a `String`/`byte[]` envelope (the `byte[]` overload wraps
+the array in a `ByteArrayInputStream` for the same streaming wire shape).
+`fetchBinary` is a GET; `fetchBinaryMetadata`, `checkBinaryExistanceById`
+and `removeBinary` are POSTs with every argument (`dataBaseName`,
+`collectionName`, `id`) as URL-encoded query parameters and **no request
+body** — built through `BaseRequestsBuilder.buildNoBodyPostRequest` /
+`buildStreamingPostRequest`.
+
 ## Behavior notes
 
 - Builders validate inputs and return `ProcessingResult` — they never send
   requests and never throw; exceptions are caught into `EXCEPTION` results.
 - `JsonNode` bodies are serialized with `toString()`; `id`-style parameters
   use `asString()`.
+- Binary uploads stream: `placeBinary` never uses `ofString`/`ofByteArray`
+  body publishers, and `fetchBinary` responses are consumed through
+  `HttpResponse.BodyHandlers.ofInputStream` on the adapter side.
 - Supported methods are GET, POST, PUT only — anything else is an `ERROR`
   result.
 
