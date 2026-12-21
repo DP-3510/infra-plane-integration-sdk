@@ -457,4 +457,120 @@ public class RequestsBuilderContractTest {
 
         assertFalse(requestResult.getSuccess());
     }
+
+    @Test
+    void upsertByIdUsesPostWithDocumentBody() throws Exception {
+        // contract: POST /universal/upsert-by-id carries the document verbatim
+        // as the JSON body (server requires "_id" inside it)
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode document = mapper.createObjectNode()
+            .put("_id", "counter-1")
+            .put("value", 41);
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.upsertById(document, "my db&x=1", "col?/");
+
+        assertTrue(requestResult.getSuccess());
+        HttpRequest httpRequest = requestResult.getData();
+        assertEquals("POST", httpRequest.method());
+
+        String uri = httpRequest.uri().toString();
+        assertTrue(uri.contains(EndPointModule.UNIVERSAL_UPSERT_BY_ID_END_POINT), "uri [" + uri + "]");
+        assertTrue(uri.contains("dataBaseName=my+db%26x%3D1"), "uri [" + uri + "]");
+        assertTrue(uri.contains("collectionName=col%3F%2F"), "uri [" + uri + "]");
+        assertEquals("application/json", httpRequest.headers().firstValue("Content-Type").orElse(null));
+        assertEquals(document.toString(), readBody(httpRequest));
+    }
+
+    @Test
+    void incrementFieldUsesPostWithRequestBody() throws Exception {
+        // contract: POST /universal/increment-field body is {"id","field","delta"}
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode request = mapper.createObjectNode()
+            .put("id", "counter-1")
+            .put("field", "stats.hits")
+            .put("delta", 5);
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.incrementField(request, "test-db", "test-collection");
+
+        assertTrue(requestResult.getSuccess());
+        HttpRequest httpRequest = requestResult.getData();
+        assertEquals("POST", httpRequest.method());
+
+        String uri = httpRequest.uri().toString();
+        assertTrue(uri.contains(EndPointModule.UNIVERSAL_INCREMENT_FIELD_END_POINT), "uri [" + uri + "]");
+        assertEquals(request.toString(), readBody(httpRequest));
+    }
+
+    @Test
+    void createCollectionWithIndexesSendsIndexesEnvelope() throws Exception {
+        // contract: optional body is {"indexes": [<index spec>, ...]}
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode indexes = mapper.createArrayNode()
+            .add(mapper.createObjectNode()
+                .putObject("keys").put("artifactId", 1)
+                .put("name", "artifactId_1")
+                .put("unique", true));
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.createCollection(indexes, "test-db", "test-collection");
+
+        assertTrue(requestResult.getSuccess());
+        HttpRequest httpRequest = requestResult.getData();
+        assertEquals("POST", httpRequest.method());
+
+        String uri = httpRequest.uri().toString();
+        assertTrue(uri.contains(EndPointModule.UNIVERSAL_CREATE_COLLECTION_END_POINT), "uri [" + uri + "]");
+        assertEquals("application/json", httpRequest.headers().firstValue("Content-Type").orElse(null));
+        assertEquals("{\"indexes\":" + indexes.toString() + "}", readBody(httpRequest));
+    }
+
+    @Test
+    void createCollectionWithoutIndexesSendsNoBody() {
+        // contract: a null indexes argument maps to the server's optional-body
+        // POST (no request body at all)
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.createCollection(null, "test-db", "test-collection");
+
+        assertTrue(requestResult.getSuccess());
+        HttpRequest httpRequest = requestResult.getData();
+        assertEquals("POST", httpRequest.method());
+
+        String uri = httpRequest.uri().toString();
+        assertTrue(uri.contains(EndPointModule.UNIVERSAL_CREATE_COLLECTION_END_POINT), "uri [" + uri + "]");
+    }
+
+    @Test
+    void nullJsonNodeUpsertDocumentReturnsErrorResultInsteadOfThrowing() {
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.upsertById((JsonNode) null, "test-db", "test-collection");
+
+        assertFalse(requestResult.getSuccess());
+    }
 }

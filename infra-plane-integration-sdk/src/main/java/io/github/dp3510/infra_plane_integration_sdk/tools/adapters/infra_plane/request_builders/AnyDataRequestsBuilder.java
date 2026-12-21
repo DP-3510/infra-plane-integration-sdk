@@ -303,4 +303,84 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
         }
     }
 
+    // POST /universal/upsert-by-id — document body MUST contain "_id"; the
+    // server performs a single replaceOne(upsert=true) round trip
+    public ProcessingResult<HttpRequest> upsertById(
+        JsonNode document,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String uri = null;
+
+        try {
+            uri = buildServerUrl(
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_UPSERT_BY_ID_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
+
+            return buildJsonPostRequest(uri, document.toString());
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
+        }
+    }
+
+    // POST /universal/increment-field — request body is serialized verbatim
+    // as {"id", "field", "delta"}; "delta" must be an integral number
+    public ProcessingResult<HttpRequest> incrementField(
+        JsonNode request,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String uri = null;
+
+        try {
+            uri = buildServerUrl(
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_INCREMENT_FIELD_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
+
+            return buildJsonPostRequest(uri, request.toString());
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
+        }
+    }
+
+    // POST /universal/create-collection — idempotent namespace provisioning;
+    // [indexes] is the optional {"indexes": [...]} body (each entry carries
+    // "keys" plus optional name/unique/sparse/expireAfterSeconds). A null
+    // [indexes] sends a no-body POST, matching the server's optional body
+    public ProcessingResult<HttpRequest> createCollection(
+        JsonNode indexes,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String uri = null;
+
+        try {
+            uri = buildServerUrl(
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_CREATE_COLLECTION_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
+
+            if (indexes == null)
+                return buildNoBodyPostRequest(uri);
+
+            return buildJsonPostRequest(uri, "{\"indexes\":" + indexes.toString() + "}");
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
+        }
+    }
+
 }

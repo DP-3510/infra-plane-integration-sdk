@@ -166,4 +166,104 @@ public class ResponseHandlerTest {
         assertEquals(LogStatus.ERROR, result.getLogStatus());
         assertTrue(result.getMessage().contains("NOT_A_LOG_STATUS"));
     }
+
+    private HttpResponse<java.io.InputStream> binaryResponse(
+        int statusCode,
+        java.io.InputStream body,
+        java.util.Map<String, java.util.List<String>> headers
+    ) {
+        return new HttpResponse<java.io.InputStream>() {
+            @Override
+            public int statusCode() {
+                return statusCode;
+            }
+
+            @Override
+            public HttpRequest request() {
+                return null;
+            }
+
+            @Override
+            public Optional<HttpResponse<java.io.InputStream>> previousResponse() {
+                return Optional.empty();
+            }
+
+            @Override
+            public HttpHeaders headers() {
+                return HttpHeaders.of(headers, (a, b) -> true);
+            }
+
+            @Override
+            public java.io.InputStream body() {
+                return body;
+            }
+
+            @Override
+            public URI uri() {
+                return URI.create("http://localhost/infra-plane/universal/fetch-binary");
+            }
+
+            @Override
+            public java.net.http.HttpClient.Version version() {
+                return java.net.http.HttpClient.Version.HTTP_1_1;
+            }
+
+            @Override
+            public Optional<javax.net.ssl.SSLSession> sslSession() {
+                return Optional.empty();
+            }
+        };
+    }
+
+    @Test
+    void binarySuccessReturnsOpenStream() throws Exception {
+        // contract: 200 streams raw octet-stream — the handler must return the
+        // InputStream untouched (never buffered into a String)
+        byte[] payload = "gridfs-payload".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+
+        ProcessingResult<BinaryArtifactContent> result = this.responseHandler.handleBinary(
+            this.binaryResponse(200, new java.io.ByteArrayInputStream(payload),
+                java.util.Map.of(
+                    "Content-Length", java.util.List.of(String.valueOf(payload.length)),
+                    "Content-Type", java.util.List.of("application/octet-stream")))
+        );
+
+        assertTrue(result.getSuccess());
+        assertEquals(payload.length, result.getData().getContentLength());
+        assertEquals("application/octet-stream", result.getData().getContentType());
+        assertArrayEquals(payload, result.getData().getContent().readAllBytes());
+    }
+
+    @Test
+    void binaryErrorEnvelopeMapsToErrorResult() throws Exception {
+        // contract: non-2xx fetch-binary responses carry the JSON
+        // ProcessingResult envelope — it must be parsed like handle()
+        String body = "{\"success\":false,\"logStatus\":\"WARNING\",\"message\":\"Binary artifact not found.\",\"data\":null,\"stackTrace\":null}";
+
+        ProcessingResult<BinaryArtifactContent> result = this.responseHandler.handleBinary(
+            this.binaryResponse(404, new java.io.ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                java.util.Map.of("Content-Type", java.util.List.of("application/json")))
+        );
+
+        assertFalse(result.getSuccess());
+        assertEquals("Binary artifact not found.", result.getMessage());
+        assertEquals(LogStatus.WARNING, result.getLogStatus());
+    }
+
+    @Test
+    void binaryNonEnvelopeErrorBodyStillFails() {
+        ProcessingResult<BinaryArtifactContent> result = this.responseHandler.handleBinary(
+            this.binaryResponse(500, new java.io.ByteArrayInputStream("upstream exploded".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                java.util.Map.of())
+        );
+
+        assertFalse(result.getSuccess());
+    }
+
+    @Test
+    void binaryNullResponseReturnsErrorResult() {
+        ProcessingResult<BinaryArtifactContent> result = this.responseHandler.handleBinary(null);
+
+        assertFalse(result.getSuccess());
+    }
 }
