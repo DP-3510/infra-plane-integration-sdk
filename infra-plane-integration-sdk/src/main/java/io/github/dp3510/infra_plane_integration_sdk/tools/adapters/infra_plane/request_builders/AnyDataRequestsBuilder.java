@@ -119,6 +119,52 @@ public class AnyDataRequestsBuilder extends BaseRequestsBuilder {
         }
     }
 
+    public ProcessingResult<HttpRequest> fetchIdsByTimeRange(
+        JsonNode request,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String uri = null;
+
+        try {
+            uri = buildServerUrl(
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_FETCH_IDS_BY_TIME_RANGE_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
+
+            return buildJsonPostRequest(uri, request.toString());
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
+        }
+    }
+
+    public ProcessingResult<HttpRequest> fetchDocsByTimeRange(
+        JsonNode request,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String uri = null;
+
+        try {
+            uri = buildServerUrl(
+                EndPointModule.ROOT_END_POINT +
+                EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+                EndPointModule.UNIVERSAL_FETCH_DOCS_BY_TIME_RANGE_END_POINT +
+                "?dataBaseName=" + encodeQueryParam(dataBaseName) +
+                "&collectionName=" + encodeQueryParam(collectionName)
+            );
+
+            return buildJsonPostRequest(uri, request.toString());
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
+        }
+    }
+
     public ProcessingResult<HttpRequest> place(
         JsonNode document,
         String dataBaseName,

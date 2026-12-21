@@ -288,6 +288,58 @@ public class InfraPlaneAdapter {
         return sendRequest(requestBuildResult);
     }
 
+    public ProcessingResult<JsonNode> fetchIdsByTimeRange(
+        JsonNode request,
+        String dataBaseName,
+        String collectionName
+    ) {
+        if (!checkBeforeProcessing("fetchIdsByTimeRange"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
+        Object[] args = new Object[3];
+        args[0] = request;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args, "fetchIdsByTimeRange"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(request, "request");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
+
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchIdsByTimeRange(request, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    public ProcessingResult<JsonNode> fetchDocsByTimeRange(
+        JsonNode request,
+        String dataBaseName,
+        String collectionName
+    ) {
+        if (!checkBeforeProcessing("fetchDocsByTimeRange"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        // input args validation
+        Object[] args = new Object[3];
+        args[0] = request;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args, "fetchDocsByTimeRange"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(request, "request");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
+
+        // processing
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.fetchDocsByTimeRange(request, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
     public ProcessingResult<JsonNode> placeDoc(
         JsonNode document,
         String dataBaseName,
