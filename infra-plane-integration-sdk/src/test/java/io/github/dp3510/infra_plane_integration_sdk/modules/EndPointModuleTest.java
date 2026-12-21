@@ -46,4 +46,22 @@ public class EndPointModuleTest {
         assertEquals("/remove-by-id", EndPointModule.UNIVERSAL_REMOVE_BY_ID_END_POINT);
         assertEquals("/remove-many-by-id", EndPointModule.UNIVERSAL_REMOVE_MANY_BY_ID_END_POINT);
     }
+
+    @Test
+    void universalBinaryEndpointsAreStable() {
+        // pins the approved infra-plane GridFS surface 1:1 — the constants
+        // must match infra-plane's EndPointModule exactly
+        assertEquals("/fetch-binary", EndPointModule.UNIVERSAL_FETCH_BINARY_END_POINT);
+        assertEquals("/fetch-binary-metadata", EndPointModule.UNIVERSAL_FETCH_BINARY_METADATA_END_POINT);
+        assertEquals("/exist-binary-by-id", EndPointModule.UNIVERSAL_EXIST_BINARY_BY_ID_END_POINT);
+        assertEquals("/place-binary", EndPointModule.UNIVERSAL_PLACE_BINARY_END_POINT);
+        assertEquals("/remove-binary", EndPointModule.UNIVERSAL_REMOVE_BINARY_END_POINT);
+    }
+
+    @Test
+    void universalJsonExtensionEndpointsAreStable() {
+        assertEquals("/upsert-by-id", EndPointModule.UNIVERSAL_UPSERT_BY_ID_END_POINT);
+        assertEquals("/increment-field", EndPointModule.UNIVERSAL_INCREMENT_FIELD_END_POINT);
+        assertEquals("/create-collection", EndPointModule.UNIVERSAL_CREATE_COLLECTION_END_POINT);
+    }
 }
