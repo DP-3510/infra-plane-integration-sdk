@@ -50,6 +50,7 @@ jobs:
         with:
           repository: DP-3510/core
           path: core-repo
+          ref: main-dev
 
       - name: Set up Java 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -164,6 +165,7 @@ jobs:
         with:
           repository: DP-3510/core
           path: core-repo
+          ref: main-dev
 
       - name: Install core
         if: steps.nvd-key.outputs.available == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
