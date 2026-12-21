@@ -1,5 +1,7 @@
 package io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane;
 // java
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -17,6 +19,7 @@ import io.github.dp3510.core.tools.network.NetworkRequestSenderModule;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.request_builders.*;
+import io.github.dp3510.infra_plane_integration_sdk.tools.response_handlers.BinaryArtifactContent;
 import io.github.dp3510.infra_plane_integration_sdk.tools.response_handlers.ResponseHandler;
 import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.recovery.DocumentsRecover;
 import io.github.dp3510.infra_plane_integration_sdk.tools.network.HttpClientsFallbackHandler;
@@ -33,6 +36,7 @@ public class InfraPlaneAdapter {
 
     private AdditionlRequestsBuilder additionalRequestsBuilder;
     private AnyDataRequestsBuilder anyDataRequestsBuilder;
+    private BinaryArtifactRequestsBuilder binaryArtifactRequestsBuilder;
     private OwnedEntitesRequestsBuilder ownedEntitiesRequestsBuilderRequestsBuilder;
     private RequestBodyValidator requestBodyValidator;
     
@@ -64,6 +68,7 @@ public class InfraPlaneAdapter {
     private void setBuilders() {        
         additionalRequestsBuilder = new AdditionlRequestsBuilder(mainModule, infrastructureModule, secretManager);
         anyDataRequestsBuilder = new AnyDataRequestsBuilder(mainModule, infrastructureModule, secretManager);
+        binaryArtifactRequestsBuilder = new BinaryArtifactRequestsBuilder(mainModule, infrastructureModule, secretManager);
         ownedEntitiesRequestsBuilderRequestsBuilder = new OwnedEntitesRequestsBuilder(mainModule, infrastructureModule, secretManager);
         requestBodyValidator = new RequestBodyValidator();
     }
@@ -124,8 +129,12 @@ public class InfraPlaneAdapter {
         }
     }
 
-    private ProcessingResult<JsonNode> sendRequest(
-        ProcessingResult<HttpRequest> requestBuildResult
+    // generic send path — the JSON surface uses BodyHandlers.ofString via
+    // [bodyHandler]; binary reads use BodyHandlers.ofInputStream so payloads
+    // stream instead of buffering whole bodies in RAM
+    private <T> ProcessingResult<HttpResponse<T>> sendRaw(
+        ProcessingResult<HttpRequest> requestBuildResult,
+        BodyHandler<T> responseBodyHandler
     ) {
         if (requestBuildResult == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot send http request, request build result is null.");
@@ -133,11 +142,13 @@ public class InfraPlaneAdapter {
             return ProcessingResult.error(requestBuildResult.getLogStatus(), requestBuildResult.getMessage());
         if (requestBuildResult.getData() == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot send http request, request is null.");
+        if (responseBodyHandler == null)
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot send http request, response body handler is null.");
 
-        ProcessingResult<HttpResponse<String>> responseResult = clientsFallbackHandler.executeWithFallback(new HttpClientsFallbackHandler.ClientOperationInt<HttpResponse<String>>() {
+        ProcessingResult<HttpResponse<T>> responseResult = clientsFallbackHandler.executeWithFallback(new HttpClientsFallbackHandler.ClientOperationInt<HttpResponse<T>>() {
             @Override
-            public ProcessingResult<HttpResponse<String>> execute(HttpClient client) {
-                return new NetworkRequestSenderModule(client).trySend(requestBuildResult.getData(), bodyHandler);
+            public ProcessingResult<HttpResponse<T>> execute(HttpClient client) {
+                return new NetworkRequestSenderModule(client).trySend(requestBuildResult.getData(), responseBodyHandler);
             }
         });
         if (responseResult == null)
@@ -147,7 +158,34 @@ public class InfraPlaneAdapter {
         if (responseResult.getData() == null)
             return ProcessingResult.error(LogStatus.ERROR, "Cannot handle http response, response is null.");
 
+        return responseResult;
+    }
+
+    private ProcessingResult<JsonNode> sendRequest(
+        ProcessingResult<HttpRequest> requestBuildResult
+    ) {
+        ProcessingResult<HttpResponse<String>> responseResult = sendRaw(requestBuildResult, bodyHandler);
+
+        if (!responseResult.getSuccess())
+            return ProcessingResult.error(responseResult.getLogStatus(), responseResult.getMessage());
+
         return responseHandler.handle(responseResult.getData());
+    }
+
+    // binary variant — GET /fetch-binary streams application/octet-stream;
+    // the response body stays an open InputStream inside BinaryArtifactContent
+    // (caller MUST close it) and non-2xx JSON error envelopes are mapped by
+    // ResponseHandler.handleBinary
+    private ProcessingResult<BinaryArtifactContent> sendBinaryRequest(
+        ProcessingResult<HttpRequest> requestBuildResult
+    ) {
+        ProcessingResult<HttpResponse<InputStream>> responseResult =
+            sendRaw(requestBuildResult, HttpResponse.BodyHandlers.ofInputStream());
+
+        if (!responseResult.getSuccess())
+            return ProcessingResult.error(responseResult.getLogStatus(), responseResult.getMessage());
+
+        return responseHandler.handleBinary(responseResult.getData());
     }
 
     private ProcessingResult<Boolean> validateRequestBody(JsonNode body, String argumentName) {
@@ -652,5 +690,262 @@ public class InfraPlaneAdapter {
             "\t\t\t\t\t\ttokenId [" + tokenId + "],\n" +
             "\t\t\t\t\t\ttokenOwner [" + tokenOwner + "],",
             true);
+    }
+
+    // BINARY ARTIFACTS — GridFS-backed endpoints; payloads stream end to end
+    // (ofInputStream publisher on upload, ofInputStream body handler on
+    // download) and are never buffered as String/byte[] envelopes
+
+    private boolean validateBinaryArgs(
+        String requestFunctionName,
+        Object[] args
+    ) {
+        if (!checkBeforeProcessing(requestFunctionName))
+            return false;
+
+        if (!validateInputArgs(args, requestFunctionName))
+            return false;
+
+        return true;
+    }
+
+    private ProcessingResult<Boolean> validateArtifactIdArg(
+        String artifactId,
+        String argumentName
+    ) {
+        ProcessingResult<String> validation = requestBodyValidator.validateArtifactId(artifactId, argumentName);
+        if (!validation.getSuccess())
+            return ProcessingResult.error(validation.getLogStatus(), validation.getMessage());
+
+        return ProcessingResult.success(LogStatus.INFO, "Artifact id [" + argumentName + "] is valid.", true);
+    }
+
+    // streams [content] to POST /universal/place-binary; the InputStream is
+    // consumed once by the HTTP client — callers must not reuse it.
+    // [metadata] is serialized as the JSON string query param; [overwrite]
+    // maps to the server's replace semantics flag
+    public ProcessingResult<JsonNode> placeBinaryArtifact(
+        InputStream content,
+        String artifactId,
+        String contentType,
+        String sha256,
+        JsonNode metadata,
+        boolean overwrite,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String requestFunctionName = "placeBinaryArtifact";
+
+        // contentType/sha256/metadata are optional — validate presence of the
+        // required args only, then the artifact id and the stream itself
+        if (!validateBinaryArgs(requestFunctionName, new Object[]{content, artifactId, dataBaseName, collectionName}))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        ProcessingResult<Boolean> artifactIdValidation = validateArtifactIdArg(artifactId, "artifactId");
+        if (!artifactIdValidation.getSuccess())
+            return ProcessingResult.error(artifactIdValidation.getLogStatus(), artifactIdValidation.getMessage());
+
+        ProcessingResult<String> streamValidation = requestBodyValidator.validateBinaryStream(content, "content");
+        if (!streamValidation.getSuccess())
+            return ProcessingResult.error(streamValidation.getLogStatus(), streamValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = binaryArtifactRequestsBuilder.placeBinary(
+            content, artifactId, contentType, sha256, metadata, overwrite, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    // byte[] convenience overload — the array is wrapped so the wire upload
+    // still streams through BodyPublishers.ofInputStream
+    public ProcessingResult<JsonNode> placeBinaryArtifact(
+        byte[] content,
+        String artifactId,
+        String contentType,
+        String sha256,
+        JsonNode metadata,
+        boolean overwrite,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String requestFunctionName = "placeBinaryArtifact";
+
+        if (!validateBinaryArgs(requestFunctionName, new Object[]{content, artifactId, dataBaseName, collectionName}))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        ProcessingResult<Boolean> artifactIdValidation = validateArtifactIdArg(artifactId, "artifactId");
+        if (!artifactIdValidation.getSuccess())
+            return ProcessingResult.error(artifactIdValidation.getLogStatus(), artifactIdValidation.getMessage());
+
+        ProcessingResult<String> bytesValidation = requestBodyValidator.validateBinaryBytes(content, "content");
+        if (!bytesValidation.getSuccess())
+            return ProcessingResult.error(bytesValidation.getLogStatus(), bytesValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = binaryArtifactRequestsBuilder.placeBinary(
+            new ByteArrayInputStream(content), artifactId, contentType, sha256, metadata, overwrite, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    // GET /universal/fetch-binary — returns the streamed payload inside
+    // BinaryArtifactContent; the caller MUST close getContent(). Non-2xx
+    // responses surface as ProcessingResult errors parsed from the JSON
+    // envelope
+    public ProcessingResult<BinaryArtifactContent> fetchBinaryArtifact(
+        String artifactId,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String requestFunctionName = "fetchBinaryArtifact";
+
+        if (!validateBinaryArgs(requestFunctionName, new Object[]{artifactId, dataBaseName, collectionName}))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        ProcessingResult<Boolean> artifactIdValidation = validateArtifactIdArg(artifactId, "artifactId");
+        if (!artifactIdValidation.getSuccess())
+            return ProcessingResult.error(artifactIdValidation.getLogStatus(), artifactIdValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = binaryArtifactRequestsBuilder.fetchBinary(artifactId, dataBaseName, collectionName);
+        return sendBinaryRequest(requestBuildResult);
+    }
+
+    // POST /universal/fetch-binary-metadata — the GridFS file document
+    // (length, chunkSize, uploadDate, metadata) WITHOUT the payload
+    public ProcessingResult<JsonNode> fetchBinaryArtifactMetadata(
+        String artifactId,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String requestFunctionName = "fetchBinaryArtifactMetadata";
+
+        if (!validateBinaryArgs(requestFunctionName, new Object[]{artifactId, dataBaseName, collectionName}))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        ProcessingResult<Boolean> artifactIdValidation = validateArtifactIdArg(artifactId, "artifactId");
+        if (!artifactIdValidation.getSuccess())
+            return ProcessingResult.error(artifactIdValidation.getLogStatus(), artifactIdValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = binaryArtifactRequestsBuilder.fetchBinaryMetadata(artifactId, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    // POST /universal/exist-binary-by-id
+    public ProcessingResult<JsonNode> existBinaryArtifactById(
+        String artifactId,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String requestFunctionName = "existBinaryArtifactById";
+
+        if (!validateBinaryArgs(requestFunctionName, new Object[]{artifactId, dataBaseName, collectionName}))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        ProcessingResult<Boolean> artifactIdValidation = validateArtifactIdArg(artifactId, "artifactId");
+        if (!artifactIdValidation.getSuccess())
+            return ProcessingResult.error(artifactIdValidation.getLogStatus(), artifactIdValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = binaryArtifactRequestsBuilder.checkBinaryExistanceById(artifactId, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    // POST /universal/remove-binary
+    public ProcessingResult<JsonNode> removeBinaryArtifactById(
+        String artifactId,
+        String dataBaseName,
+        String collectionName
+    ) {
+        String requestFunctionName = "removeBinaryArtifactById";
+
+        if (!validateBinaryArgs(requestFunctionName, new Object[]{artifactId, dataBaseName, collectionName}))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        ProcessingResult<Boolean> artifactIdValidation = validateArtifactIdArg(artifactId, "artifactId");
+        if (!artifactIdValidation.getSuccess())
+            return ProcessingResult.error(artifactIdValidation.getLogStatus(), artifactIdValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = binaryArtifactRequestsBuilder.removeBinary(artifactId, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    // UNIVERSAL JSON EXTENSIONS — create-collection / upsert-by-id /
+    // increment-field (approved infra-plane API surface)
+
+    // POST /universal/create-collection — idempotent namespace provisioning;
+    // [indexes] may be null (no-body POST) or a JSON array of index specs
+    // serialized as {"indexes": [...]}
+    public ProcessingResult<JsonNode> createCollection(
+        JsonNode indexes,
+        String dataBaseName,
+        String collectionName
+    ) {
+        if (!checkBeforeProcessing("createCollection"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        Object[] args = new Object[2];
+        args[0] = dataBaseName;
+        args[1] = collectionName;
+
+        if (!validateInputArgs(args, "createCollection"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+
+        // indexes is optional — only validated when present
+        if (indexes != null) {
+            ProcessingResult<Boolean> bodyValidation = validateRequestBody(indexes, "indexes");
+            if (!bodyValidation.getSuccess())
+                return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
+        }
+
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.createCollection(indexes, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    // POST /universal/upsert-by-id — [document] MUST contain "_id"; single
+    // replaceOne(upsert=true) round trip replacing the exist-then-place
+    // double call
+    public ProcessingResult<JsonNode> upsertDocById(
+        JsonNode document,
+        String dataBaseName,
+        String collectionName
+    ) {
+        if (!checkBeforeProcessing("upsertDocById"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        Object[] args = new Object[3];
+        args[0] = document;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args, "upsertDocById"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(document, "document");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.upsertById(document, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
+    }
+
+    // POST /universal/increment-field — [request] is the serialized
+    // {"id", "field", "delta"} body; "delta" must be an integral number
+    public ProcessingResult<JsonNode> incrementDocField(
+        JsonNode request,
+        String dataBaseName,
+        String collectionName
+    ) {
+        if (!checkBeforeProcessing("incrementDocField"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot proceed.");
+
+        Object[] args = new Object[3];
+        args[0] = request;
+        args[1] = dataBaseName;
+        args[2] = collectionName;
+
+        if (!validateInputArgs(args, "incrementDocField"))
+            return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request, wrong values of input args.");
+
+        ProcessingResult<Boolean> bodyValidation = validateRequestBody(request, "request");
+        if (!bodyValidation.getSuccess())
+            return ProcessingResult.error(bodyValidation.getLogStatus(), bodyValidation.getMessage());
+
+        ProcessingResult<HttpRequest> requestBuildResult = anyDataRequestsBuilder.incrementField(request, dataBaseName, collectionName);
+        return sendRequest(requestBuildResult);
     }
 }
