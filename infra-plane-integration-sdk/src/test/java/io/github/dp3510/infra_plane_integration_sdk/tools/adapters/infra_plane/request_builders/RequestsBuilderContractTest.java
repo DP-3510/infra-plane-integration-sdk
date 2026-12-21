@@ -1,6 +1,13 @@
 package io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.request_builders;
 // java
+import java.io.ByteArrayOutputStream;
 import java.net.http.HttpRequest;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Flow;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 // mvn
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -38,6 +45,54 @@ public class RequestsBuilderContractTest {
         LxSecretStoreInt secretManager = new SecretManagerModule();
         secretManager.put("APP_AUTH_CLEAR_KEY", "test-clear-key".toCharArray());
         return secretManager;
+    }
+
+    private JsonNode timeRangeRequest(
+        ObjectMapper mapper
+    ) {
+        return mapper.createObjectNode()
+            .put("timeField", "timestampUs")
+            .put("fromInclusive", 1700000000000000L)
+            .put("toExclusive", 1700000060000000L)
+            .put("limit", 500)
+            .put("cursor", "MTcwMDAwMDAwMDAwMDAwMDoxMjM=");
+    }
+
+    private String readBody(
+        HttpRequest request
+    ) throws Exception {
+        AtomicReference<String> bodyRef = new AtomicReference<>();
+        CountDownLatch latch = new CountDownLatch(1);
+
+        request.bodyPublisher().orElseThrow().subscribe(new Flow.Subscriber<ByteBuffer>() {
+            private Flow.Subscription subscription;
+            private ByteArrayOutputStream out;
+
+            public void onSubscribe(Flow.Subscription subscription) {
+                this.subscription = subscription;
+                this.out = new ByteArrayOutputStream();
+                subscription.request(1);
+            }
+
+            public void onNext(ByteBuffer item) {
+                byte[] bytes = new byte[item.remaining()];
+                item.get(bytes);
+                out.write(bytes, 0, bytes.length);
+                subscription.request(1);
+            }
+
+            public void onError(Throwable throwable) {
+                latch.countDown();
+            }
+
+            public void onComplete() {
+                bodyRef.set(new String(out.toByteArray(), StandardCharsets.UTF_8));
+                latch.countDown();
+            }
+        });
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        return bodyRef.get();
     }
 
     @Test
@@ -271,5 +326,135 @@ public class RequestsBuilderContractTest {
         assertTrue(requestResult.getSuccess());
         String uri = requestResult.getData().uri().toString();
         assertTrue(uri.contains("id=cfg%2F1+2"), "uri [" + uri + "]");
+    }
+
+    @Test
+    void fetchIdsByTimeRangeUsesPostWithEncodedParamsAndScanBody() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode request = timeRangeRequest(mapper);
+        MainModule mainModule = new MainModule();
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            mainModule,
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.fetchIdsByTimeRange(request, "my db&x=1", "col?/");
+
+        assertTrue(requestResult.getSuccess());
+        HttpRequest httpRequest = requestResult.getData();
+        assertEquals("POST", httpRequest.method());
+        String uri = httpRequest.uri().toString();
+        assertTrue(uri.contains(
+            EndPointModule.ROOT_END_POINT +
+            EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+            EndPointModule.UNIVERSAL_FETCH_IDS_BY_TIME_RANGE_END_POINT
+        ), "uri [" + uri + "]");
+        assertTrue(uri.contains("dataBaseName=my+db%26x%3D1"), "uri [" + uri + "]");
+        assertTrue(uri.contains("collectionName=col%3F%2F"), "uri [" + uri + "]");
+        assertFalse(uri.contains("my db"), "uri [" + uri + "]");
+        assertEquals(mainModule.APP_NAME, httpRequest.headers().firstValue("Request-Maker-Id").orElse(null));
+        assertEquals("test-clear-key", httpRequest.headers().firstValue("Auth-Clear-Key").orElse(null));
+        assertEquals("application/json", httpRequest.headers().firstValue("Content-Type").orElse(null));
+        assertEquals(request.toString(), readBody(httpRequest));
+    }
+
+    @Test
+    void fetchDocsByTimeRangeUsesPostWithEncodedParamsAndScanBody() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode request = timeRangeRequest(mapper);
+        MainModule mainModule = new MainModule();
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            mainModule,
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.fetchDocsByTimeRange(request, "my db&x=1", "col?/");
+
+        assertTrue(requestResult.getSuccess());
+        HttpRequest httpRequest = requestResult.getData();
+        assertEquals("POST", httpRequest.method());
+        String uri = httpRequest.uri().toString();
+        assertTrue(uri.contains(
+            EndPointModule.ROOT_END_POINT +
+            EndPointModule.UNIVERSAL_ROOT_ENDPOINT +
+            EndPointModule.UNIVERSAL_FETCH_DOCS_BY_TIME_RANGE_END_POINT
+        ), "uri [" + uri + "]");
+        assertTrue(uri.contains("dataBaseName=my+db%26x%3D1"), "uri [" + uri + "]");
+        assertTrue(uri.contains("collectionName=col%3F%2F"), "uri [" + uri + "]");
+        assertFalse(uri.contains("my db"), "uri [" + uri + "]");
+        assertEquals(mainModule.APP_NAME, httpRequest.headers().firstValue("Request-Maker-Id").orElse(null));
+        assertEquals("test-clear-key", httpRequest.headers().firstValue("Auth-Clear-Key").orElse(null));
+        assertEquals("application/json", httpRequest.headers().firstValue("Content-Type").orElse(null));
+        assertEquals(request.toString(), readBody(httpRequest));
+    }
+
+    @Test
+    void fetchIdsByTimeRangeMissingClearKeyPropagatesSecurityLogStatus() {
+        // regression: builder failures were flattened to ERROR, hiding the
+        // SECURITY status of a missing APP_AUTH_CLEAR_KEY secret
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode request = timeRangeRequest(mapper);
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            new SecretManagerModule()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.fetchIdsByTimeRange(request, "test-db", "test-collection");
+
+        assertFalse(requestResult.getSuccess());
+        assertEquals(LogStatus.SECURITY, requestResult.getLogStatus());
+    }
+
+    @Test
+    void fetchDocsByTimeRangeMissingClearKeyPropagatesSecurityLogStatus() {
+        // regression: builder failures were flattened to ERROR, hiding the
+        // SECURITY status of a missing APP_AUTH_CLEAR_KEY secret
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode request = timeRangeRequest(mapper);
+
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            new SecretManagerModule()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.fetchDocsByTimeRange(request, "test-db", "test-collection");
+
+        assertFalse(requestResult.getSuccess());
+        assertEquals(LogStatus.SECURITY, requestResult.getLogStatus());
+    }
+
+    @Test
+    void nullJsonNodeTimeRangeIdsRequestReturnsErrorResultInsteadOfThrowing() {
+        // regression: eager argument evaluation (request.toString()) must stay inside try/catch
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.fetchIdsByTimeRange((JsonNode) null, "test-db", "test-collection");
+
+        assertFalse(requestResult.getSuccess());
+    }
+
+    @Test
+    void nullJsonNodeTimeRangeDocsRequestReturnsErrorResultInsteadOfThrowing() {
+        // regression: eager argument evaluation (request.toString()) must stay inside try/catch
+        AnyDataRequestsBuilder builder = new AnyDataRequestsBuilder(
+            new MainModule(),
+            infrastructureModule(),
+            secretManager()
+        );
+
+        ProcessingResult<HttpRequest> requestResult = builder.fetchDocsByTimeRange((JsonNode) null, "test-db", "test-collection");
+
+        assertFalse(requestResult.getSuccess());
     }
 }
