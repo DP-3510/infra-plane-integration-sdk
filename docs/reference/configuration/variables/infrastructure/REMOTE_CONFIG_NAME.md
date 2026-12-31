@@ -7,7 +7,7 @@
 ## Type
 
 **String** — document id inside infra-plane; parsed by
-`LxEnvironmentInt.parseString`.
+`LxVariablesInt.parseString`.
 
 ## Category
 
@@ -55,4 +55,4 @@ export REMOTE_CONFIG_NAME=my-app-config
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

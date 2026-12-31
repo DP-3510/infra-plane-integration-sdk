@@ -7,7 +7,7 @@ sources under
 `infra-plane-integration-sdk/src/main/java/io/github/dp3510/infra_plane_integration_sdk/`.
 
 > **Core contracts:** the SDK consumes core's `Lx*Int` interfaces
-> (`LxAppStarterInt`, `LxSecretStoreInt`, `LxEnvironmentInt`, command and
+> (`LxAppStarterInt`, `LxSecretStoreInt`, `LxVariablesInt`, command and
 > progress contracts, ...). Their canonical reference lives in the core
 > repository's `docs/api/interfaces/` tree; the SDK's
 > `api/interfaces.md` page is a pointer, not a copy.
@@ -55,4 +55,4 @@ Every public class in `src/main` is covered by a page or a group page
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

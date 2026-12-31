@@ -5,10 +5,10 @@ package io.github.dp3510.infra_plane_integration_sdk.builders;
 import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
-import io.github.dp3510.core.builders.env.modules.ExecutionModuleBuilder;
-import io.github.dp3510.core.builders.env.modules.ProgressModuleBuilder;
-import io.github.dp3510.core.builders.env.modules.SecurityModuleBuilder;
+import io.github.dp3510.core.interfaces.variables.LxVariablesInt;
+import io.github.dp3510.core.builders.variables.modules.ExecutionModuleBuilder;
+import io.github.dp3510.core.builders.variables.modules.ProgressModuleBuilder;
+import io.github.dp3510.core.builders.variables.modules.SecurityModuleBuilder;
 import io.github.dp3510.core.modules.ExecutionModule;
 import io.github.dp3510.core.modules.ProgressModule;
 import io.github.dp3510.core.modules.SecurityModule;
@@ -19,16 +19,16 @@ import io.github.dp3510.infra_plane_integration_sdk.builders.env.modules.*;
 
 public class L1ModuleBuilderController {
     
-    private final LxEnvironmentInt environment;
+    private final LxVariablesInt environment;
 
     public L1ModuleBuilderController() {
-        this(ModuleManager.getEnvironment());
+        this(ModuleManager.getVariables());
     }
 
     public L1ModuleBuilderController(
-        LxEnvironmentInt environment
+        LxVariablesInt environment
     ) {
-        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
+        this.environment = environment == null ? ModuleManager.getVariables() : environment;
     }
 
     public ProcessingResult<Boolean> buildAdditionalModules() {
@@ -63,7 +63,7 @@ public class L1ModuleBuilderController {
     // idempotent: a repeated bootstrap replaces the previously stored
     // instance with an identical env-derived one, and an SDK-provided
     // environment overrides the L0 values exactly like any other
-    // consumer-provided LxEnvironmentInt
+    // consumer-provided LxVariablesInt
     public ProcessingResult<Boolean> buildCoreConfigModules() {
         try {
             // security module

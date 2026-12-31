@@ -6,7 +6,7 @@
 ## Purpose
 
 Parses the eleven SDK-owned infrastructure environment variables through the
-core `LxEnvironmentInt` contract and builds an `InfrastructureModule`. Every
+core `LxVariablesInt` contract and builds an `InfrastructureModule`. Every
 variable must parse successfully — a single failure makes `tryToLoad()` return
 `null`.
 
@@ -15,13 +15,13 @@ variable must parse successfully — a single failure makes `tryToLoad()` return
 ```java
 public class InfrastructureModuleBuilder {
     public InfrastructureModuleBuilder();
-    public InfrastructureModuleBuilder(LxEnvironmentInt environment);
+    public InfrastructureModuleBuilder(LxVariablesInt environment);
     public ProcessingResult<InfrastructureModule> processing();
 }
 ```
 
 Same constructor convention as the other SDK builders: no-arg uses
-`ModuleManager.getEnvironment()`; the one-arg form injects an environment
+`ModuleManager.getVariables()`; the one-arg form injects an environment
 (`null` falls back to the manager's).
 
 ## Environment variables
@@ -67,4 +67,4 @@ A runnable template covering all eleven is
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

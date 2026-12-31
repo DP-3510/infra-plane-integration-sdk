@@ -3,16 +3,24 @@ package io.github.dp3510.infra_plane_integration_sdk.commands.status;
 import java.util.LinkedHashMap;
 // mvn
 // core
-import io.github.dp3510.core.interfaces.commands.LxNonInteractiveCommandInt;
 import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.tools.Output;
+import io.github.dp3510.core.interfaces.commands.LxCommandInt;
+import io.github.dp3510.core.terminal.invocation.TerminalCommandInvocation;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
 
-public class InfrastructureStatusCommand implements LxNonInteractiveCommandInt {
+public class InfrastructureStatusCommand implements LxCommandInt {
     @Override
+    public ProcessingResult<Boolean> processing(
+        TerminalCommandInvocation invocation
+    ) {
+        processing();
+        return ProcessingResult.success(LogStatus.INFO, "The terminal command was processed.", Boolean.TRUE);
+    }
+
     public void processing() {
         try {
             InfrastructureModule infrastructureModule =

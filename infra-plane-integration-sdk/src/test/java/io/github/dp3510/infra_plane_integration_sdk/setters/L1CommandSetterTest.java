@@ -34,19 +34,19 @@ public class L1CommandSetterTest {
     }
 
     @Test
-    void helpCommandTextContainsCoreAndSdkSectionsWithoutRemovedAlias() {
+    void helpCommandTextListsSdkCommandsUnderIpiSdkLayer() {
+        // the L1 help overlay delegates to the core registry-driven,
+        // layer-grouped listing: with a live terminal and the L1 commands
+        // registered, this SDK's commands surface under IPI-SDK tables
+        io.github.dp3510.core.core.ModuleManager.setTerminal(
+            new io.github.dp3510.core.terminal.TerminalModule());
+        new L1CommandSetter().processingWithResult();
+
         L1HelpCommand helpCommand = new L1HelpCommand();
         String commandText = helpCommand.fetchCommandText();
 
         assertNotNull(commandText);
-        assertTrue(commandText.contains("=== CORE commands ==="));
-        assertTrue(commandText.contains("[$ gc]"));
-        assertTrue(commandText.contains("[$ prf-stats]"));
-        assertTrue(commandText.contains("[$ exe-stats]"));
-        assertTrue(commandText.contains("[$ exe-status]"));
-        assertTrue(commandText.contains("[$ log-sessions]"));
-        assertTrue(commandText.contains("INFRA-PLANE-INTEGRATION-SDK commands"));
-        assertTrue(commandText.contains("outputs all modules, including infrastructure."));
+        assertTrue(commandText.contains("=== IPI-SDK / "));
         assertTrue(commandText.contains("[$ infra-stats]"));
         assertTrue(commandText.contains("[$ ld-infr-sec]"));
         assertFalse(commandText.contains("allsec-stats"));

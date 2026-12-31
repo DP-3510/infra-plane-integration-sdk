@@ -4,7 +4,7 @@ package consumer_example;
 // core
 import io.github.dp3510.core.core.ModuleManager;
 import io.github.dp3510.core.terminal.TerminalModule;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // sdk
@@ -37,7 +37,7 @@ public class Main {
         // L0 core bootstrap + L1 SDK layer (infrastructure module, terminal
         // commands, environment and remote secrets, adapter registration).
         ProcessingResult<Boolean> l1StartResult =
-            new L1AppStarter(EnvironmentModule.system()).processingWithResult();
+            new L1AppStarter(VariablesModule.system()).processingWithResult();
 
         if (l1StartResult == null || !l1StartResult.getSuccess()) {
             System.exit(1);

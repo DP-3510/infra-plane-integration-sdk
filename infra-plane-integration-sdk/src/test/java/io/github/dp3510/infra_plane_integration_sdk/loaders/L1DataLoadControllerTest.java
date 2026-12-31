@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.modules.VaultModule;
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.interfaces.secrets.LxSecretStoreInt;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
@@ -57,7 +57,7 @@ public class L1DataLoadControllerTest {
         values.put("APP_AUTH_CLEAR_KEY", "controller-clear-key");
         values.put("APP_ACCESS_TOKEN", "controller-access-token");
 
-        ProcessingResult<Boolean> loadResult = new L1DataLoadController(EnvironmentModule.of(values)).loadEnvSecrets();
+        ProcessingResult<Boolean> loadResult = new L1DataLoadController(VariablesModule.of(values)).loadEnvSecrets();
 
         assertTrue(loadResult.getSuccess());
         assertEquals("controller-clear-key", new String(ModuleManager.getSecretManager().get("APP_AUTH_CLEAR_KEY").getData()));
@@ -66,7 +66,7 @@ public class L1DataLoadControllerTest {
 
     @Test
     void loadEnvSecretsFailsWhenSecretsAreMissing() {
-        ProcessingResult<Boolean> loadResult = new L1DataLoadController(EnvironmentModule.of(new HashMap<String, String>())).loadEnvSecrets();
+        ProcessingResult<Boolean> loadResult = new L1DataLoadController(VariablesModule.of(new HashMap<String, String>())).loadEnvSecrets();
 
         assertFalse(loadResult.getSuccess());
     }

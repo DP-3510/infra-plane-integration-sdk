@@ -104,4 +104,4 @@ and are re-verified against current source (see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

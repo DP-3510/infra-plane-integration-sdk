@@ -7,7 +7,7 @@
 ## Type
 
 **String** — hostname or IP address; parsed by
-`LxEnvironmentInt.parseString`.
+`LxVariablesInt.parseString`.
 
 ## Category
 
@@ -54,4 +54,4 @@ export INFRASTRUCTURE_SERVER_HOST=infra-plane.internal
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

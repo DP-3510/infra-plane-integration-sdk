@@ -26,15 +26,15 @@ and tools can consume the config modules during their own build.
 ```java
 public class L1ModuleBuilderController {
     public L1ModuleBuilderController();
-    public L1ModuleBuilderController(LxEnvironmentInt environment);
+    public L1ModuleBuilderController(LxVariablesInt environment);
     public ProcessingResult<Boolean> buildAdditionalModules();
     public ProcessingResult<Boolean> buildCoreConfigModules();
 }
 ```
 
 The constructors follow the SDK convention: the no-arg form uses
-`ModuleManager.getEnvironment()`, the one-arg form injects an
-`LxEnvironmentInt` (a `null` argument falls back to the manager's environment).
+`ModuleManager.getVariables()`, the one-arg form injects an
+`LxVariablesInt` (a `null` argument falls back to the manager's environment).
 
 ## Usage
 
@@ -61,7 +61,7 @@ Normally invoked by `L1AppStarter` — see [L1AppStarter.md](L1AppStarter.md).
   (same pattern for `PROGRESS_MODULE` and `EXECUTION_MODULE`). The upsert is
   idempotent — a
   repeated bootstrap replaces the stored instance with an identical
-  env-derived one — and an SDK-provided `LxEnvironmentInt` overrides the L0
+  env-derived one — and an SDK-provided `LxVariablesInt` overrides the L0
   values exactly like any other consumer-provided environment.
 - `CORE_DEFAULT_PRESET_FALLBACK` is **not** applied here: the three modules
   are built via direct `builder.build()` calls, which never consult the
@@ -82,4 +82,4 @@ Normally invoked by `L1AppStarter` — see [L1AppStarter.md](L1AppStarter.md).
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

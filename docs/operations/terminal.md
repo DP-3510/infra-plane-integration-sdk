@@ -136,13 +136,13 @@ fetches core's help text live:
 | `$ exe-status` | Outputs live execution workload states |
 | `$ log-sessions` | Lists auditable root log-session directories |
 | `$ log-audit` | Interactively picks a log session and audits its log files |
-| `$ env` | Lists environment variables visible to core |
-| `$ env-var` | Inspects one environment variable in detail |
+| `$ var` | Lists environment variables visible to core |
+| `$ var-get` | Inspects one environment variable in detail |
 | `$ rb-modules` | Rebuilds core modules from environment (renamed from `$ rb-config`) |
 
 Several other core commands already existed on the previous `1.5.1` core line
 and are likewise visible through `$ help`: `$ rtm-stats`, `$ mod-stats`,
-`$ ld-ntw-sec`, `$ rm-sec`, `$ rb-tools`, and `$ env-edit`.
+`$ ld-ntw-sec`, `$ rm-sec`, `$ rb-tools`, and `$ var-set`.
 
 Core's remaining commands (`$ help`, `$ clear`, `$ start`, `$ stop`,
 `$ interrupt`, `$ terminate`, `$ all-stats`, `$ main-stats`, `$ dbg-stats`,
@@ -161,4 +161,4 @@ alias (verified by the `ca-06` command-surface test).
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 // core
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // sdk
 import io.github.dp3510.infra_plane_integration_sdk.main.L1AppStarter;
@@ -37,8 +37,8 @@ public class L1ConsumerBootstrapTest {
         values.put("MAIN_MODULE_IS_APP_ACTIVE", "false");
         values.put("FILE_LOGGING_ENABLED", "false");
         values.put("DEBUGGING_MODULE_INFO_OUT_PUT", "true");
-        values.put("SSL_ENABLED", "false");
-        values.put("VAULT_USE", "false");
+        values.put("NETWORK_MODULE_SSL_ENABLED", "false");
+        values.put("VAULT_MODULE_USE", "false");
         values.put("IS_SERVICE", "true");
         values.put("IS_SERVER", "false");
         values.put("IS_CONNECTED_TO_INFRASTRUCTURE", "true");
@@ -58,7 +58,7 @@ public class L1ConsumerBootstrapTest {
     @Test
     public void fullBootstrapRegistersDocumentedModuleKeys() {
         ProcessingResult<Boolean> l1StartResult =
-            new L1AppStarter(EnvironmentModule.of(consumerEnvironmentValues())).processingWithResult();
+            new L1AppStarter(VariablesModule.of(consumerEnvironmentValues())).processingWithResult();
 
         Assertions.assertNotNull(l1StartResult);
         Assertions.assertTrue(l1StartResult.getSuccess());
@@ -78,7 +78,7 @@ public class L1ConsumerBootstrapTest {
         values.put("MAIN_MODULE_CORE_AUTO_START", "false");
 
         ProcessingResult<Boolean> l1StartResult =
-            new L1AppStarter(EnvironmentModule.of(values)).processingWithResult();
+            new L1AppStarter(VariablesModule.of(values)).processingWithResult();
 
         Assertions.assertNotNull(l1StartResult);
         Assertions.assertTrue(l1StartResult.getSuccess());

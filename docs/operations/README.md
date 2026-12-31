@@ -5,7 +5,7 @@ Operator-facing pages for running and supporting an application that embeds
 known design constraints and limitations, and platform support boundaries.
 
 The SDK adds commands on top of core's terminal; core-provided commands
-(`$ help`, `$ all-stats`, `$ gc`, `$ exe-stats`, `$ env*`, ...) are documented
+(`$ help`, `$ all-stats`, `$ gc`, `$ exe-stats`, `$ var*`, ...) are documented
 in the core repository's operations docs, not duplicated here.
 
 ## Pages
@@ -35,4 +35,4 @@ record; evergreen pages are derived from them and re-verified (see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

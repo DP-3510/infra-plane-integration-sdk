@@ -36,11 +36,11 @@ The SDK boots on top of core (`L0AppStarter` → core `CoreStarterModule` →
 
 ## Runtime environment editing
 
-Core keeps a runtime `LxEnvironmentInt` (`EnvironmentModule`) that starts from
-the process environment; `$ env-edit` can override values at runtime, and the
+Core keeps a runtime `LxVariablesInt` (`VariablesModule`) that starts from
+the process environment; `$ var-set` can override values at runtime, and the
 SDK builders/loaders consume that same runtime environment through
-`ModuleManager.getEnvironment()`. Core-owned variable semantics (redaction,
-`$ env` / `$ env-var` inspection) are documented in the core repository — see
+`ModuleManager.getVariables()`. Core-owned variable semantics (redaction,
+`$ var` / `$ var-get` inspection) are documented in the core repository — see
 [variables/core/README.md](variables/core/README.md).
 
 ## Environment templates
@@ -58,4 +58,4 @@ Vault-secrets, Vault-mTLS, and remote-config/report scenarios live under
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

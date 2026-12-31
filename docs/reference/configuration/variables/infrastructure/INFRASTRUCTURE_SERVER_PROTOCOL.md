@@ -7,7 +7,7 @@
 ## Type
 
 **String** — expected values `http` or `https`; parsed by
-`LxEnvironmentInt.parseString` (no enum validation at parse time).
+`LxVariablesInt.parseString` (no enum validation at parse time).
 
 ## Category
 
@@ -58,4 +58,4 @@ Plain-HTTP deployments set `http` and leave all TLS variables unset — see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

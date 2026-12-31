@@ -3,6 +3,7 @@ package io.github.dp3510.infra_plane_integration_sdk.commands.modules_secrets_ma
 // mvn
 // core
 import io.github.dp3510.core.interfaces.commands.LxCommandInt;
+import io.github.dp3510.core.terminal.invocation.TerminalCommandInvocation;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // sdk
@@ -12,6 +13,18 @@ import io.github.dp3510.infra_plane_integration_sdk.loaders.L1DataLoadController
 public class LoadInfrastructureSecretsCommand implements LxCommandInt {
 
     @Override
+    public ProcessingResult<Boolean> processing(
+        TerminalCommandInvocation invocation
+    ) {
+        processing();
+        return ProcessingResult.success(LogStatus.INFO, "The terminal command was processed.", Boolean.TRUE);
+    }
+
+    @Override
+    public boolean fetchInteractiveInput() {
+        return true;
+    }
+
     public void processing() {
         try {
             L1DataLoadController dataLoadController = new L1DataLoadController();

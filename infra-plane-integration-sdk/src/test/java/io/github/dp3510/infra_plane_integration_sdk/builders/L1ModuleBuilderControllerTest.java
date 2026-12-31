@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
@@ -54,7 +54,7 @@ public class L1ModuleBuilderControllerTest {
 
     @Test
     void buildsAdditionalModulesIntoModuleManager() {
-        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(fullValues())).buildAdditionalModules();
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(VariablesModule.of(fullValues())).buildAdditionalModules();
 
         assertTrue(buildResult.getSuccess());
         assertTrue(ModuleManager.getAdditionalModules(INFRASTRUCTURE_MODULE_KEY) instanceof InfrastructureModule);
@@ -63,7 +63,7 @@ public class L1ModuleBuilderControllerTest {
 
     @Test
     void failsWhenEnvironmentVariablesAreMissing() {
-        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(new HashMap<String, String>())).buildAdditionalModules();
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(VariablesModule.of(new HashMap<String, String>())).buildAdditionalModules();
 
         assertFalse(buildResult.getSuccess());
     }
@@ -75,7 +75,7 @@ public class L1ModuleBuilderControllerTest {
         values.put("TERMINAL_PROGRESS_DEFAULT_WIDTH", "100");
         values.put("EXECUTION_MODULE_MAX_WORKLOADS", "4");
 
-        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(values)).buildCoreConfigModules();
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(VariablesModule.of(values)).buildCoreConfigModules();
 
         assertTrue(buildResult.getSuccess());
 
@@ -98,7 +98,7 @@ public class L1ModuleBuilderControllerTest {
 
     @Test
     void coreConfigModulesWiringIsIdempotent() {
-        L1ModuleBuilderController controller = new L1ModuleBuilderController(EnvironmentModule.of(fullValues()));
+        L1ModuleBuilderController controller = new L1ModuleBuilderController(VariablesModule.of(fullValues()));
 
         assertTrue(controller.buildCoreConfigModules().getSuccess());
         SecurityModule firstSecurityModule = ModuleManager.getModule(SecurityModule.class);
@@ -121,7 +121,7 @@ public class L1ModuleBuilderControllerTest {
         // below the builder minimum of 16 chars
         values.put("SECURITY_TOKEN_SECRET_LENGTH_CHARS", "8");
 
-        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(values)).buildCoreConfigModules();
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(VariablesModule.of(values)).buildCoreConfigModules();
 
         assertFalse(buildResult.getSuccess());
     }
@@ -136,7 +136,7 @@ public class L1ModuleBuilderControllerTest {
         // the fallback can never rescue the SDK's direct builds
         values.put("CORE_DEFAULT_PRESET_FALLBACK", "true");
 
-        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(EnvironmentModule.of(values)).buildCoreConfigModules();
+        ProcessingResult<Boolean> buildResult = new L1ModuleBuilderController(VariablesModule.of(values)).buildCoreConfigModules();
 
         assertFalse(buildResult.getSuccess());
         assertNull(ModuleManager.getModule(SecurityModule.class));

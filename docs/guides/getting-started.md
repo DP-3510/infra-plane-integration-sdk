@@ -109,7 +109,7 @@ local `clean verify` is its gate. The operator index for every example under
 ## Environment
 
 The SDK reads no `.env` files itself — supply values as process environment
-variables or inject them through core's `EnvironmentModule`. Copy one of the
+variables or inject them through core's `VariablesModule`. Copy one of the
 templates under [expl/environment/](../../expl/environment/) and export the
 variables before running:
 
@@ -154,4 +154,4 @@ full command surface.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30
