@@ -1,6 +1,6 @@
 # Platform support — `2.0.0-beta-01-SNAPSHOT`
 
-The SDK is a Java 21 library embedded in a consumer application; it is not a
+The SDK is a Java 27 library embedded in a consumer application; it is not a
 standalone application server and provides no operating-system distribution of
 its own. Runtime platform behaviour (terminal, file logging, OOM handling) is
 inherited from the `io.github.dp-3510:core` dependency and is documented in the
@@ -11,7 +11,7 @@ what the SDK itself verifies and what it adds on top.
 
 | Platform | Current status | Notes |
 | --- | --- | --- |
-| Linux, `ubuntu-latest`, Temurin Java 21 | Verified in repository CI | The SDK CI workflow compiles and tests the library on Ubuntu with Java 21. |
+| Linux, `ubuntu-latest`, Temurin Java 27 | Verified in repository CI | The SDK CI workflow compiles and tests the library on Ubuntu with Java 27. |
 | macOS and other Unix-like systems | Unverified; not claimed as supported | They may provide compatible `sh`/`stty`/`/dev/tty` facilities for core's enhanced terminal, but this repository does not CI-verify them. |
 | Windows | Not claimed for platform-sensitive features | Basic library use may work when the enhanced terminal is not started, but Windows is not CI-verified and core's enhanced terminal raw mode is Unix-specific. |
 | Linux container | Same constraints as the host/runtime environment | Docker does not remove TTY, shell, filename, or filesystem requirements; see the consumer-template expectations under `expl/docker/`. |
@@ -22,8 +22,8 @@ filesystem, container runtime, or security policy was tested.
 
 ## Java and dependency platform
 
-- SDK classes are compiled for Java 21 (`maven.compiler.release=21`).
-- The Maven enforcer requires Java `[21,22)` and Maven `[3.8,)` when building
+- SDK classes are compiled for Java 27 (`maven.compiler.release=27`).
+- The Maven enforcer requires Java `[27,)` and Maven `[3.8,)` when building
   the SDK itself (`infra-plane-integration-sdk/pom.xml`).
 - The SDK is consumed as a classpath library; it provides no
   `module-info.java`.

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Java 21
+- Java 27
 - Maven 3.8+
 
 ## Build and test
@@ -18,7 +18,7 @@ The build enforces `-Xlint:all -Werror`, runs JUnit tests, and produces a JaCoCo
 
 ## Development rules
 
-- Keep the project Java 21 compatible.
+- Keep the project Java 27 compatible.
 - Preserve the DP-3510 coding style used in the existing source.
 - Use `ProcessingResult<T>` for operational failures instead of throwing exceptions across module
   boundaries.

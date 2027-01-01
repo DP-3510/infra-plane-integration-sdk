@@ -1,7 +1,7 @@
 # infra-plane-integration-sdk examples
 
 Runnable examples and environment templates for consumers of
-`io.github.dp-3510:infra-plane-integration-sdk`. The SDK is a Java 21 library JAR, not a
+`io.github.dp-3510:infra-plane-integration-sdk`. The SDK is a Java 27 library JAR, not a
 standalone application: an L2 service owns its entry point and calls the SDK's L1 layer.
 
 Use this README as the operator index for the directory. It explains every example artifact and

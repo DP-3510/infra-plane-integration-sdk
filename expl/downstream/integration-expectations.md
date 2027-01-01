@@ -3,7 +3,7 @@
 This note is the concrete integration contract for applications and upper framework layers consuming
 `io.github.dp-3510:infra-plane-integration-sdk:2.0.0-beta-01-SNAPSHOT`.
 
-The SDK is a Java 21 library JAR. It has no application `main` method, no standalone server process, no
+The SDK is a Java 27 library JAR. It has no application `main` method, no standalone server process, no
 database ownership, and no SDK-owned deployment port. The consuming application (an L2 service in the
 DP-3510 layer model) owns its entry point, lifecycle, terminal decision, and deployment packaging. The
 SDK's job is to wire the L1 infra-plane integration layer on top of core's L0 bootstrap.

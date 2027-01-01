@@ -10,7 +10,7 @@ entry point and calls `L1AppStarter`.
 
 ## Prerequisites
 
-- **Java 21** and Maven 3.8+ (the POM enforces `[21,22)` and `[3.8,)`).
+- **Java 27** and Maven 3.8+ (the POM enforces `[27,)` and `[3.8,)`).
 - Both DP-3510 artifacts are `-SNAPSHOT` and are not published to Maven
   Central, so install them locally — core first, then the SDK. Each repository
   keeps its Maven project in a same-named subdirectory:

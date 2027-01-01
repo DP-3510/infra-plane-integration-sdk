@@ -16,7 +16,7 @@ the Vault KV-v2 document, and loads `APP_AUTH_CLEAR_KEY` /
 
 All core (L0) env vars — including `VAULT_USE=true`, `VAULT_HOST`,
 `VAULT_PROTOCOL`, `VAULT_PORT`, `SSL_*`, `*_MODULE_*` — are the consumer's
-responsibility, covered by core's `docker/java-21/core-env/` templates. This
+responsibility, covered by core's `docker/java-27/core-var/` templates. This
 preset ships **only** the SDK-owned surface. The Vault document layout is
 described in `expl/vault/vault-expectations.md` — read it first.
 

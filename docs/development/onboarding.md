@@ -6,7 +6,7 @@ request. Every command below is copy-paste verified against this repository —
 the same commands CI runs in [.github/workflows/ci.yml](../../.github/workflows/ci.yml)
 and [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-The SDK is a **Java 21 library** (the L1 layer built on core L0), not a
+The SDK is a **Java 27 library** (the L1 layer built on core L0), not a
 standalone application. There is **no root aggregator pom**: the Maven project
 is the nested `infra-plane-integration-sdk/pom.xml`, so all Maven commands run
 from the clone root in the canonical `-f` form shown below.
@@ -15,7 +15,7 @@ from the clone root in the canonical `-f` form shown below.
 
 | Requirement | Version | Enforced by |
 |-------------|---------|-------------|
-| JDK | Java 21 (`[21,22)` per the Maven enforcer) | `infra-plane-integration-sdk/pom.xml` `enforce-build-requirements` |
+| JDK | Java 27 (`[27,)` per the Maven enforcer) | `infra-plane-integration-sdk/pom.xml` `enforce-build-requirements` |
 | Maven | 3.8 or newer | `infra-plane-integration-sdk/pom.xml` `enforce-build-requirements` |
 | Node.js | 22 | only needed for the documentation checks below |
 

@@ -1,6 +1,6 @@
 # DP-3510 Infra Plane Integration SDK
 
-`io.github.dp-3510:infra-plane-integration-sdk` is the Java 21 **L1 integration layer** between
+`io.github.dp-3510:infra-plane-integration-sdk` is the Java 27 **L1 integration layer** between
 [DP-3510 core](https://github.com/DP-3510/core) (L0) and the infra-plane server.
 It boots on top of core, builds the infrastructure configuration, loads infrastructure secrets
 from the environment or Vault, registers L1 terminal commands, and wraps the infra-plane REST API
@@ -102,7 +102,7 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
 
 ## Requirements
 
-- Java 21
+- Java 27
 - Maven 3.8+ for building from source
 - Core dependency: `io.github.dp-3510:core:2.1.0-SNAPSHOT` (installed locally until the
   artifacts are published)
