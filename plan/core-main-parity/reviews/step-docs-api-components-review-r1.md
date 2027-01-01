@@ -33,7 +33,7 @@ Artifacts (18 files under `docs/api/`, all new/untracked):
 Source verification (read in full or grepped):
 
 - All 24 `src/main` classes inventoried via `find` + `public`/`abstract`
-  declaration grep — every class is `public` (two `abstract`: 
+  declaration grep — every class is `public` (two `abstract`:
   `BaseSecretsEnvLoader`, `BaseRequestsBuilder`).
 - `HttpClientsFallbackHandler.java` read in full — `ARE_SET`-guarded flag
   resolution (`clientsModule != null && clientsModule.ARE_SET`, lines
