@@ -53,6 +53,20 @@
   //     fences — template mechanics, not content defects.
   "overrides": [
     {
+      // plan/ is tracked working-state documentation (initiative plans,
+      // sections, research notes, review logs) that predates the docs
+      // gate — it is not curated evergreen content, so the markdownlint
+      // rule set does not apply to it.
+      "filter": ["plan/**"],
+      "config": {
+        "default": false,
+        // MD024 stays enabled tree-wide (siblings_only) via the base
+        // config — explicitly off here so plan/ logs may repeat headings.
+        "MD024": false
+      },
+      "combine": "merge"
+    },
+    {
       "filter": ["docs/2.0.0/**"],
       "config": {
         "MD001": false,
