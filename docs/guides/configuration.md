@@ -46,7 +46,7 @@ Conventions (command naming, `ProcessingResult` statuses) live under
 The SDK reads no `.env` files itself. Copy a template from
 [expl/environment/](../../expl/environment/) into an operator-managed file,
 fill in real values there, and export the variables (or inject them through
-core's `EnvironmentModule`).
+core's `VariablesModule`).
 
 | Template | Use when |
 |----------|----------|
@@ -79,7 +79,7 @@ and the guide [integration/secrets-and-vault.md](integration/secrets-and-vault.m
 ## Runtime editing and reload
 
 No-argument consumers use the runtime environment maintained by core, so
-values edited with core's `$ env-edit` terminal command are visible to reload
+values edited with core's `$ var-set` terminal command are visible to reload
 operations. `$ ld-infr-sec` re-runs the secret-loading pipeline on demand —
 see [operations/terminal.md](../operations/terminal.md).
 
@@ -96,4 +96,4 @@ see [operations/terminal.md](../operations/terminal.md).
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

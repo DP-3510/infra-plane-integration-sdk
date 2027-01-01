@@ -18,7 +18,7 @@ Core module env vars (`MAIN_MODULE_*`, `VAULT_*`, `DEBUGGING_*`,
 `FILE_LOGGING_*`, `EXECUTION_MODULE_*`, `TERMINAL_PROGRESS_*`, `PERF_*`,
 `SSL_*`, `*_MODULE_*`, …) are **not** part of these presets — they belong
 to the L0 deployment and are covered by core's own
-`docker/java-21/core-env/` templates and filled examples. L2 consumer-app
+`docker/java-27/core-var/` templates and filled examples. L2 consumer-app
 variables are likewise out of scope. Where a preset depends on a core flag
 (e.g. `VAULT_USE`), it is documented in comments and `.md` files only —
 the consumer's L0 configuration decides it.
@@ -69,7 +69,7 @@ cat docker/<preset>/secrets.env >> /path/to/your-app.env   # if present
 - **Infra-plane endpoint and document names** — `INFRASTRUCTURE_SERVER_*`
   and `REMOTE_*_NAME` must match the real deployment.
 - **Core (L0) env** — every `*_MODULE_*`/`VAULT_*`/`MAIN_MODULE_*` var is
-  the consumer's responsibility (core's `docker/java-21/core-env/`).
+  the consumer's responsibility (core's `docker/java-27/core-var/`).
 
 Container images and deployment environment templates for the wider
 ecosystem are maintained in the `docker-images` repository; this directory

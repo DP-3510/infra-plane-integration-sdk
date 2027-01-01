@@ -43,7 +43,7 @@ parallel name for a core command.
   through the `$ all-stats` composition in `L1AllCommandStatus`.
 - **R6. Core commands are not re-registered**: the SDK overrides only `$ help`
   and `$ all-stats` via `replaceCommand`; all other core commands
-  (`$ gc`, `$ exe-stats`, `$ env*`, `$ ld-ntw-sec`, ...) come from core
+  (`$ gc`, `$ exe-stats`, `$ var*`, `$ ld-ntw-sec`, ...) come from core
   unchanged.
 
 ## Adding a command — checklist
@@ -70,4 +70,4 @@ parallel name for a core command.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

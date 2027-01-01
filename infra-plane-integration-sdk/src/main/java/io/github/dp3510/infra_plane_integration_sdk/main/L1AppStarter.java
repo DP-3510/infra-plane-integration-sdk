@@ -5,7 +5,7 @@ package io.github.dp3510.infra_plane_integration_sdk.main;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 import io.github.dp3510.core.interfaces.lifecycle.LxAppStarterInt;
-import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
+import io.github.dp3510.core.interfaces.variables.LxVariablesInt;
 import io.github.dp3510.core.interfaces.progress.LxProgressControllerInt;
 import io.github.dp3510.core.interfaces.progress.LxProgressSessionInt;
 import io.github.dp3510.core.interfaces.progress.LxProgressTaskInt;
@@ -22,16 +22,16 @@ import io.github.dp3510.infra_plane_integration_sdk.tools.adapters.infra_plane.I
 
 public class L1AppStarter implements LxAppStarterInt {
     
-    private final LxEnvironmentInt environment;
+    private final LxVariablesInt environment;
 
     public L1AppStarter() {
-        this(ModuleManager.getEnvironment());
+        this(ModuleManager.getVariables());
     }
 
     public L1AppStarter(
-        LxEnvironmentInt environment
+        LxVariablesInt environment
     ) {
-        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
+        this.environment = environment == null ? ModuleManager.getVariables() : environment;
     }
 
     public void processing() {
@@ -163,7 +163,7 @@ public class L1AppStarter implements LxAppStarterInt {
     // regardless of the normal bootstrap outcome — the non-daemon input
     // loop then pins JVM exit exactly like an interactive session. The
     // flag is read from the constructor-injected environment at failure
-    // time (NOT ModuleManager.getEnvironment()) because this SDK path
+    // time (NOT ModuleManager.getVariables()) because this SDK path
     // bypasses CoreBootstrapModule; any parse problem falls back to the
     // default (off). The original failure ProcessingResult is returned
     // unchanged — upper layers still see the failure honestly. The

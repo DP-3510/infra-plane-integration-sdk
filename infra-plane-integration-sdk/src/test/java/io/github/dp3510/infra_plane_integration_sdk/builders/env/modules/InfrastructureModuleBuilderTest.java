@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 // own
 import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule;
@@ -46,7 +46,7 @@ public class InfrastructureModuleBuilderTest {
 
     @Test
     void buildsModuleFromInjectedEnvironment() {
-        EnvironmentModule environment = EnvironmentModule.of(fullValues());
+        VariablesModule environment = VariablesModule.of(fullValues());
 
         ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder(environment).processing();
 
@@ -59,7 +59,7 @@ public class InfrastructureModuleBuilderTest {
     @Test
     void remoteServiceReportDoesNotMirrorRemoteConfig() {
         // regression: 1.4.0 passed hasRemoteConfigResult into the HAS_REMOTE_SERVICE_REPORT constructor parameter
-        EnvironmentModule environment = EnvironmentModule.of(fullValues());
+        VariablesModule environment = VariablesModule.of(fullValues());
 
         ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder(environment).processing();
 
@@ -71,7 +71,7 @@ public class InfrastructureModuleBuilderTest {
 
     @Test
     void buildsModuleFromRuntimeEnvironment() {
-        ModuleManager.setEnvironment(EnvironmentModule.of(fullValues()));
+        ModuleManager.setVariables(VariablesModule.of(fullValues()));
 
         ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder().processing();
 
@@ -82,7 +82,7 @@ public class InfrastructureModuleBuilderTest {
 
     @Test
     void failsWhenVariablesAreMissing() {
-        EnvironmentModule environment = EnvironmentModule.of(new HashMap<String, String>());
+        VariablesModule environment = VariablesModule.of(new HashMap<String, String>());
 
         ProcessingResult<InfrastructureModule> buildResult = new InfrastructureModuleBuilder(environment).processing();
 

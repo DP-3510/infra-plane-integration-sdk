@@ -4,8 +4,8 @@ package io.github.dp3510.infra_plane_integration_sdk.loaders.env.secrets;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
-import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
+import io.github.dp3510.core.interfaces.variables.LxVariablesInt;
+import io.github.dp3510.core.interfaces.secrets.LxSecretStoreInt;
 import io.github.dp3510.core.modules.VaultModule;
 import io.github.dp3510.core.core.ModuleManager;
 // own
@@ -15,11 +15,11 @@ public class VaultSecretsEnvLoader extends BaseSecretsEnvLoader {
 
     // CONSTRUCTORS
     public VaultSecretsEnvLoader() {
-        super(ModuleManager.getEnvironment());
+        super(ModuleManager.getVariables());
     }
 
     public VaultSecretsEnvLoader(
-        LxEnvironmentInt environment
+        LxVariablesInt environment
     ) {
         super(environment);
     }

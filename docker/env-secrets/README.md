@@ -14,7 +14,7 @@ This is the standard deployment shape when the L0 side runs with
 
 All core (L0) env vars — `MAIN_MODULE_*`, `VAULT_USE=false`, `SSL_*`,
 `*_MODULE_*`, `PERF_*`, etc. — are the consumer's responsibility, covered by
-core's own `docker/java-21/core-env/` templates. This preset ships **only**
+core's own `docker/java-27/core-var/` templates. This preset ships **only**
 the SDK-owned surface (`infrastructure.env` + `secrets.env`).
 
 ## Deploy

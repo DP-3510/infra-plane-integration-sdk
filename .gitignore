@@ -35,8 +35,12 @@ target/
 # Deployable SDK env presets are tracked intentionally (placeholder secrets only)
 !docker/*/*.env
 
-# Local pipeline planning artifacts
-plan/
+# Local pipeline planning scratch — the canonical plan/ tree
+# (plan/README.md and plan/<slug>/ initiative dirs) IS tracked per the
+# repo-organization standard; only stray top-level files stay ignored.
+plan/*
+!plan/README.md
+!plan/*/
 
 # Doc-check tooling dependencies (tools/docs)
 node_modules/

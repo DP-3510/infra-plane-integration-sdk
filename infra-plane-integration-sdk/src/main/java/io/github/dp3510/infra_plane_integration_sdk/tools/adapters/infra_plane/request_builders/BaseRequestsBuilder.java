@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 // mvn
 // core
 import io.github.dp3510.core.modules.MainModule;
-import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
+import io.github.dp3510.core.interfaces.secrets.LxSecretStoreInt;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
@@ -145,6 +145,67 @@ public abstract class BaseRequestsBuilder {
             return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], request builder is null.");
 
         return buildRequest(uri, builderResult.getData(), "PUT", body, null, null);
+    }
+
+    // POST without a request body — used by the universal binary endpoints
+    // (fetch-binary-metadata, exist-binary-by-id, remove-binary) that carry
+    // every argument as a query parameter
+    protected ProcessingResult<HttpRequest> buildNoBodyPostRequest(
+        String uri
+    ) {
+        try {
+            ProcessingResult<HttpRequest.Builder> builderResult = newRequestBuilder(uri);
+
+            if (!builderResult.getSuccess())
+                return ProcessingResult.error(builderResult.getLogStatus(), builderResult.getMessage());
+
+            if (builderResult.getData() == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], request builder is null.");
+
+            HttpRequest request = builderResult.getData()
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+
+            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
+        }
+    }
+
+    // POST with a streaming BodyPublisher and an explicit content type — used
+    // by place-binary (application/octet-stream). The publisher MUST stream
+    // (BodyPublishers.ofInputStream): the payload is NEVER buffered into a
+    // String/byte[] envelope, so RAM stays O(chunk) end to end
+    protected ProcessingResult<HttpRequest> buildStreamingPostRequest(
+        String uri,
+        HttpRequest.BodyPublisher bodyPublisher,
+        String contentType
+    ) {
+        try {
+            if (bodyPublisher == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], body publisher is null.");
+            if (contentType == null || contentType.isBlank())
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], content type is null or blank.");
+
+            ProcessingResult<HttpRequest.Builder> builderResult = newRequestBuilder(uri);
+
+            if (!builderResult.getSuccess())
+                return ProcessingResult.error(builderResult.getLogStatus(), builderResult.getMessage());
+
+            if (builderResult.getData() == null)
+                return ProcessingResult.error(LogStatus.ERROR, "Cannot build http request for uri [" + uri + "], request builder is null.");
+
+            HttpRequest request = builderResult.getData()
+                .header("Content-Type", contentType)
+                .POST(bodyPublisher)
+                .build();
+
+            return ProcessingResult.success(LogStatus.INFO, "Successfully build http request for uri [" + uri + "].", request);
+        }
+        catch (Exception e) {
+            return ProcessingResult.error(LogStatus.EXCEPTION, "Exception while building http request, uri [" + uri + "]", e);
+        }
     }
 
 }

@@ -10,7 +10,7 @@ entry point and calls `L1AppStarter`.
 
 ## Prerequisites
 
-- **Java 21** and Maven 3.8+ (the POM enforces `[21,22)` and `[3.8,)`).
+- **Java 27** and Maven 3.8+ (the POM enforces `[27,)` and `[3.8,)`).
 - Both DP-3510 artifacts are `-SNAPSHOT` and are not published to Maven
   Central, so install them locally — core first, then the SDK. Each repository
   keeps its Maven project in a same-named subdirectory:
@@ -109,7 +109,7 @@ local `clean verify` is its gate. The operator index for every example under
 ## Environment
 
 The SDK reads no `.env` files itself — supply values as process environment
-variables or inject them through core's `EnvironmentModule`. Copy one of the
+variables or inject them through core's `VariablesModule`. Copy one of the
 templates under [expl/environment/](../../expl/environment/) and export the
 variables before running:
 
@@ -154,4 +154,4 @@ full command surface.
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

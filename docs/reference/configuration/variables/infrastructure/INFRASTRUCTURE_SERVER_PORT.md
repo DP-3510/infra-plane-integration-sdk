@@ -6,7 +6,7 @@
 
 ## Type
 
-**Port (integer)** — parsed by `LxEnvironmentInt.parsePort`; must be a valid
+**Port (integer)** — parsed by `LxVariablesInt.parsePort`; must be a valid
 port number.
 
 ## Category
@@ -54,4 +54,4 @@ export INFRASTRUCTURE_SERVER_PORT=8443
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.modules.VaultModule;
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.interfaces.secrets.LxSecretStoreInt;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
@@ -69,7 +69,7 @@ public class InfrastructureSecretsEnvLoaderTest {
     @Test
     void loadsSecretsFromInjectedEnvironment() {
         // regression: in 1.4.0 the bootstrap path never invoked the environment loader
-        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(EnvironmentModule.of(secretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(VariablesModule.of(secretsEnvironment())).processing();
 
         assertTrue(loadResult.getSuccess());
         assertEquals("injected-clear-key", new String(ModuleManager.getSecretManager().get("APP_AUTH_CLEAR_KEY").getData()));
@@ -78,7 +78,7 @@ public class InfrastructureSecretsEnvLoaderTest {
 
     @Test
     void failsWhenAuthClearKeyIsMissing() {
-        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(EnvironmentModule.of(new HashMap<String, String>())).processing();
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(VariablesModule.of(new HashMap<String, String>())).processing();
 
         assertFalse(loadResult.getSuccess());
     }
@@ -90,7 +90,7 @@ public class InfrastructureSecretsEnvLoaderTest {
         HashMap<String, String> values = new HashMap<>();
         values.put("APP_AUTH_CLEAR_KEY", "injected-clear-key");
 
-        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(EnvironmentModule.of(values)).processing();
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(VariablesModule.of(values)).processing();
 
         assertFalse(loadResult.getSuccess());
     }
@@ -99,7 +99,7 @@ public class InfrastructureSecretsEnvLoaderTest {
     void failsWithSecurityWhenSecretManagerIsMissing() {
         ModuleManager.removeModule(LxSecretStoreInt.class);
 
-        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(EnvironmentModule.of(secretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(VariablesModule.of(secretsEnvironment())).processing();
 
         assertFalse(loadResult.getSuccess());
         assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
@@ -110,7 +110,7 @@ public class InfrastructureSecretsEnvLoaderTest {
         LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
         ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, new FailingPutSecretStore(secretManager));
 
-        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(EnvironmentModule.of(secretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new InfrastructureSecretsEnvLoader(VariablesModule.of(secretsEnvironment())).processing();
 
         assertFalse(loadResult.getSuccess());
         assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());

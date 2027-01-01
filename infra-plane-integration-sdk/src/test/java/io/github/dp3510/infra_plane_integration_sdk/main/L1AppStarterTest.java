@@ -19,7 +19,7 @@ import io.github.dp3510.core.interfaces.progress.LxProgressControllerInt;
 import io.github.dp3510.core.interfaces.progress.LxProgressSessionInt;
 import io.github.dp3510.core.interfaces.lifecycle.LxStoppableInt;
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.LogOutputModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
@@ -337,8 +337,8 @@ public class L1AppStarterTest {
         values.put("MAIN_MODULE_IS_APP_ACTIVE", "false");
         values.put("FILE_LOGGING_ENABLED", "false");
         values.put("DEBUGGING_MODULE_INFO_OUT_PUT", "true");
-        values.put("SSL_ENABLED", "false");
-        values.put("VAULT_USE", "false");
+        values.put("NETWORK_MODULE_SSL_ENABLED", "false");
+        values.put("VAULT_MODULE_USE", "false");
         values.put("IS_SERVICE", "true");
         values.put("IS_SERVER", "false");
         values.put("IS_CONNECTED_TO_INFRASTRUCTURE", "true");
@@ -355,10 +355,10 @@ public class L1AppStarterTest {
         return values;
     }
 
-    private EnvironmentModule environmentWith(
+    private VariablesModule environmentWith(
         Map<String, String> values
     ) {
-        return EnvironmentModule.of(values);
+        return VariablesModule.of(values);
     }
 
     @Test
@@ -569,18 +569,18 @@ public class L1AppStarterTest {
     }
 
     // same failure injection as the core failsafe precedent
-    // (CoreBootstrapFailsafeModeTest): an unsupported TLS_VERSION fails
+    // (CoreBootstrapFailsafeModeTest): an unsupported NETWORK_MODULE_TLS_VERSION fails
     // inside the additional-modules build so CoreStarterModule returns a
     // failure ProcessingResult; MAIN_MODULE_FAILSAFE_MODE is added by the
     // caller
     private Map<String, String> failingCoreEnvironmentValues() {
         Map<String, String> values = baseEnvironmentValues();
-        values.put("SSL_ENABLED", "false");
-        values.put("VAULT_USE", "false");
+        values.put("NETWORK_MODULE_SSL_ENABLED", "false");
+        values.put("VAULT_MODULE_USE", "false");
         values.put("BUILD_DEFAULT_HTTP_CLIENT", "false");
         values.put("BUILD_CUSTOM_HTTP_CLIENT", "false");
         values.put("BUILD_TRUST_EVERY_ONE_HTTP_CLIENT", "false");
-        values.put("TLS_VERSION", "TLSv1.0");
+        values.put("NETWORK_MODULE_TLS_VERSION", "TLSv1.0");
         return values;
     }
 }

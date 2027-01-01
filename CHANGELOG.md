@@ -6,6 +6,18 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
 
 ### Added
 
+- `InfraPlaneAdapter` surface for the approved infra-plane universal API
+  expansion: GridFS binary-artifact methods (`placeBinaryArtifact` for
+  `InputStream` and `byte[]`, `fetchBinaryArtifact` returning a streamed
+  `BinaryArtifactContent`, `fetchBinaryArtifactMetadata`,
+  `existBinaryArtifactById`, `removeBinaryArtifactById`) backed by the new
+  `BinaryArtifactRequestsBuilder`, plus the JSON endpoints `createCollection`,
+  `upsertDocById` and `incrementDocField`. Binary payloads stream end to
+  end — `BodyPublishers.ofInputStream` uploads and
+  `HttpResponse.BodyHandlers.ofInputStream` downloads; payloads are never
+  buffered as `String`/`byte[]` envelopes. `fetch-binary` is a GET whose
+  `200` streams raw `application/octet-stream` while every non-2xx carries
+  the JSON error envelope, parsed by the new `ResponseHandler.handleBinary`.
 - Evergreen documentation tree under `docs/` — guides (getting-started,
   configuration, integration), API component reference, operations
   (terminal commands, known issues, platform support), configuration-variable
@@ -60,6 +72,31 @@ All notable changes to the infra-plane-integration-sdk are documented in this fi
   `DEBUGGING_MODULE_CORE_EVENT_OUT_PUT` and
   `FILE_LOGGING_CORE_EVENT_OUT_PUT`, plus the new toggles and mode flags in
   all five `expl/environment/*.env.example` templates.
+- Universal time-range scan access to any database/collection: new
+  `EndPointModule` constants `UNIVERSAL_FETCH_IDS_BY_TIME_RANGE_END_POINT`
+  (`/fetch-ids-by-time-range`) and
+  `UNIVERSAL_FETCH_DOCS_BY_TIME_RANGE_END_POINT` (`/fetch-docs-by-time-range`)
+  under `/infra-plane/universal`, new POST request builders
+  `AnyDataRequestsBuilder.fetchIdsByTimeRange` /
+  `AnyDataRequestsBuilder.fetchDocsByTimeRange`, and new facade methods
+  `InfraPlaneAdapter.fetchIdsByTimeRange` /
+  `InfraPlaneAdapter.fetchDocsByTimeRange` returning
+  `ProcessingResult<JsonNode>` (server-side gated by the `READ` permission on
+  the target collection). The request body is a `JsonNode` scan request
+  `{ "timeField", "fromInclusive", "toExclusive", "limit"?, "cursor"? }` —
+  `timeField` names a top-level numeric field holding the event time in
+  microseconds, `fromInclusive`/`toExclusive` are required boxed-long bounds
+  (`>=` / `<`), `limit` is optional and clamps at the server ceiling of 10000,
+  and `cursor` is the opaque continuation token from a previous page's
+  `nextCursor`. The ids variant answers `{ "ids", "nextCursor", "hasMore" }`;
+  the docs variant answers `{ "documents", "nextCursor", "hasMore" }`. Six new
+  request-builder contract tests cover POST method, encoded
+  `dataBaseName`/`collectionName` query params, serialized body, headers and
+  error propagation; the suite runs 109 tests in total. Note the transport
+  boundary: malformed request JSON or wrong JSON types are rejected by the
+  server with an HTTP 4xx/5xx BEFORE the `ProcessingResult` envelope, so
+  consumers must tolerate HTTP-level failures in addition to `success=false`
+  payloads.
 
 ### Changed
 

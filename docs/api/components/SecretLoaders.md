@@ -15,7 +15,7 @@ secret manager through two paths: environment variables (default) and Vault
 
 | Class | Package | Role |
 |-------|---------|------|
-| `BaseSecretsEnvLoader` | `loaders.env.secrets` | `abstract` base: owns the `LxEnvironmentInt`, the `VAULT_USE` skip gate, and the `tryToLoad`/message contract |
+| `BaseSecretsEnvLoader` | `loaders.env.secrets` | `abstract` base: owns the `LxVariablesInt`, the `VAULT_USE` skip gate, and the `tryToLoad`/message contract |
 | `InfrastructureSecretsEnvLoader` | `loaders.env.secrets` | Loads `APP_AUTH_CLEAR_KEY` / `APP_ACCESS_TOKEN` from env; skipped while Vault usage is enabled |
 | `VaultSecretsEnvLoader` | `loaders.env.secrets` | Loads `INFR_VAULT_SECRET_PATH` / `INFR_VAULT_SECRET_TOKEN` from env into the secret store; skipped while Vault usage is disabled |
 | `InfrastructureSecretsLoader` | `loaders.remote.secrets` | Fetches `APP_AUTH_CLEAR_KEY` / `APP_ACCESS_TOKEN` from Vault and stores them; not an env loader — run after `VaultSecretsEnvLoader` |
@@ -69,4 +69,4 @@ variables that gate loading); the frozen seeds are
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

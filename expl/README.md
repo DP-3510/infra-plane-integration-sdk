@@ -1,7 +1,7 @@
 # infra-plane-integration-sdk examples
 
 Runnable examples and environment templates for consumers of
-`io.github.dp-3510:infra-plane-integration-sdk`. The SDK is a Java 21 library JAR, not a
+`io.github.dp-3510:infra-plane-integration-sdk`. The SDK is a Java 27 library JAR, not a
 standalone application: an L2 service owns its entry point and calls the SDK's L1 layer.
 
 Use this README as the operator index for the directory. It explains every example artifact and
@@ -19,7 +19,7 @@ file, Maven file, Java source file, Vault payload, or deployment configuration.
    is local deployment configuration and must remain outside publication content.
 4. The SDK does not automatically load `.env` files. A consuming application, test, process
    manager, container runtime, or deployment template must provide the values as process
-   environment variables or inject them through `io.github.dp3510.core.tools.EnvironmentModule`.
+   environment variables or inject them through `io.github.dp3510.core.tools.VariablesModule`.
 5. `*.example.invalid` hosts are reserved example names, not real servers. `REPLACE_ME` and
    angle-bracket values are placeholders, not usable credentials or paths.
 6. The trust-all HTTP client is insecure and opt-in only. Prefer a correct truststore or a

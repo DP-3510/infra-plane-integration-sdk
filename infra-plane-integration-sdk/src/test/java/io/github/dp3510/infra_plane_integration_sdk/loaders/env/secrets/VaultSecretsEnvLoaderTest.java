@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 // core
 import io.github.dp3510.core.modules.VaultModule;
 import io.github.dp3510.core.core.ModuleManager;
-import io.github.dp3510.core.interfaces.environment.LxSecretStoreInt;
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.interfaces.secrets.LxSecretStoreInt;
+import io.github.dp3510.core.tools.VariablesModule;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
@@ -70,14 +70,14 @@ public class VaultSecretsEnvLoaderTest {
     void skipsLoadingWhenVaultModuleIsMissing() {
         ModuleManager.setVaultModule(null);
 
-        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(new HashMap<String, String>())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(VariablesModule.of(new HashMap<String, String>())).processing();
 
         assertTrue(loadResult.getSuccess());
     }
 
     @Test
     void skipsLoadingWhenVaultUseIsFalse() {
-        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(VariablesModule.of(vaultSecretsEnvironment())).processing();
 
         assertTrue(loadResult.getSuccess());
         assertFalse(ModuleManager.getSecretManager().exist("INFR_VAULT_SECRET_PATH"));
@@ -93,7 +93,7 @@ public class VaultSecretsEnvLoaderTest {
             8200
         ));
 
-        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(VariablesModule.of(vaultSecretsEnvironment())).processing();
 
         assertTrue(loadResult.getSuccess());
         assertEquals("secret/data/infra", new String(ModuleManager.getSecretManager().get("INFR_VAULT_SECRET_PATH").getData()));
@@ -125,7 +125,7 @@ public class VaultSecretsEnvLoaderTest {
 
         setInfrastructureModule(disconnectedModule);
 
-        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(VariablesModule.of(vaultSecretsEnvironment())).processing();
 
         assertFalse(loadResult.getSuccess());
     }
@@ -139,7 +139,7 @@ public class VaultSecretsEnvLoaderTest {
             8200
         ));
 
-        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(new HashMap<String, String>())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(VariablesModule.of(new HashMap<String, String>())).processing();
 
         assertFalse(loadResult.getSuccess());
     }
@@ -155,7 +155,7 @@ public class VaultSecretsEnvLoaderTest {
 
         ModuleManager.removeModule(LxSecretStoreInt.class);
 
-        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(VariablesModule.of(vaultSecretsEnvironment())).processing();
 
         assertFalse(loadResult.getSuccess());
         assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());
@@ -173,7 +173,7 @@ public class VaultSecretsEnvLoaderTest {
         LxSecretStoreInt secretManager = ModuleManager.getSecretManager();
         ModuleManager.getModuleRegistry().storeModule(LxSecretStoreInt.class, new FailingPutSecretStore(secretManager));
 
-        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(EnvironmentModule.of(vaultSecretsEnvironment())).processing();
+        ProcessingResult<Boolean> loadResult = new VaultSecretsEnvLoader(VariablesModule.of(vaultSecretsEnvironment())).processing();
 
         assertFalse(loadResult.getSuccess());
         assertEquals(LogStatus.SECURITY, loadResult.getLogStatus());

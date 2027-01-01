@@ -1,48 +1,51 @@
 package io.github.dp3510.infra_plane_integration_sdk.commands.main;
 // java
-import java.util.LinkedHashMap;
 // mvn
 // core
-import io.github.dp3510.core.interfaces.commands.LxNonInteractiveCommandInt;
 import io.github.dp3510.core.terminal.available_commands.main.HelpCommand;
-import io.github.dp3510.core.tools.Output;
-import io.github.dp3510.core.tools.debugging.LogOutputModule;
+import io.github.dp3510.core.interfaces.commands.LxCommandInt;
+import io.github.dp3510.core.terminal.invocation.TerminalCommandDocs;
+import io.github.dp3510.core.terminal.invocation.TerminalCommandInvocation;
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
 // own
 
-public class L1HelpCommand implements LxNonInteractiveCommandInt {
-    
-    private String commandText;
+// "$ help" overlay for the infra-plane-integration-sdk layer. Since core
+// 2.x the core HelpCommand listing is fully registry-driven and
+// layer-grouped: every registered command — including this SDK's
+// infra-stats / ld-infr-sec / all-stats — is resolved to its source
+// layer from the command instance's class package and listed under its
+// own "<LAYER> / <category>" table automatically. This class therefore
+// delegates EVERYTHING to the core implementation: the frozen static
+// SDK section it used to concatenate is gone (it duplicated rows and
+// silently dropped commands registered after boot), and "$ help
+// <command>" now renders single-command docs through the shared
+// CommandDocsFormatterModule like every other layer.
+public class L1HelpCommand implements LxCommandInt {
+
+    private final HelpCommand delegate = new HelpCommand();
 
     public L1HelpCommand() {
-        try {
-            HelpCommand helpCommand = new HelpCommand();
-
-            LinkedHashMap<String, Object> statusCommands = new LinkedHashMap<>();
-            statusCommands.put("[$ all-stats]", "outputs all modules, including infrastructure.");
-            statusCommands.put("[$ infra-stats]", "outputs the infrastructure module.");
-
-            LinkedHashMap<String, Object> managementCommands = new LinkedHashMap<>();
-            managementCommands.put("[$ ld-infr-sec]", "loads infrastructure secrets from environment or Vault, depending on modules.");
-
-            LinkedHashMap<String, Object> commandGroups = new LinkedHashMap<>();
-            commandGroups.put("Status", statusCommands);
-            commandGroups.put("Module & secrets management", managementCommands);
-
-            commandText = helpCommand.fetchCommandText() + Output.formatSection("INFRA-PLANE-INTEGRATION-SDK commands", commandGroups);
-        }
-        catch (Exception e) {
-            ProcessingResult.error(LogStatus.EXCEPTION, "Exception while processing [L1HelpCommand].", e);
-        }
     }
 
     @Override
-    public void processing() {
-        LogOutputModule.getInstance().printCommandOutput(commandText);
+    public ProcessingResult<Boolean> processing(
+        TerminalCommandInvocation invocation
+    ) {
+        return this.delegate.processing(invocation);
     }
 
+    // legacy seam kept for upper-layer help overlays: consumer L1/L2
+    // HelpCommand classes concatenate this text with their own sections.
+    // The listing is rendered lazily by the core HelpCommand against the
+    // live terminal registry, so the text always reflects the current
+    // registry — including this SDK's own commands under IPI-SDK.
     public String fetchCommandText() {
-        return commandText;
+        return this.delegate.fetchCommandText();
+    }
+
+    @Override
+    public TerminalCommandDocs fetchCommandDocs() {
+        return this.delegate.fetchCommandDocs();
     }
 }

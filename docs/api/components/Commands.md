@@ -14,7 +14,7 @@ contracts — `LxNonInteractiveCommandInt` or `LxCommandInt` — and keep the
 
 | Class | Package | Contract | Registered as | Behavior |
 |-------|---------|----------|---------------|----------|
-| `L1HelpCommand` | `commands.main` | `LxNonInteractiveCommandInt` | replaces `$ help` | Prints core's grouped help text (fetched from core's `HelpCommand`) followed by the `INFRA-PLANE-INTEGRATION-SDK commands` section listing `$ all-stats`, `$ infra-stats`, `$ ld-infr-sec`. New core commands (`$ gc`, `$ prf-stats`, `$ exe-stats`, `$ exe-status`, `$ log-sessions`, `$ log-audit`, `$ env*`, `$ rtm-stats`, `$ mod-stats`, `$ ld-ntw-sec`, `$ rm-sec`, `$ rb-*`) appear automatically through the core section |
+| `L1HelpCommand` | `commands.main` | `LxNonInteractiveCommandInt` | replaces `$ help` | Prints core's grouped help text (fetched from core's `HelpCommand`) followed by the `INFRA-PLANE-INTEGRATION-SDK commands` section listing `$ all-stats`, `$ infra-stats`, `$ ld-infr-sec`. New core commands (`$ gc`, `$ prf-stats`, `$ exe-stats`, `$ exe-status`, `$ log-sessions`, `$ log-audit`, `$ var*`, `$ rtm-stats`, `$ mod-stats`, `$ ld-ntw-sec`, `$ rm-sec`, `$ rb-*`) appear automatically through the core section |
 | `L1AllCommandStatus` | `commands.status` | `LxNonInteractiveCommandInt` | replaces `$ all-stats` | Runs core's `AllStatusCommand` (which aggregates core's new perf/execution sections) and then `InfrastructureStatusCommand` |
 | `InfrastructureStatusCommand` | `commands.status` | `LxNonInteractiveCommandInt` | `$ infra-stats` | Prints the `"infrastructure-module"` snapshot: module integration, application role, connection, remote config, and remote service report rows via core `Output.printSection`; prints `INFRASTRUCTURE_MODULE = MISSING` when the module was never built |
 | `LoadInfrastructureSecretsCommand` | `commands.modules_secrets_management` | `LxCommandInt` | `$ ld-infr-sec` | Runs `L1DataLoadController.loadEnvSecrets()` then `loadRemoteSecrets()`; logs an `ERROR` result when either fails |
@@ -49,4 +49,4 @@ Commands are invoked through the core terminal — see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-18
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

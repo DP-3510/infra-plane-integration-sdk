@@ -5,7 +5,7 @@ Operator-facing pages for running and supporting an application that embeds
 known design constraints and limitations, and platform support boundaries.
 
 The SDK adds commands on top of core's terminal; core-provided commands
-(`$ help`, `$ all-stats`, `$ gc`, `$ exe-stats`, `$ env*`, ...) are documented
+(`$ help`, `$ all-stats`, `$ gc`, `$ exe-stats`, `$ var*`, ...) are documented
 in the core repository's operations docs, not duplicated here.
 
 ## Pages
@@ -14,7 +14,7 @@ in the core repository's operations docs, not duplicated here.
 |------|---------|
 | [terminal.md](terminal.md) | L1 command surface: `$ infra-stats`, `$ ld-infr-sec`, `$ help` / `$ all-stats` replacement behavior, core-provided commands visible through the shared terminal |
 | [known-issues.md](known-issues.md) | Evergreen known issues for the `2.0.x` line: SDK-scoped issues plus inherited core-runtime caveats (OOM degraded mode, async file-logging tail loss) |
-| [platform-support.md](platform-support.md) | Verified platform boundaries: Java 21 / Maven build, inherited core terminal and logging constraints, infra-plane/Vault connectivity requirements |
+| [platform-support.md](platform-support.md) | Verified platform boundaries: Java 27 / Maven build, inherited core terminal and logging constraints, infra-plane/Vault connectivity requirements |
 
 ## Frozen seeds
 
@@ -35,4 +35,4 @@ record; evergreen pages are derived from them and re-verified (see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

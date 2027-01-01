@@ -17,14 +17,14 @@ and loads environment and remote secrets.
 ```java
 public class L1AppStarter implements LxAppStarterInt {
     public L1AppStarter();
-    public L1AppStarter(LxEnvironmentInt environment);
+    public L1AppStarter(LxVariablesInt environment);
     public void processing();
     public ProcessingResult<Boolean> processingWithResult();
 }
 ```
 
-The no-argument constructor uses `ModuleManager.getEnvironment()`; the
-one-argument constructor injects an `LxEnvironmentInt` for tests or embedded
+The no-argument constructor uses `ModuleManager.getVariables()`; the
+one-argument constructor injects an `LxVariablesInt` for tests or embedded
 hosts. `processing()` delegates to `processingWithResult()`.
 
 ## Usage
@@ -97,9 +97,9 @@ Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 7, task)`:
   bootstrap failed before `L1CommandSetter` ran — and a caller that
   invokes `System.exit()` on the failure result still exits the process.
   The flag is read from the constructor-injected `environment` at failure
-  time (not `ModuleManager.getEnvironment()`), so an SDK-provided
-  `LxEnvironmentInt` controls it; core's own shutdown suppression instead
-  reads `ModuleManager.getEnvironment()` — an asymmetry worth knowing when
+  time (not `ModuleManager.getVariables()`), so an SDK-provided
+  `LxVariablesInt` controls it; core's own shutdown suppression instead
+  reads `ModuleManager.getVariables()` — an asymmetry worth knowing when
   injecting a custom environment. Once the keep-alive engages,
   `ModuleManager.KEEP_ALIVE_TERMINAL_ENGAGED` latches and later
   `status != 0` `ShutdownControllerModule.shutdown` calls are suppressed
@@ -126,4 +126,4 @@ Inside `TerminalProgressRunnerModule.processing("l1-bootstrap", 7, task)`:
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-19
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

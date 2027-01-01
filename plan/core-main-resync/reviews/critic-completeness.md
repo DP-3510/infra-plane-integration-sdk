@@ -1,0 +1,45 @@
+# Critic verdict — completeness lens
+
+- Initiative: `core-main-resync`
+- Plan reviewed: `PLAN.md` (STATUS: DRAFT, last-updated 2026-12-17) + `sections/core-adoption.md`, `sections/repo-parity.md`, `research/{core-delta,sdk-impact-and-layout,core-repo-template-delta}.md`
+- Lens: **Completeness against the user's task** — does the plan cover every meaningful core-main delta, satisfy "make it use its features", repo/docs/test parity, deferred-item recording, and "configurable, don't remove"?
+- Verdict: **CHANGES**
+
+## Findings (severity-ordered)
+
+### F1 — MEDIUM: `docs/MIGRATION_MAP.md` is not covered by any step and not recorded as a non-goal
+
+- **Plan location:** `PLAN.md` §Proposed structure / step `touches` lists; `sections/repo-parity.md` §1.7 (root files — verify-only list omits it).
+- **Evidence:** The SDK package moves (`tools.clients` → `tools.network`, `tools.infra_plane.*` → `tools.adapters.infra_plane.*`, `ca-03`/`ca-04`) are a **consumer-visible breaking change**: `expl/consumer-maven` needed import fixes (`rp-expl-fqn`), and any L2 consumer importing `InfraPlaneAdapter`, `HttpClientsFallbackHandler`, or the request builders must migrate. `docs/MIGRATION_MAP.md` already exists precisely as the consumer-migration record — it contains a "Core interfaces migration note" telling L2 consumers to perform the same import migration when upgrading core (`docs/MIGRATION_MAP.md`, "Core interfaces migration note" section), and `docs/api/interfaces.md:35,41` links to it. No plan step touches `MIGRATION_MAP.md`; a repo-wide grep of `plan/core-main-resync/` for `MIGRATION_MAP` returns only research mentions of its existence (`research/sdk-impact-and-layout.md:46`).
+- **Correction required:** Either (a) add a package-rename migration note to `MIGRATION_MAP.md` — extend an existing step's `touches` (e.g., `rp-docs-fqn` or `rp-changelog`) with explicit outputs, or (b) record an explicit non-goal in `PLAN.md` §"Explicit non-goals" stating why the SDK package renames do not warrant a MIGRATION_MAP entry (weaker, since the file already documents the analogous core interfaces split for consumers). Option (a) is consistent with the file's established role.
+
+### F2 — MEDIUM: research-flagged `resetForTests` × token-store race has no owner, step, or open question
+
+- **Plan location:** `PLAN.md` §Open questions (OQ-1…OQ-5); `ca-07` acceptance greps; `research/core-delta.md` §4 third bullet.
+- **Evidence:** `research/core-delta.md:418-420` explicitly flags: "does `TokenManagerModule`'s TOKEN_STORE self-registration race with SDK `resetForTests`-style test setups? (Lazy via `registerConsumerRegistryStore`; needs a test pass to verify.)" The SDK **does** call `ModuleManager.resetForTests()` in at least 5 test classes (`InfrastructureModuleBuilderTest.java:22,27`, `L1DataLoadControllerTest.java:25,51`, `InfrastructureSecretsEnvLoaderTest.java:26,34`, `VaultSecretsEnvLoaderTest.java:26,34`, `InfrastructureSecretsLoaderTest.java:36,103`). This open question was **dropped** during integration — it appears in no OQ, no step input, and no verification note. `ca-02`/`ca-09` `clean verify` gives a single green/red pass; a self-registration race may be flaky and pass once then fail in CI. `ca-07`'s greps (`LogStatus.CORE|LxModuleSecInt|LxTokenManagerInt|…`) cannot catch it — the risk is in core's registry wiring interacting with `resetForTests`, not in SDK token usage.
+- **Correction required:** Carry the question into `PLAN.md` §Open questions (or a recorded assumption) AND give it a verification hook — e.g., extend `ca-09` or `ca-07` acceptance with a repeated test run (`mvn -f infra-plane-integration-sdk/pom.xml test` executed N≥3 times, or the `all-tests` profile) plus a `STATUS.md` disposition note. If the planner judges it core-owned and out of SDK scope, that disposition must be recorded explicitly, not silently dropped.
+
+### F3 — LOW: retry/idempotency "feature use" is verified structurally only; no behavioral evidence
+
+- **Plan location:** step `ca-06` (`PLAN.md` ~line 337; `sections/core-adoption.md` §2.2, step schema ~line 297).
+- **Evidence:** The user's "make it use its features" is satisfied for trust-all (real code change, `ca-05`) but for the retry/backoff/idempotency-gate feature the plan's entire adoption is "inherits for free via `-1` ctor defaults" and the acceptance is a `grep` for ctor call sites + green tests + a `STATUS.md` note. Nothing proves the inherited policy actually engages for SDK sends (e.g., a POST getting `maxAttempts=1`, backoff honored). §2.2 does record a thorough *decision* (keep explicit-client ctor, consumers opt in via env var), so this is a verification-depth gap, not a design gap — core owns `NetworkRequestSenderModule`'s own tests.
+- **Correction required:** Either add one focused behavioral assertion to `ca-06` (a unit test through `InfraPlaneAdapter`/`InfrastructureSecretsLoader` send path asserting single-attempt POST under default env, or a scripted-client check that retry fields resolve from `ClientsModule`), or record in `ca-06` outputs/`STATUS.md` why structural inheritance plus core's own sender tests is sufficient evidence. Not blocking if the planner documents the rationale.
+
+### F4 — LOW: unrecorded verify-only surfaces
+
+- **Plan location:** `sections/repo-parity.md` §1.7 (root files — verify-only).
+- **Evidence:** (a) `RELEASING.md` and `docs/development/` (versioning/onboarding pages) are never mentioned anywhere in the plan — plausible verify-only items that are simply absent from the record. (b) Sibling pointer pages `CUSTOM_HTTP_CLIENT_FALLBACK_ENABLED.md:47` and `DEFAULT_HTTP_CLIENT_FALLBACK_ENABLED.md:46` carry "Related variables" link lists that will not include the new `TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE.md` page (`rp-docs-core-vars` adds index rows only). Cosmetic, but the docs sweep's own acceptance (`grep TRUST_EVERY_ONE_HTTP_CLIENT_OVERRIDE` per file) doesn't cover these pages.
+- **Correction required:** Add `RELEASING.md`/`docs/development/**` to the §1.7 verify-only enumeration (one line each), and either add the two sibling pages' related-variable links to `rp-docs-core-vars` touches or record them as intentionally index-only.
+
+## What the plan gets right (verified, not rubber-stamped)
+
+- **Every `core-delta.md` §2.2–2.6 item has an explicit disposition:** `LogStatus.CORE`/core-events channel (§2.3, keep `MESSAGE`, no code change — verified `L1AppStarter` banners), `LxModuleSecInt`/token infra/root protection (§2.4 non-adoption with verified rationale that functional registration never passes `checkPermission`), `TokenManagerInt` vs `LxSecretStoreInt` (§2.5 non-goal, SDK issues no tokens), `RegistryUnlockToken` removal (zero SDK refs, §2.6), `DebuggingModule`/`FileLoggingModule` new fields (§2.6 "inherited"), `ROOT_PROTECTION_*`/`DEBUGGING_MODULE_CORE_*`/`FILE_LOGGING_CORE_*` env vars (index-note-only decision, §1.4 — justified: SDK ships no console/file-log config surface), execution-engine fix/async file sink/`ProcessingResult` rewiring (§2.6 "core internals behind unchanged APIs"). New env vars the SDK *should* honor are honored automatically through `ClientsModule` field reads — no SDK parsing needed, correctly identified.
+- **"Use its features" is not name-only:** `ca-05` is a real behavioral adoption (use-site OVERRIDE consult, stricter than core with recorded justification re: `ModuleManager.setTrustEveryOneHttpClient` bypass — flagged OQ-2 for confirmation); `ca-06` records the non-idempotent retry decision consumers must know.
+- **Repo parity coverage is complete:** CI SHA pinning (10 `uses:` — count correction verified plausible), enforcer `[21,)`, SECURITY.md/known-issues/handler-page/fallback-flag-page trust-all sweep, 3 new core-vars pointer pages + index rows + explicit core-only group naming, `interfaces.security` unused-group entry, expl env template + expectations docs, CHANGELOG last, test-tree mirroring (`ca-04`), package-layout parity (`ca-03`), expl consumer-maven compile fallout (`rp-expl-fqn`), docs FQN sweep (`rp-docs-fqn`), guarantees-registry sync (`rp-docs-fqn` + OQ-4).
+- **Deferred items are explicit decisions, not omissions:** japicmp (OQ-1, default DEFER with revisit trigger), JMH/jcstress/PIT/fault-harness/`spring-boot-starter-webmvc`/docker (§non-goals + §1.2 rationale), frozen `docs/2.0.0/**` (exempt everywhere), no version bump (recorded).
+- **"Configurable, don't remove" honored:** trust-all stays available via the three-flag opt-in; the plan *adds* a required opt-in matching core's SEC-001 posture rather than removing the feature.
+
+## Open questions / unverified assumptions
+
+- Whether `MIGRATION_MAP.md` is intended as docs-tree-only (its header says "Transitional artifact for the core-parity documentation wave") — if so, F1 downgrades to "record the non-goal explicitly." The file's own consumer-migration note argues it is consumer-facing, not docs-internal.
+- F2's race may already be covered by core's own `TokenManagerWiringTest`/`RegistryBootstrapProtectionModeTest` — but the interaction with *SDK* `resetForTests()` call patterns is untested either way.

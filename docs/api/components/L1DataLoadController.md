@@ -14,14 +14,14 @@ in [SecretLoaders.md](SecretLoaders.md).
 ```java
 public class L1DataLoadController {
     public L1DataLoadController();
-    public L1DataLoadController(LxEnvironmentInt environment);
+    public L1DataLoadController(LxVariablesInt environment);
     public ProcessingResult<Boolean> loadEnvSecrets();
     public ProcessingResult<Boolean> loadRemoteSecrets();
 }
 ```
 
-Same constructor convention: no-arg uses `ModuleManager.getEnvironment()`;
-the one-arg form injects an `LxEnvironmentInt` (`null` falls back to the
+Same constructor convention: no-arg uses `ModuleManager.getVariables()`;
+the one-arg form injects an `LxVariablesInt` (`null` falls back to the
 manager's environment).
 
 ## Loader map
@@ -49,4 +49,4 @@ manager's environment).
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30

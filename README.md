@@ -1,6 +1,6 @@
 # DP-3510 Infra Plane Integration SDK
 
-`io.github.dp-3510:infra-plane-integration-sdk` is the Java 21 **L1 integration layer** between
+`io.github.dp-3510:infra-plane-integration-sdk` is the Java 27 **L1 integration layer** between
 [DP-3510 core](https://github.com/DP-3510/core) (L0) and the infra-plane server.
 It boots on top of core, builds the infrastructure configuration, loads infrastructure secrets
 from the environment or Vault, registers L1 terminal commands, and wraps the infra-plane REST API
@@ -11,7 +11,7 @@ Historically, version `1.4.5` migrated the SDK onto core `1.4.5` and its modern 
 then-known server-contract bug in the request builders.
 
 The current SDK development artifact is `2.0.0-beta-01-SNAPSHOT`. It is fully migrated onto the
-current core line: the POM declares `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT`, all sources
+current core line: the POM declares `io.github.dp-3510:core:2.1.0-SNAPSHOT`, all sources
 import `io.github.dp3510.core.*`, and the SDK uses the Spring Boot `4.2.0` BOM with Jackson 3
 `tools.jackson.core:jackson-databind` and Boot-managed JUnit.
 
@@ -31,7 +31,7 @@ command registration is warning-skipped instead of failing.
 ## Historical notes: what was new in 1.4.5
 
 - Migrated onto core's modern API: result-returning bootstrap,
-  `LxEnvironmentInt`/`EnvironmentModule` injection, corrected
+  `LxVariablesInt`/`VariablesModule` injection, corrected
   `VaultServerAdapterModule`, and status-returning singular module registration.
 - Core bootstrap failures now stop the L1 layer instead of being silently ignored.
 - Configuration and secrets can be injected through `Environment`, so tests and upper layers
@@ -60,7 +60,7 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
 
 ## What is new in 2.0.0
 
-- Migrated to core `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT`: module-orientation
+- Migrated to core `io.github.dp-3510:core:2.1.0-SNAPSHOT`: module-orientation
   contracts (`Module`-suffixed modules, `Lx*Int` role interfaces, typed `ModuleManager`
   accessors), the `tools/network/` request sender and the Spring Boot `4.2.0` BOM.
 - SDK-internal `configs/` terminology renamed to `modules/` end-to-end:
@@ -102,9 +102,9 @@ The full list of behaviour changes lives in [CHANGELOG.md](CHANGELOG.md) and
 
 ## Requirements
 
-- Java 21
+- Java 27
 - Maven 3.8+ for building from source
-- Core dependency: `io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT` (installed locally until the
+- Core dependency: `io.github.dp-3510:core:2.1.0-SNAPSHOT` (installed locally until the
   artifacts are published)
 
 ## Build and test
@@ -118,8 +118,8 @@ mvn -B -ntp -f infra-plane-integration-sdk/pom.xml clean verify
 The build treats compiler warnings as errors, runs JUnit tests, and produces a JaCoCo report at
 `infra-plane-integration-sdk/target/site/jacoco/index.html`.
 
-The `2.0.0-beta-01-SNAPSHOT` line depends on the equally-versioned
-`io.github.dp-3510:core:2.0.0-beta-01-SNAPSHOT`, which is not published to Maven Central yet —
+The `2.0.0-beta-01-SNAPSHOT` line depends on
+`io.github.dp-3510:core:2.1.0-SNAPSHOT`, which is not published to Maven Central yet —
 install it from the [core](https://github.com/DP-3510/core) source tree first
 (`mvn -B -ntp -f core/pom.xml clean install` run inside the core checkout). The full prerequisite
 list and the runnable consumer example are in the
@@ -151,9 +151,9 @@ ProcessingResult<Boolean> result = new L1AppStarter().processingWithResult();
 Injectable configuration:
 
 ```java
-import io.github.dp3510.core.tools.EnvironmentModule;
+import io.github.dp3510.core.tools.VariablesModule;
 
-new L1AppStarter(EnvironmentModule.of(values)).processing();
+new L1AppStarter(VariablesModule.of(values)).processing();
 ```
 
 See the [integration guide](docs/guides/integration/README.md) for boot contracts, environment

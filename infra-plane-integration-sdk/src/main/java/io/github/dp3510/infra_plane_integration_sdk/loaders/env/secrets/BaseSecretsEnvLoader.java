@@ -4,7 +4,7 @@ package io.github.dp3510.infra_plane_integration_sdk.loaders.env.secrets;
 // core
 import io.github.dp3510.core.tools.debugging.ProcessingResult;
 import io.github.dp3510.core.tools.debugging.ProcessingResult.LogStatus;
-import io.github.dp3510.core.interfaces.environment.LxEnvironmentInt;
+import io.github.dp3510.core.interfaces.variables.LxVariablesInt;
 import io.github.dp3510.core.modules.VaultModule;
 import io.github.dp3510.core.core.ModuleManager;
 // own
@@ -13,13 +13,13 @@ import io.github.dp3510.infra_plane_integration_sdk.modules.InfrastructureModule
 public abstract class BaseSecretsEnvLoader {
 
     // VARIABLES
-    protected final LxEnvironmentInt environment;
+    protected final LxVariablesInt environment;
 
     // CONSTRUCTORS
     protected BaseSecretsEnvLoader(
-        LxEnvironmentInt environment
+        LxVariablesInt environment
     ) {
-        this.environment = environment == null ? ModuleManager.getEnvironment() : environment;
+        this.environment = environment == null ? ModuleManager.getVariables() : environment;
     }
 
     // OTHER

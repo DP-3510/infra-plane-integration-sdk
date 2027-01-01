@@ -69,4 +69,4 @@ the secret document addressed by `INFR_VAULT_SECRET_PATH` — see
 
 ---
 
-**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-17
+**Last verified:** 2.0.0-beta-01-SNAPSHOT — 2026-12-30
