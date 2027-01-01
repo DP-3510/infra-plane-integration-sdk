@@ -51,6 +51,9 @@ jobs:
           repository: DP-3510/core
           path: core-repo
           ref: main-dev
+          # Full history: core's japicmp-baseline exec goal needs
+          # HEAD~1 or the newest v* tag to resolve the API baseline.
+          fetch-depth: 0
 
       - name: Set up Java 27
         # core 2.x enforces JDK [27,) at build time — the SDK itself
@@ -170,6 +173,9 @@ jobs:
           repository: DP-3510/core
           path: core-repo
           ref: main-dev
+          # Full history: core's japicmp-baseline exec goal needs
+          # HEAD~1 or the newest v* tag to resolve the API baseline.
+          fetch-depth: 0
 
       - name: Install core
         if: steps.nvd-key.outputs.available == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
