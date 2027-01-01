@@ -52,11 +52,13 @@ jobs:
           path: core-repo
           ref: main-dev
 
-      - name: Set up Java 21
+      - name: Set up Java 27
+        # core 2.x enforces JDK [27,) at build time — the SDK itself
+        # still compiles --release 21, so JDK 27 satisfies both.
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '27'
           cache: maven
 
       - name: Install core
@@ -144,15 +146,17 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Set up Java 21
+      - name: Set up Java 27
         # The Maven dep-check lane runs only on schedule/dispatch (never
         # on pull_request) and only when the NVD_API_KEY repo secret
-        # exists — dependency-check-maven fails without it.
+        # exists — dependency-check-maven fails without it. JDK 27
+        # because `Install core` builds core 2.x which enforces
+        # [27,); the SDK itself still compiles --release 21.
         if: steps.nvd-key.outputs.available == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '27'
           cache: maven
 
       - name: Checkout core
